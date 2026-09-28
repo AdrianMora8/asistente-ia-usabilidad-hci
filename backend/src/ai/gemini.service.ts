@@ -1,0 +1,107 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { SYSTEM_PROMPT } from './prompts/system-prompt';
+import type { AnalizarObservacionDto } from './dto/analizar-observacion.dto';
+import type { AnalisisParcial } from './ai.types';
+
+const TIMEOUT_MS = 15000;
+const NIVELES = ['alta', 'media', 'baja'];
+
+@Injectable()
+export class GeminiService {
+  private readonly logger = new Logger(GeminiService.name);
+
+  constructor(private readonly config: ConfigService) {}
+
+  async analizar(dto: AnalizarObservacionDto): Promise<AnalisisParcial | null> {
+    const apiKey = this.config.get<string>('GEMINI_API_KEY');
+    if (!apiKey || apiKey.trim() === '') return null;
+
+    const modelo = this.config.get<string>('GEMINI_MODEL') || 'gemini-flash-latest';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
+
+    try {
+      const respuesta = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(this.construirCuerpo(dto)),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+
+      if (!respuesta.ok) {
+        this.logger.warn(`Gemini respondió HTTP ${respuesta.status}`);
+        return null;
+      }
+
+      const datos = await respuesta.json();
+      const texto: unknown = datos?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (typeof texto !== 'string' || texto.trim() === '') {
+        this.logger.warn('Gemini devolvió una respuesta vacía');
+        return null;
+      }
+      return this.parsear(texto);
+    } catch (error) {
+      this.logger.warn(`Fallo al llamar a Gemini: ${(error as Error).message}`);
+      return null;
+    }
+  }
+
+  private parsear(texto: string): AnalisisParcial | null {
+    const limpio = texto
+      .trim()
+      .replace(/^```(?:json)?\s*/i, '')
+      .replace(/\s*```$/, '');
+    try {
+      const valor: unknown = JSON.parse(limpio);
+      if (valor === null || typeof valor !== 'object' || Array.isArray(valor)) {
+        this.logger.warn('Gemini devolvió un JSON que no es un objeto');
+        return null;
+      }
+      return valor as AnalisisParcial;
+    } catch {
+      this.logger.warn('Gemini devolvió un JSON malformado');
+      return null;
+    }
+  }
+
+  private construirCuerpo(dto: AnalizarObservacionDto) {
+    const observacion = [
+      `Participante: ${dto.participanteId}${dto.perfilParticipante ? ` (${dto.perfilParticipante})` : ''}`,
+      `Tarea: ${dto.tareaId}${dto.tareaDescripcion ? ` — ${dto.tareaDescripcion}` : ''}`,
+      `Resultado: ${dto.resultado}`,
+      `Tiempo: ${dto.tiempoSegundos} segundos`,
+      `Errores: ${dto.numeroErrores}`,
+      `Comentario del evaluador: ${dto.comentario}`,
+      dto.problemaDetectado ? `Problema detectado: ${dto.problemaDetectado}` : null,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    return {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents: [{ role: 'user', parts: [{ text: observacion }] }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingBudget: 0 },
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            historiaUsuario: { type: 'STRING' },
+            criteriosAceptacion: { type: 'ARRAY', items: { type: 'STRING' } },
+            severidad: { type: 'STRING', enum: NIVELES },
+            prioridad: { type: 'STRING', enum: NIVELES },
+            recomendacion: { type: 'STRING' },
+          },
+          required: [
+            'historiaUsuario',
+            'criteriosAceptacion',
+            'severidad',
+            'prioridad',
+            'recomendacion',
+          ],
+        },
+      },
+    };
+  }
+}
