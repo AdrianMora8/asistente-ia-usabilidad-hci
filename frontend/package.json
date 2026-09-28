@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verificar:contrato": "node scripts/verificar-contrato.mjs"
   },
   "dependencies": {
     "html2pdf.js": "0.14.0",
