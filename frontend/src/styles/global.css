@@ -335,13 +335,13 @@ fieldset {
 .ejecucion__rejilla {
   display: grid;
   gap: 16px;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
 
 @media (min-width: 900px) {
   .ejecucion__rejilla {
-    grid-template-columns: 340px 1fr;
+    grid-template-columns: 340px minmax(0, 1fr);
   }
 }
 
