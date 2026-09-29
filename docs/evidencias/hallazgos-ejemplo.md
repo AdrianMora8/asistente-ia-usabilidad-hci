@@ -3,7 +3,7 @@
 - **Product Owner:** Adrián Mora
 - **Scrum Master:** Equipo HCI
 - **Fecha de inicio:** 26/09/2026
-- **Generado:** 30/09/2026 09:05
+- **Generado:** 28/09/2026 19:06
 
 ## Resumen
 
@@ -45,26 +45,25 @@ Renombrar el menú "Rendimiento" a "Notas".
 
 ### H2 · P2-T1 · Severidad alta
 
-- **Participante:** P2 (Profesor tutor)
+- **Participante:** P2 (Estudiante 5to nivel)
 - **Tarea:** T1 — Encontrar el promedio de notas del semestre
-- **Resultado:** Con ayuda · 45 s · 3 errores
-- **Comentario del evaluador:** "Buscó en 'Rendimiento', no encontró, probó 'Notas' y ahí estaba."
-- **Problema detectado:** La navegación no es intuitiva para el rol profesor
+- **Resultado:** No · 60 s · 3 errores
+- **Comentario del evaluador:** "No vio el botón para descargar el reporte."
 - **Prioridad:** Alta
 - **Análisis:** Simulado · Aceptado por el investigador
 
 **Historia de usuario**
 
-> Como profesor, quiero acceder al promedio de notas de mis estudiantes desde el menú principal, para revisar su rendimiento sin buscar en submenús.
+> Como usuario, quiero encontrar el botón de descarga del reporte fácilmente, para obtener mi información sin ayuda.
 
 **Criterios de aceptación**
 
-- [ ] El promedio de notas es accesible desde el menú principal
-- [ ] El 95 % de los profesores lo encuentra en menos de 10 segundos
+- [ ] El botón de descarga es visible sin hacer scroll
+- [ ] El botón usa un contraste de color suficiente frente al fondo
 
 **Recomendación**
 
-Agregar un acceso directo a "Promedio de notas" en el menú lateral principal.
+Aumentar la jerarquía visual del botón de descarga y ubicarlo en una zona predecible.
 
 ---
 
@@ -72,21 +71,21 @@ Agregar un acceso directo a "Promedio de notas" en el menú lateral principal.
 
 - **Participante:** P1 (Estudiante 3er nivel)
 - **Tarea:** T2 — Consultar el porcentaje de asistencia
-- **Resultado:** No · 51 s · 2 errores
-- **Comentario del evaluador:** "No encontró la asistencia a primera vista"
+- **Resultado:** Con ayuda · 35 s · 2 errores
+- **Comentario del evaluador:** "No encontró la asistencia a primera vista."
 - **Problema detectado:** Jerarquía visual débil
 - **Prioridad:** Media
-- **Análisis:** Simulado · Aceptado por el investigador
+- **Análisis:** Gemini · Aceptado por el investigador
 
 **Historia de usuario**
 
-> Como estudiante, quiero ver mi porcentaje de asistencia en la pantalla principal, para saber si estoy en riesgo sin navegar.
+> Como estudiante, quiero ver mi porcentaje de asistencia en un lugar destacado, para consultarlo sin buscar.
 
 **Criterios de aceptación**
 
-- [ ] El porcentaje de asistencia es visible en el dashboard sin scroll
-- [ ] Se muestra en rojo si es menor al 80 %
+- [ ] La tarjeta de asistencia es visible sin hacer scroll
+- [ ] La tarjeta usa un color de alerta cuando la asistencia es menor al 80 %
 
 **Recomendación**
 
-Subir el widget de asistencia al área superior del dashboard y usar color de alerta cuando sea bajo.
+Subir la tarjeta de asistencia y aumentar su jerarquía visual.
