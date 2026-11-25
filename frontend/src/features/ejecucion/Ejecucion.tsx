@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import { Boton } from '../../components/ui'
+import { Dashboard } from '../dashboard/Dashboard'
 import { ExportPanel } from '../export/ExportPanel'
 import { DetalleObservacion } from './DetalleObservacion'
 import { FormularioObservacion } from './FormularioObservacion'
@@ -11,6 +12,7 @@ export function Ejecucion() {
   const [exportAbierto, setExportAbierto] = useState(
     () => new URLSearchParams(window.location.search).get('export') === '1',
   )
+  const [vista, setVista] = useState<'observaciones' | 'dashboard'>('observaciones')
   const { sesion, seleccionId } = estado
   const seleccionada = sesion.observaciones.find((o) => o.id === seleccionId)
   const refinadas = sesion.observaciones.filter((o) => o.estado === 'editada').length
@@ -34,14 +36,37 @@ export function Ejecucion() {
         </div>
       </div>
 
-      <div className="ejecucion__rejilla">
-        <ListaObservaciones />
-        {seleccionada ? (
-          <DetalleObservacion key={seleccionada.id} observacion={seleccionada} />
-        ) : (
-          <FormularioObservacion />
-        )}
+      <div className="pestanas" role="group" aria-label="Vista de ejecución">
+        <button
+          type="button"
+          className={`pestanas__item${vista === 'observaciones' ? ' pestanas__item--activa' : ''}`}
+          aria-pressed={vista === 'observaciones'}
+          onClick={() => setVista('observaciones')}
+        >
+          Observaciones
+        </button>
+        <button
+          type="button"
+          className={`pestanas__item${vista === 'dashboard' ? ' pestanas__item--activa' : ''}`}
+          aria-pressed={vista === 'dashboard'}
+          onClick={() => setVista('dashboard')}
+        >
+          Dashboard
+        </button>
       </div>
+
+      {vista === 'dashboard' ? (
+        <Dashboard sesion={sesion} />
+      ) : (
+        <div className="ejecucion__rejilla">
+          <ListaObservaciones />
+          {seleccionada ? (
+            <DetalleObservacion key={seleccionada.id} observacion={seleccionada} />
+          ) : (
+            <FormularioObservacion />
+          )}
+        </div>
+      )}
 
       {exportAbierto && <ExportPanel sesion={sesion} onCerrar={() => setExportAbierto(false)} />}
     </div>

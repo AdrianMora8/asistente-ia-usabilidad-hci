@@ -1,0 +1,202 @@
+import { useState } from 'react'
+import { ETIQUETA_NIVEL, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
+import type { Nivel, Resultado, Sesion } from '../../types/contrato'
+import { calcularKpis } from '../export/hallazgos'
+import {
+  distribucionResultados,
+  filtrarSesion,
+  metricasPorTarea,
+  problemasFrecuentes,
+  SIN_FILTRO,
+} from './metricas'
+import type { Filtro } from './metricas'
+import './dashboard.css'
+
+interface PropsBarra {
+  etiqueta: string
+  valor: number
+  total: number
+  clase: string
+}
+
+function Barra({ etiqueta, valor, total, clase }: PropsBarra) {
+  const porcentaje = total === 0 ? 0 : Math.round((valor / total) * 100)
+  return (
+    <li className="barra">
+      <span className="barra__etiqueta">{etiqueta}</span>
+      <span className="barra__pista" aria-hidden="true">
+        <span className={`barra__relleno barra__relleno--${clase}`} style={{ width: `${porcentaje}%` }} />
+      </span>
+      <span className="barra__valor">
+        {valor} ({porcentaje} %)
+      </span>
+    </li>
+  )
+}
+
+function textoSatisfaccion(valor: number | null): string {
+  return valor === null ? 'N/D' : `${valor} / 5`
+}
+
+export function Dashboard({ sesion }: { sesion: Sesion }) {
+  const [filtro, setFiltro] = useState<Filtro>(SIN_FILTRO)
+  const filtrada = filtrarSesion(sesion, filtro)
+  const kpis = calcularKpis(filtrada)
+  const resultados = distribucionResultados(filtrada)
+  const total = filtrada.observaciones.length
+  const filas = metricasPorTarea(filtrada)
+  const problemas = problemasFrecuentes(filtrada)
+  const hayFiltro = filtro.participanteId !== '' || filtro.tareaId !== ''
+
+  return (
+    <section className="tarjeta dashboard" aria-labelledby="titulo-dashboard">
+      <h2 id="titulo-dashboard">Dashboard de resultados</h2>
+
+      <div className="dashboard__filtros">
+        <div className="campo">
+          <label htmlFor="filtro-participante" className="campo__etiqueta">
+            Filtrar por participante
+          </label>
+          <select
+            id="filtro-participante"
+            value={filtro.participanteId}
+            onChange={(e) => setFiltro({ ...filtro, participanteId: e.target.value })}
+          >
+            <option value="">Todos</option>
+            {sesion.participantes.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.id} — {p.perfil}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="campo">
+          <label htmlFor="filtro-tarea" className="campo__etiqueta">
+            Filtrar por tarea
+          </label>
+          <select
+            id="filtro-tarea"
+            value={filtro.tareaId}
+            onChange={(e) => setFiltro({ ...filtro, tareaId: e.target.value })}
+          >
+            <option value="">Todas</option>
+            {sesion.tareas.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.id} — {t.descripcion}
+              </option>
+            ))}
+          </select>
+        </div>
+        {hayFiltro ? (
+          <button type="button" className="btn btn--secundario" onClick={() => setFiltro(SIN_FILTRO)}>
+            Quitar filtros
+          </button>
+        ) : null}
+      </div>
+
+      <p className="texto-suave" role="status" aria-live="polite">
+        {total} {total === 1 ? 'observación' : 'observaciones'} en el análisis
+      </p>
+
+      {total === 0 ? (
+        <p className="dashboard__vacio">No hay observaciones que coincidan con el filtro.</p>
+      ) : (
+        <>
+          <dl className="dashboard__kpis">
+            <div className="kpi-tarjeta">
+              <dt>Efectividad (tasa de éxito)</dt>
+              <dd>{kpis.tasaExito} %</dd>
+            </div>
+            <div className="kpi-tarjeta">
+              <dt>Eficiencia (tiempo promedio)</dt>
+              <dd>{kpis.tiempoPromedio} s</dd>
+            </div>
+            <div className="kpi-tarjeta">
+              <dt>Errores totales</dt>
+              <dd>{kpis.erroresTotales}</dd>
+            </div>
+            <div className="kpi-tarjeta">
+              <dt>Satisfacción promedio</dt>
+              <dd>{textoSatisfaccion(kpis.satisfaccionPromedio)}</dd>
+            </div>
+          </dl>
+
+          <div className="dashboard__rejilla">
+            <div>
+              <h3>Resultado de las tareas</h3>
+              <ul className="barras">
+                {(Object.keys(ETIQUETA_RESULTADO) as Resultado[]).map((r) => (
+                  <Barra key={r} etiqueta={ETIQUETA_RESULTADO[r]} valor={resultados[r]} total={total} clase={r} />
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>Hallazgos refinados por severidad</h3>
+              {kpis.hallazgosRefinados === 0 ? (
+                <p className="texto-suave">Aún no hay hallazgos refinados con IA.</p>
+              ) : (
+                <ul className="barras">
+                  {(['alta', 'media', 'baja'] as Nivel[]).map((n) => (
+                    <Barra
+                      key={n}
+                      etiqueta={ETIQUETA_NIVEL[n]}
+                      valor={kpis.porSeveridad[n]}
+                      total={kpis.hallazgosRefinados}
+                      clase={n}
+                    />
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <h3>Problemas más frecuentes</h3>
+          {problemas.length === 0 ? (
+            <p className="texto-suave">No se registraron problemas detectados.</p>
+          ) : (
+            <ol className="dashboard__problemas">
+              {problemas.map((p) => (
+                <li key={p.texto}>
+                  {p.texto}{' '}
+                  <span className="chip chip--neutro">
+                    {p.veces} {p.veces === 1 ? 'vez' : 'veces'}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+
+          <h3>Desempeño por tarea</h3>
+          <div className="dashboard__tabla">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Tarea</th>
+                  <th scope="col">Obs.</th>
+                  <th scope="col">Éxito</th>
+                  <th scope="col">Tiempo prom.</th>
+                  <th scope="col">Errores</th>
+                  <th scope="col">Satisfacción</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filas.map((f) => (
+                  <tr key={f.tarea.id}>
+                    <th scope="row">
+                      {f.tarea.id} — {f.tarea.descripcion}
+                    </th>
+                    <td>{f.observaciones}</td>
+                    <td>{f.tasaExito} %</td>
+                    <td>{f.tiempoPromedio} s</td>
+                    <td>{f.errores}</td>
+                    <td>{textoSatisfaccion(f.satisfaccionPromedio)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
