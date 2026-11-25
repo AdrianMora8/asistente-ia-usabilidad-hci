@@ -36,6 +36,13 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
       <h2 id="titulo-detalle">
         Observación {observacion.participanteId} · {observacion.tareaId}
       </h2>
+      <p className="sr-only" role="status" aria-live="polite">
+        {observacion.estado === 'sugerida'
+          ? 'Sugerencia de la IA lista para revisar.'
+          : observacion.estado === 'editada'
+            ? 'Cambios guardados.'
+            : ''}
+      </p>
       <dl className="resumen">
         <div>
           <dt>Participante</dt>

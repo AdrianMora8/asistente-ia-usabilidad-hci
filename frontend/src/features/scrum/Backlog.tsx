@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Boton, Campo } from '../../components/ui'
+import { enfocarPrimerError } from '../../lib/campo'
 import { cociente, historiasPriorizadas, siguienteCodigoHistoria } from './estado'
 import type { AccionScrum } from './estado'
 import type { EstadoScrum, Historia } from './tipos'
@@ -65,7 +66,10 @@ export function Backlog({ estado, dispatch }: Props) {
 
   function guardar() {
     setIntento(true)
-    if (Object.keys(validarHistoria(form)).length > 0) return
+    if (Object.keys(validarHistoria(form)).length > 0) {
+      enfocarPrimerError()
+      return
+    }
     const existente = estado.historias.find((h) => h.id === editandoId)
     const codigo = existente?.codigo ?? siguienteCodigoHistoria(estado.historias)
     dispatch({

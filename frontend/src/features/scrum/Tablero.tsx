@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Boton, Campo } from '../../components/ui'
+import { enfocarPrimerError } from '../../lib/campo'
 import { formatearFechaISO } from '../export/formato'
 import { EQUIPO } from './datos'
 import { estadoVecino, progresoSprint, siguienteIdTarea } from './estado'
@@ -41,7 +42,10 @@ export function Tablero({ estado, dispatch }: Props) {
 
   function agregar() {
     setIntento(true)
-    if (titulo.trim().length < 5 || titulo.trim().length > 150 || historiaId === '') return
+    if (titulo.trim().length < 5 || titulo.trim().length > 150 || historiaId === '') {
+      enfocarPrimerError()
+      return
+    }
     dispatch({
       tipo: 'TAREA_AGREGAR',
       tarea: {
@@ -153,7 +157,12 @@ export function Tablero({ estado, dispatch }: Props) {
           etiqueta="Tarea"
           error={errorTitulo ? 'Describe la tarea (entre 5 y 150 caracteres).' : undefined}
         >
-          <input id="tarea-titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+          <input
+            id="tarea-titulo"
+            value={titulo}
+            aria-invalid={errorTitulo ? true : undefined}
+            onChange={(e) => setTitulo(e.target.value)}
+          />
         </Campo>
         <div className="rejilla rejilla--2">
           <Campo
@@ -161,7 +170,12 @@ export function Tablero({ estado, dispatch }: Props) {
             etiqueta="Historia de usuario"
             error={errorHistoria ? 'Selecciona la historia a la que pertenece.' : undefined}
           >
-            <select id="tarea-historia" value={historiaId} onChange={(e) => setHistoriaId(e.target.value)}>
+            <select
+              id="tarea-historia"
+              value={historiaId}
+              aria-invalid={errorHistoria ? true : undefined}
+              onChange={(e) => setHistoriaId(e.target.value)}
+            >
               <option value="">Selecciona…</option>
               {estado.historias.map((h) => (
                 <option key={h.id} value={h.id}>

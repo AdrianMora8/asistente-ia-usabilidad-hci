@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import { Boton, Campo } from '../../components/ui'
-import { propsCampo } from '../../lib/campo'
+import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import { ESCALA_SATISFACCION, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import { hayErrores, validarObservacion } from '../../lib/validacion'
 import type { FormularioObservacion as Formulario } from '../../lib/validacion'
@@ -32,7 +32,10 @@ export function FormularioObservacion() {
 
   function guardar() {
     setIntento(true)
-    if (hayErrores(validarObservacion(form))) return
+    if (hayErrores(validarObservacion(form))) {
+      enfocarPrimerError()
+      return
+    }
     const observacion: Observacion = {
       id: crypto.randomUUID(),
       participanteId: form.participanteId,
