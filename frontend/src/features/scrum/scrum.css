@@ -1,0 +1,110 @@
+.scrum {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scrum__bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scrum__acciones,
+.scrum__acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.scrum__acciones-fila {
+  min-width: 150px;
+}
+
+.rejilla--3 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 640px) {
+  .rejilla--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aviso {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  color: var(--warning);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin: 0 0 8px;
+}
+
+.scrum__progreso {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--success);
+}
+
+.tablero {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.tablero__columna {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tablero__columna h3 {
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.tablero__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tarjeta-tarea {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: var(--sombra);
+}
+
+.tarjeta-tarea__titulo {
+  margin: 0;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 900px) {
+  .tablero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .tablero {
+    grid-template-columns: 1fr;
+  }
+}
