@@ -5,6 +5,7 @@
   --text: #1b2130;
   --muted: #586174;
   --border: #d5dae3;
+  --border-control: #6b7488;
 
   --primary: #2b3a55;
   --primary-contrast: #ffffff;
@@ -37,6 +38,7 @@ html.midfi {
   --text: #222222;
   --muted: #555555;
   --border: #b3b3b3;
+  --border-control: #666666;
 
   --primary: #333333;
   --ai: #333333;

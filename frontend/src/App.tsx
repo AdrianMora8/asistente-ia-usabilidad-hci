@@ -13,6 +13,9 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="saltar" href="#contenido">
+        Saltar al contenido
+      </a>
       <header className="cabecera">
         <div className="cabecera__marca">
           <h1>Asistente IA para Pruebas de Usabilidad</h1>
@@ -65,7 +68,7 @@ export default function App() {
         </button>
       </div>
 
-      <main>
+      <main id="contenido" tabIndex={-1}>
         {modulo === 'scrum' ? (
           <Scrum />
         ) : estado.fase === 'configuracion' ? (

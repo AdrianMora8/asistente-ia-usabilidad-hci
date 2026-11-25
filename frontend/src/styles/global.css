@@ -97,7 +97,7 @@ p {
   font-size: 0.9rem;
   padding: 8px 14px;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
@@ -178,7 +178,7 @@ textarea {
   font: inherit;
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
@@ -672,4 +672,34 @@ fieldset {
 .pestanas__item--activa {
   background: var(--primary);
   color: var(--primary-contrast);
+}
+
+/* Accesibilidad: texto solo para lectores de pantalla y enlace para saltar al contenido */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.saltar {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--primary);
+  color: var(--primary-contrast);
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.saltar:focus {
+  top: 8px;
 }
