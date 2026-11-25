@@ -1,0 +1,17 @@
+.evaluacion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sus__item {
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 4px 0 12px;
+  margin: 0;
+}
+
+.sus__item legend {
+  padding: 0;
+  font-weight: 500;
+}

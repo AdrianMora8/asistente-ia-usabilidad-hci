@@ -3,9 +3,10 @@ import { useSesion } from './state/useSesion'
 import { Boton } from './components/ui'
 import { WizardConfiguracion } from './features/configuracion/WizardConfiguracion'
 import { Ejecucion } from './features/ejecucion/Ejecucion'
+import { Evaluacion } from './features/evaluacion/Evaluacion'
 import { Scrum } from './features/scrum/Scrum'
 
-type Modulo = 'asistente' | 'scrum'
+type Modulo = 'asistente' | 'scrum' | 'evaluacion'
 
 export default function App() {
   const { estado, dispatch } = useSesion()
@@ -66,11 +67,21 @@ export default function App() {
         >
           Planificación SCRUM
         </button>
+        <button
+          type="button"
+          className={`pestanas__item${modulo === 'evaluacion' ? ' pestanas__item--activa' : ''}`}
+          aria-pressed={modulo === 'evaluacion'}
+          onClick={() => setModulo('evaluacion')}
+        >
+          Evaluación SUS
+        </button>
       </div>
 
       <main id="contenido" tabIndex={-1}>
         {modulo === 'scrum' ? (
           <Scrum />
+        ) : modulo === 'evaluacion' ? (
+          <Evaluacion />
         ) : estado.fase === 'configuracion' ? (
           <WizardConfiguracion />
         ) : (
