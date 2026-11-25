@@ -10,6 +10,7 @@ const valido = {
   resultado: 'con_ayuda',
   tiempoSegundos: 35,
   numeroErrores: 2,
+  satisfaccion: 3,
   comentario: 'No encontró la asistencia a primera vista',
   problemaDetectado: 'Jerarquía visual débil',
 }

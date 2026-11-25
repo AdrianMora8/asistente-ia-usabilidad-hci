@@ -48,6 +48,7 @@ export interface FormularioObservacion {
   resultado: Resultado | ''
   tiempoSegundos: string
   numeroErrores: string
+  satisfaccion: string
   comentario: string
   problemaDetectado: string
 }
@@ -68,6 +69,9 @@ export function validarObservacion(f: FormularioObservacion): Errores<keyof Form
   }
   if (!enteroEnRango(f.numeroErrores, 0, 100)) {
     errores.numeroErrores = 'Ingresa el número de errores (0 a 100).'
+  }
+  if (!enteroEnRango(f.satisfaccion, 1, 5)) {
+    errores.satisfaccion = 'Selecciona la satisfacción del participante (1 a 5).'
   }
   const comentario = f.comentario.trim()
   if (comentario.length < 3 || comentario.length > 1000) {

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import { Boton, Campo } from '../../components/ui'
 import { propsCampo } from '../../lib/campo'
-import { ETIQUETA_RESULTADO } from '../../lib/etiquetas'
+import { ESCALA_SATISFACCION, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import { hayErrores, validarObservacion } from '../../lib/validacion'
 import type { FormularioObservacion as Formulario } from '../../lib/validacion'
 import type { Observacion, Resultado } from '../../types/contrato'
@@ -13,6 +13,7 @@ const VACIO: Formulario = {
   resultado: '',
   tiempoSegundos: '',
   numeroErrores: '',
+  satisfaccion: '',
   comentario: '',
   problemaDetectado: '',
 }
@@ -39,6 +40,7 @@ export function FormularioObservacion() {
       resultado: form.resultado as Resultado,
       tiempoSegundos: Number(form.tiempoSegundos),
       numeroErrores: Number(form.numeroErrores),
+      satisfaccion: Number(form.satisfaccion),
       comentario: form.comentario.trim(),
       problemaDetectado: form.problemaDetectado.trim() || undefined,
       estado: 'capturada',
@@ -125,6 +127,29 @@ export function FormularioObservacion() {
           />
         </Campo>
       </div>
+
+      <fieldset className="grupo-radio">
+        <legend>Satisfacción del participante (1 = muy baja, 5 = muy alta)</legend>
+        <div className="grupo-radio__opciones">
+          {ESCALA_SATISFACCION.map((valor) => (
+            <label key={valor} className="radio">
+              <input
+                type="radio"
+                name="satisfaccion"
+                value={valor}
+                checked={form.satisfaccion === String(valor)}
+                onChange={() => cambiar('satisfaccion', String(valor))}
+              />
+              {valor}
+            </label>
+          ))}
+        </div>
+        {errores.satisfaccion ? (
+          <p className="campo__error" role="alert">
+            {errores.satisfaccion}
+          </p>
+        ) : null}
+      </fieldset>
 
       <Campo id="obs-comentario" etiqueta="Comentario clave" error={errores.comentario}>
         <textarea

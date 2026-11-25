@@ -25,6 +25,7 @@ export function construirRequest(
     resultado: obs.resultado,
     tiempoSegundos: obs.tiempoSegundos,
     numeroErrores: obs.numeroErrores,
+    satisfaccion: obs.satisfaccion,
     comentario: obs.comentario,
     problemaDetectado: obs.problemaDetectado || undefined,
   }

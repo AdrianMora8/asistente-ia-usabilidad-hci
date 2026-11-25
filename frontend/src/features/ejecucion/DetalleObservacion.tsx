@@ -52,6 +52,12 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
             {observacion.numeroErrores} {observacion.numeroErrores === 1 ? 'error' : 'errores'}
           </dd>
         </div>
+        {observacion.satisfaccion !== undefined ? (
+          <div>
+            <dt>Satisfacción</dt>
+            <dd>{observacion.satisfaccion} de 5</dd>
+          </div>
+        ) : null}
         <div>
           <dt>Comentario</dt>
           <dd>“{observacion.comentario}”</dd>

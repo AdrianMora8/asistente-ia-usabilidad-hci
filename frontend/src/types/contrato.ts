@@ -10,6 +10,7 @@ export interface AnalizarObservacionRequest {
   resultado: Resultado
   tiempoSegundos: number
   numeroErrores: number
+  satisfaccion?: number
   comentario: string
   problemaDetectado?: string
 }
@@ -57,6 +58,7 @@ export interface Observacion {
   resultado: Resultado
   tiempoSegundos: number
   numeroErrores: number
+  satisfaccion?: number
   comentario: string
   problemaDetectado?: string
   estado: EstadoObservacion

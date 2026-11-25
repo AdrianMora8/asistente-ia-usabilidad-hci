@@ -12,6 +12,8 @@ export const ETIQUETA_NIVEL: Record<Nivel, string> = {
   baja: 'Baja',
 }
 
+export const ESCALA_SATISFACCION = [1, 2, 3, 4, 5] as const
+
 export const ICONO_RESULTADO: Record<Resultado, string> = {
   si: '✓',
   con_ayuda: '!',
