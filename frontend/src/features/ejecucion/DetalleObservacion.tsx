@@ -6,12 +6,14 @@ import { analizarObservacion, construirRequest, ErrorApi } from '../../services/
 import { copiarEditable } from '../../state/sesion'
 import { BloqueAnalisis } from './BloqueAnalisis'
 import { EditorAnalisis } from './EditorAnalisis'
+import { FormularioObservacion } from './FormularioObservacion'
 import type { Observacion } from '../../types/contrato'
 
 export function DetalleObservacion({ observacion }: { observacion: Observacion }) {
   const { estado, dispatch } = useSesion()
   const { participantes, tareas } = estado.sesion
   const [editando, setEditando] = useState(false)
+  const [editandoDatos, setEditandoDatos] = useState(false)
 
   const participante = participantes.find((p) => p.id === observacion.participanteId)
   const tarea = tareas.find((t) => t.id === observacion.tareaId)
@@ -28,12 +30,30 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
     }
   }
 
+  function terminarEdicionDatos() {
+    setEditandoDatos(false)
+    setEditando(false)
+    requestAnimationFrame(() => document.getElementById('titulo-detalle')?.focus())
+  }
+
+  function eliminar() {
+    const texto =
+      observacion.estado === 'capturada'
+        ? '¿Eliminar esta observación?'
+        : '¿Eliminar esta observación y su análisis? No se puede deshacer.'
+    if (window.confirm(texto)) dispatch({ tipo: 'ELIMINAR_OBSERVACION', id: observacion.id })
+  }
+
   const contenido =
     observacion.analisisEditado ?? (observacion.analisis ? copiarEditable(observacion.analisis) : null)
 
+  if (editandoDatos) {
+    return <FormularioObservacion observacion={observacion} onTerminar={terminarEdicionDatos} />
+  }
+
   return (
     <section className="tarjeta" aria-labelledby="titulo-detalle">
-      <h2 id="titulo-detalle">
+      <h2 id="titulo-detalle" tabIndex={-1}>
         Observación {observacion.participanteId} · {observacion.tareaId}
       </h2>
       <p className="sr-only" role="status" aria-live="polite">
@@ -76,6 +96,13 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
           </div>
         ) : null}
       </dl>
+
+      {observacion.estado !== 'cargando' && (
+        <div className="scrum__acciones">
+          <Boton onClick={() => setEditandoDatos(true)}>Editar observación</Boton>
+          <Boton onClick={eliminar}>Eliminar observación</Boton>
+        </div>
+      )}
 
       {observacion.estado === 'capturada' && (
         <Boton variante="ia" onClick={analizar}>

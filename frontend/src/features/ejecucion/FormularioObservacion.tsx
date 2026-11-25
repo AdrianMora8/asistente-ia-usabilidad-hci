@@ -5,6 +5,7 @@ import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import { ESCALA_SATISFACCION, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import { hayErrores, validarObservacion } from '../../lib/validacion'
 import type { FormularioObservacion as Formulario } from '../../lib/validacion'
+import type { DatosObservacion } from '../../state/sesion'
 import type { Observacion, Resultado } from '../../types/contrato'
 
 const VACIO: Formulario = {
@@ -18,10 +19,42 @@ const VACIO: Formulario = {
   problemaDetectado: '',
 }
 
-export function FormularioObservacion() {
+function aFormulario(o: Observacion): Formulario {
+  return {
+    participanteId: o.participanteId,
+    tareaId: o.tareaId,
+    resultado: o.resultado,
+    tiempoSegundos: String(o.tiempoSegundos),
+    numeroErrores: String(o.numeroErrores),
+    satisfaccion: o.satisfaccion === undefined ? '' : String(o.satisfaccion),
+    comentario: o.comentario,
+    problemaDetectado: o.problemaDetectado ?? '',
+  }
+}
+
+function aDatos(form: Formulario): DatosObservacion {
+  return {
+    participanteId: form.participanteId,
+    tareaId: form.tareaId,
+    resultado: form.resultado as Resultado,
+    tiempoSegundos: Number(form.tiempoSegundos),
+    numeroErrores: Number(form.numeroErrores),
+    satisfaccion: Number(form.satisfaccion),
+    comentario: form.comentario.trim(),
+    problemaDetectado: form.problemaDetectado.trim() || undefined,
+  }
+}
+
+interface Props {
+  /** Si se indica, el formulario edita esa observación en lugar de crear una nueva. */
+  observacion?: Observacion
+  onTerminar?: () => void
+}
+
+export function FormularioObservacion({ observacion, onTerminar }: Props) {
   const { estado, dispatch } = useSesion()
   const { participantes, tareas } = estado.sesion
-  const [form, setForm] = useState<Formulario>(VACIO)
+  const [form, setForm] = useState<Formulario>(() => (observacion ? aFormulario(observacion) : VACIO))
   const [intento, setIntento] = useState(false)
 
   const errores = intento ? validarObservacion(form) : {}
@@ -36,28 +69,35 @@ export function FormularioObservacion() {
       enfocarPrimerError()
       return
     }
-    const observacion: Observacion = {
-      id: crypto.randomUUID(),
-      participanteId: form.participanteId,
-      tareaId: form.tareaId,
-      resultado: form.resultado as Resultado,
-      tiempoSegundos: Number(form.tiempoSegundos),
-      numeroErrores: Number(form.numeroErrores),
-      satisfaccion: Number(form.satisfaccion),
-      comentario: form.comentario.trim(),
-      problemaDetectado: form.problemaDetectado.trim() || undefined,
-      estado: 'capturada',
-      modificado: false,
-      creadaEn: new Date().toISOString(),
+    const datos = aDatos(form)
+    if (observacion) {
+      const cambio = (Object.keys(datos) as (keyof DatosObservacion)[]).some(
+        (campo) => observacion[campo] !== datos[campo],
+      )
+      if (
+        cambio &&
+        observacion.estado !== 'capturada' &&
+        !window.confirm('Al cambiar los datos se descarta el análisis actual y tendrás que volver a analizar. ¿Continuar?')
+      ) {
+        return
+      }
+      dispatch({ tipo: 'EDITAR_OBSERVACION', id: observacion.id, datos })
+      onTerminar?.()
+      return
     }
-    dispatch({ tipo: 'AGREGAR_OBSERVACION', observacion })
+    dispatch({
+      tipo: 'AGREGAR_OBSERVACION',
+      observacion: { id: crypto.randomUUID(), ...datos, estado: 'capturada', modificado: false, creadaEn: new Date().toISOString() },
+    })
     setForm(VACIO)
     setIntento(false)
   }
 
   return (
     <section className="tarjeta" aria-labelledby="titulo-form">
-      <h2 id="titulo-form">Nueva observación</h2>
+      <h2 id="titulo-form">
+        {observacion ? `Editar observación ${observacion.participanteId} · ${observacion.tareaId}` : 'Nueva observación'}
+      </h2>
       <div className="rejilla rejilla--2">
         <Campo id="obs-participante" etiqueta="Participante" error={errores.participanteId}>
           <select
@@ -170,9 +210,12 @@ export function FormularioObservacion() {
         />
       </Campo>
 
-      <Boton variante="primario" onClick={guardar}>
-        Guardar observación
-      </Boton>
+      <div className="scrum__acciones">
+        <Boton variante="primario" onClick={guardar}>
+          {observacion ? 'Guardar cambios' : 'Guardar observación'}
+        </Boton>
+        {observacion ? <Boton onClick={onTerminar}>Cancelar</Boton> : null}
+      </div>
     </section>
   )
 }

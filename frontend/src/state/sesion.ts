@@ -16,7 +16,21 @@ export interface Estado {
   seleccionId: string | null
 }
 
+export type DatosObservacion = Pick<
+  Observacion,
+  | 'participanteId'
+  | 'tareaId'
+  | 'resultado'
+  | 'tiempoSegundos'
+  | 'numeroErrores'
+  | 'satisfaccion'
+  | 'comentario'
+  | 'problemaDetectado'
+>
+
 export type Accion =
+  | { tipo: 'EDITAR_OBSERVACION'; id: string; datos: DatosObservacion }
+  | { tipo: 'ELIMINAR_OBSERVACION'; id: string }
   | { tipo: 'IR_A_PASO'; paso: Paso }
   | { tipo: 'IR_A_FASE'; fase: Fase }
   | { tipo: 'ACTUALIZAR_PROYECTO'; cambios: Partial<Proyecto> }
@@ -168,6 +182,36 @@ export function reducer(estado: Estado, accion: Accion): Estado {
           observaciones: [...estado.sesion.observaciones, accion.observacion],
         },
       }
+    case 'EDITAR_OBSERVACION': {
+      const actual = estado.sesion.observaciones.find((o) => o.id === accion.id)
+      if (!actual || actual.estado === 'cargando') return estado
+      const igual = (Object.keys(accion.datos) as (keyof DatosObservacion)[]).every(
+        (campo) => actual[campo] === accion.datos[campo],
+      )
+      if (igual) return estado
+      // Los datos cambiaron: el análisis anterior ya no corresponde y hay que volver a pedirlo.
+      return actualizarObservacion(estado, accion.id, (o) => ({
+        ...o,
+        ...accion.datos,
+        estado: 'capturada',
+        analisis: undefined,
+        analisisEditado: undefined,
+        modificado: false,
+        errorMensaje: undefined,
+      }))
+    }
+    case 'ELIMINAR_OBSERVACION': {
+      const actual = estado.sesion.observaciones.find((o) => o.id === accion.id)
+      if (!actual || actual.estado === 'cargando') return estado
+      return {
+        ...estado,
+        seleccionId: estado.seleccionId === accion.id ? null : estado.seleccionId,
+        sesion: {
+          ...estado.sesion,
+          observaciones: estado.sesion.observaciones.filter((o) => o.id !== accion.id),
+        },
+      }
+    }
     case 'SELECCIONAR':
       return { ...estado, seleccionId: accion.id }
     case 'ANALISIS_INICIO':
