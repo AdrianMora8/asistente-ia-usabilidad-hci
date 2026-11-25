@@ -86,6 +86,9 @@ export class GeminiService {
       `Resultado: ${dto.resultado}`,
       `Tiempo: ${dto.tiempoSegundos} segundos`,
       `Errores: ${dto.numeroErrores}`,
+      dto.satisfaccion !== undefined
+        ? `Satisfacción del participante: ${dto.satisfaccion} de 5`
+        : null,
       `Comentario del evaluador: ${dto.comentario}`,
       dto.problemaDetectado ? `Problema detectado: ${dto.problemaDetectado}` : null,
     ]

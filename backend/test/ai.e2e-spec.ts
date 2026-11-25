@@ -64,6 +64,15 @@ describe('AiController (e2e)', () => {
   it('rechaza numeroErrores decimal', () =>
     request(app.getHttpServer()).post('/ai/analizar-observacion').send({ ...valido, numeroErrores: 1.5 }).expect(400));
 
+  it('acepta una satisfacción entre 1 y 5', () =>
+    request(app.getHttpServer()).post('/ai/analizar-observacion').send({ ...valido, satisfaccion: 4 }).expect(200));
+
+  it('rechaza una satisfacción fuera de rango o decimal', async () => {
+    for (const satisfaccion of [0, 6, 2.5]) {
+      await request(app.getHttpServer()).post('/ai/analizar-observacion').send({ ...valido, satisfaccion }).expect(400);
+    }
+  });
+
   it('el comentario sobre el filtro produce una historia sobre filtros', async () => {
     const res = await request(app.getHttpServer())
       .post('/ai/analizar-observacion')

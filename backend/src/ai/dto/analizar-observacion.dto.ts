@@ -33,6 +33,12 @@ export class AnalizarObservacionDto {
   @Max(100)
   numeroErrores!: number;
 
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(5)
+  satisfaccion?: number;
+
   @IsString()
   @Length(3, 1000)
   comentario!: string;

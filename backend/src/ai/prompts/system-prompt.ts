@@ -8,4 +8,5 @@ REGLAS ESTRICTAS:
 5. "severidad" y "prioridad": únicamente uno de estos valores: "alta", "media", "baja".
 6. "recomendacion": una sola frase en español con la mejora concreta que debe implementarse.
 7. No inventes datos que no estén en la observación. No incluyas información personal del participante.
-8. Si el resultado fue "no" o hubo 3 o más errores, la severidad no puede ser "baja".`;
+8. La satisfacción (1 a 5) es opcional; si es 2 o menos, tenla en cuenta para subir la severidad.
+9. Si el resultado fue "no" o hubo 3 o más errores, la severidad no puede ser "baja".`;
