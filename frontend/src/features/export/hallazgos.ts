@@ -16,6 +16,7 @@ export interface Kpis {
   tasaExito: number
   tiempoPromedio: number
   erroresTotales: number
+  satisfaccionPromedio: number | null
   porSeveridad: Record<Nivel, number>
 }
 
@@ -54,12 +55,19 @@ export function calcularKpis(sesion: Sesion): Kpis {
   const hallazgos = obtenerHallazgos(sesion)
   for (const h of hallazgos) porSeveridad[h.analisis.severidad] += 1
 
+  const conSatisfaccion = observaciones.filter((o) => o.satisfaccion !== undefined)
+  const satisfaccionPromedio =
+    conSatisfaccion.length === 0
+      ? null
+      : Math.round((conSatisfaccion.reduce((suma, o) => suma + (o.satisfaccion ?? 0), 0) / conSatisfaccion.length) * 10) / 10
+
   return {
     totalObservaciones: total,
     hallazgosRefinados: hallazgos.length,
     tasaExito: total === 0 ? 0 : Math.round((exitosas / total) * 100),
     tiempoPromedio: total === 0 ? 0 : Math.round(sumaTiempo / total),
     erroresTotales: observaciones.reduce((suma, o) => suma + o.numeroErrores, 0),
+    satisfaccionPromedio,
     porSeveridad,
   }
 }

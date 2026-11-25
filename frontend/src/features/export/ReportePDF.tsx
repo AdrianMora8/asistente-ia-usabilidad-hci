@@ -44,6 +44,12 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
           <span className="kpi__valor">{kpis.erroresTotales}</span>
           <span className="kpi__etiqueta">Errores totales</span>
         </div>
+        <div className="kpi">
+          <span className="kpi__valor">
+            {kpis.satisfaccionPromedio === null ? 'N/D' : `${kpis.satisfaccionPromedio} / 5`}
+          </span>
+          <span className="kpi__etiqueta">Satisfacción promedio</span>
+        </div>
       </section>
 
       <p className="reporte__severidades">
@@ -70,6 +76,7 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
             <p className="hallazgo__contexto">
               {ETIQUETA_RESULTADO[h.observacion.resultado]} · {h.observacion.tiempoSegundos} s ·{' '}
               {textoErrores(h.observacion.numeroErrores)}
+              {h.observacion.satisfaccion !== undefined ? ` · Satisfacción ${h.observacion.satisfaccion}/5` : ''}
               {h.tarea?.descripcion ? ` · ${h.tarea.descripcion}` : ''}
             </p>
             <p className="hallazgo__comentario">"{h.observacion.comentario}"</p>

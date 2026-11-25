@@ -25,6 +25,7 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
     `| Tasa de éxito | ${kpis.tasaExito} % |`,
     `| Tiempo promedio | ${kpis.tiempoPromedio} s |`,
     `| Errores totales | ${kpis.erroresTotales} |`,
+    `| Satisfacción promedio | ${kpis.satisfaccionPromedio === null ? 'N/D' : `${kpis.satisfaccionPromedio} / 5`} |`,
     `| Severidad alta / media / baja | ${kpis.porSeveridad.alta} / ${kpis.porSeveridad.media} / ${kpis.porSeveridad.baja} |`,
     '',
     '## Hallazgos',
@@ -44,7 +45,7 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
       '',
       `- **Participante:** ${o.participanteId}${h.participante?.perfil ? ` (${h.participante.perfil})` : ''}`,
       `- **Tarea:** ${o.tareaId}${h.tarea?.descripcion ? ` — ${h.tarea.descripcion}` : ''}`,
-      `- **Resultado:** ${ETIQUETA_RESULTADO[o.resultado]} · ${o.tiempoSegundos} s · ${textoErrores(o.numeroErrores)}`,
+      `- **Resultado:** ${ETIQUETA_RESULTADO[o.resultado]} · ${o.tiempoSegundos} s · ${textoErrores(o.numeroErrores)}${o.satisfaccion !== undefined ? ` · Satisfacción ${o.satisfaccion}/5` : ''}`,
       `- **Comentario del evaluador:** "${o.comentario}"`,
     )
     if (o.problemaDetectado) lineas.push(`- **Problema detectado:** ${o.problemaDetectado}`)

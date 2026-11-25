@@ -67,6 +67,7 @@ describe('ejecución y análisis con IA', () => {
     await user.click(screen.getByLabelText('Sí'))
     await user.type(screen.getByLabelText('Tiempo (segundos)'), '20')
     await user.type(screen.getByLabelText('Errores'), '0')
+    await user.click(screen.getByLabelText('4'))
     await user.type(screen.getByLabelText('Comentario clave'), 'Lo encontró de inmediato')
     await user.click(screen.getByRole('button', { name: 'Guardar observación' }))
 
@@ -155,6 +156,7 @@ describe('ejecución y análisis con IA', () => {
       resultado: 'con_ayuda',
       tiempoSegundos: 35,
       numeroErrores: 2,
+      satisfaccion: 3,
       comentario: 'No encontró la asistencia a primera vista.',
       problemaDetectado: 'Jerarquía visual débil',
     })
