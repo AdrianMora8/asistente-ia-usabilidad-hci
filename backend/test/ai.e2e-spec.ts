@@ -42,7 +42,15 @@ describe('AiController (e2e)', () => {
       .expect(200);
     expect(res.body.origen).toBe('mock');
     expect(Object.keys(res.body).sort()).toEqual(
-      ['criteriosAceptacion', 'historiaUsuario', 'origen', 'prioridad', 'recomendacion', 'severidad'],
+      [
+        'criteriosAceptacion',
+        'historiaUsuario',
+        'origen',
+        'prioridad',
+        'recomendacion',
+        'severidad',
+        'tareasTecnicas',
+      ],
     );
   });
 

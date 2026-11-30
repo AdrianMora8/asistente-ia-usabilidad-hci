@@ -105,6 +105,28 @@ describe('mock-synthesizer', () => {
     });
   });
 
+  it('propone entre 2 y 4 tareas técnicas no vacías para cada tipo de observación', () => {
+    const comentarios = [
+      'No encontró el filtro',
+      'La página es muy lenta',
+      'No vio el botón',
+      'El menú es confuso',
+      'Todo bien',
+    ];
+    for (const comentario of comentarios) {
+      const r = sintetizarMock(con({ comentario }));
+      expect(r.tareasTecnicas.length).toBeGreaterThanOrEqual(2);
+      expect(r.tareasTecnicas.length).toBeLessThanOrEqual(4);
+      r.tareasTecnicas.forEach((t) => expect(t.trim()).not.toBe(''));
+    }
+  });
+
+  it('no comparte las tareas técnicas entre llamadas', () => {
+    const primero = sintetizarMock(base);
+    primero.tareasTecnicas.push('extra');
+    expect(sintetizarMock(base).tareasTecnicas).not.toContain('extra');
+  });
+
   it('no comparte referencias entre llamadas', () => {
     const primero = sintetizarMock(base);
     primero.criteriosAceptacion.push('extra');

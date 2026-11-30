@@ -57,6 +57,16 @@ describe('GeminiService', () => {
     expect(await servicio.analizar(dto)).toEqual(analisis);
   });
 
+  it('pide tareas técnicas en el esquema de la respuesta y en las instrucciones', async () => {
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(respuestaExitosa(JSON.stringify(analisis)));
+    await crearServicio({ GEMINI_API_KEY: 'clave-de-prueba' }).analizar(dto);
+    const cuerpo = JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string);
+    const esquema = cuerpo.generationConfig.responseSchema;
+    expect(esquema.properties.tareasTecnicas).toEqual({ type: 'ARRAY', items: { type: 'STRING' } });
+    expect(esquema.required).toContain('tareasTecnicas');
+    expect(cuerpo.systemInstruction.parts[0].text).toContain('"tareasTecnicas"');
+  });
+
   it('usa el modelo por defecto y el configurado', async () => {
     const fetchSpy = jest
       .spyOn(global, 'fetch')
