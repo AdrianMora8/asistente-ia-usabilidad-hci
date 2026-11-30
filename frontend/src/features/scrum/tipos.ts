@@ -56,10 +56,19 @@ export interface Retrospectiva {
   borrador: boolean
 }
 
+/** Notas de la revisión del sprint: qué se demostró y qué dijo el Product Owner. */
+export interface Revision {
+  sprintId: string
+  notas: string
+}
+
 export interface EstadoScrum {
   version: 1
   historias: Historia[]
   sprints: Sprint[]
   tareas: TareaScrum[]
   retros: Retrospectiva[]
+  revisiones: Revision[]
+  /** Explicación del equipo sobre los cambios respecto al cronograma original. */
+  notaCronograma: string
 }

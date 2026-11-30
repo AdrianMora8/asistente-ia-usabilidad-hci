@@ -1,6 +1,6 @@
 import { crearEstadoScrum } from './datos'
 import { ESTADOS_TAREA } from './tipos'
-import type { EstadoScrum, EstadoTarea, Historia, Retrospectiva, TareaScrum } from './tipos'
+import type { EstadoScrum, EstadoTarea, Historia, Retrospectiva, Revision, TareaScrum } from './tipos'
 
 export const CLAVE_SCRUM = 'usabilidad.scrum.v1'
 
@@ -11,6 +11,8 @@ export type AccionScrum =
   | { tipo: 'TAREA_MOVER'; id: string; estado: EstadoTarea }
   | { tipo: 'TAREA_ELIMINAR'; id: string }
   | { tipo: 'RETRO_GUARDAR'; retro: Retrospectiva }
+  | { tipo: 'REVISION_GUARDAR'; revision: Revision }
+  | { tipo: 'CRONOGRAMA_GUARDAR'; nota: string }
   | { tipo: 'RESTABLECER' }
 
 export function reducerScrum(estado: EstadoScrum, accion: AccionScrum): EstadoScrum {
@@ -48,6 +50,17 @@ export function reducerScrum(estado: EstadoScrum, accion: AccionScrum): EstadoSc
           : [...estado.retros, accion.retro],
       }
     }
+    case 'REVISION_GUARDAR': {
+      const existe = estado.revisiones.some((r) => r.sprintId === accion.revision.sprintId)
+      return {
+        ...estado,
+        revisiones: existe
+          ? estado.revisiones.map((r) => (r.sprintId === accion.revision.sprintId ? accion.revision : r))
+          : [...estado.revisiones, accion.revision],
+      }
+    }
+    case 'CRONOGRAMA_GUARDAR':
+      return { ...estado, notaCronograma: accion.nota }
     case 'RESTABLECER':
       return crearEstadoScrum()
   }
@@ -110,7 +123,15 @@ export function cargarScrum(): EstadoScrum {
     const crudo = localStorage.getItem(CLAVE_SCRUM)
     if (crudo) {
       const valor: unknown = JSON.parse(crudo)
-      if (esEstadoValido(valor)) return valor
+      if (esEstadoValido(valor)) {
+        // Los datos guardados antes de existir la revisión y la nota de cronograma no traen esos campos.
+        const guardado = valor as Partial<EstadoScrum> & EstadoScrum
+        return {
+          ...valor,
+          revisiones: Array.isArray(guardado.revisiones) ? guardado.revisiones : [],
+          notaCronograma: typeof guardado.notaCronograma === 'string' ? guardado.notaCronograma : '',
+        }
+      }
     }
   } catch {
     /* sin acceso al almacenamiento o datos dañados: se usan los datos iniciales */
@@ -123,5 +144,44 @@ export function guardarScrum(estado: EstadoScrum): void {
     localStorage.setItem(CLAVE_SCRUM, JSON.stringify(estado))
   } catch {
     /* sin acceso al almacenamiento: la sesión sigue funcionando en memoria */
+  }
+}
+
+export type EstadoHistoriaEnSprint = 'entregada' | 'en_curso' | 'pendiente'
+
+export interface FilaHistoriaSprint {
+  historia: Historia
+  terminadas: number
+  total: number
+  estado: EstadoHistoriaEnSprint
+}
+
+export interface ResumenRevision {
+  progreso: Progreso
+  entregadas: TareaScrum[]
+  pendientes: TareaScrum[]
+  historias: FilaHistoriaSprint[]
+}
+
+/** Qué se entregó y qué quedó pendiente en un sprint, calculado a partir de las tareas del tablero. */
+export function resumenRevision(estado: EstadoScrum, sprintId: string): ResumenRevision {
+  const delSprint = estado.tareas.filter((t) => t.sprintId === sprintId)
+  const historias: FilaHistoriaSprint[] = []
+  for (const historia of estado.historias) {
+    const suyas = delSprint.filter((t) => t.historiaId === historia.id)
+    if (suyas.length === 0) continue
+    const terminadas = suyas.filter((t) => t.estado === 'terminado').length
+    historias.push({
+      historia,
+      terminadas,
+      total: suyas.length,
+      estado: terminadas === suyas.length ? 'entregada' : terminadas > 0 ? 'en_curso' : 'pendiente',
+    })
+  }
+  return {
+    progreso: progresoSprint(estado.tareas, sprintId),
+    entregadas: delSprint.filter((t) => t.estado === 'terminado'),
+    pendientes: delSprint.filter((t) => t.estado !== 'terminado'),
+    historias,
   }
 }

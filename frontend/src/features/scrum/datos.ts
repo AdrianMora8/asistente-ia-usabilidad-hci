@@ -149,7 +149,15 @@ function crearTareas(): TareaScrum[] {
     tarea(5, 'HU11', 'Campo de satisfacción: formulario, backend, KPI y exportaciones', '', 'terminado'),
     tarea(5, 'HU12', 'Pestaña Dashboard con filtros, barras y desempeño por tarea', '', 'terminado'),
     tarea(5, 'HU13', 'Módulo SCRUM: backlog, tablero y retrospectiva', '', 'revision'),
-    tarea(5, 'HU16', 'Revisar accesibilidad (contraste, teclado, aria-live) y responsive', '', 'pendiente'),
+    tarea(5, 'HU13', 'Revisión del sprint y nota sobre el cronograma', '', 'terminado'),
+    tarea(5, 'HU16', 'Revisar accesibilidad (contraste, teclado, aria-live) y responsive', '', 'terminado'),
+    tarea(5, 'HU01', 'Editar y eliminar observaciones guardadas (hallazgo H3)', '', 'terminado'),
+    tarea(5, 'HU02', 'Tareas técnicas, descarte de sugerencias y registro de decisiones', '', 'terminado'),
+    tarea(5, 'HU02', 'Resumen global de la evaluación con IA', '', 'terminado'),
+    tarea(5, 'HU14', 'Módulo de evaluación SUS y comparación inicial / final', '', 'terminado'),
+    tarea(5, 'HU15', 'Datos de demostración, README y documento de arquitectura', '', 'terminado'),
+    tarea(5, 'HU02', 'Probar la IA con una clave real de Gemini', '', 'pendiente'),
+    tarea(5, 'HU15', 'Confirmar integrantes y usuarios de GitHub en el README', '', 'pendiente'),
 
     tarea(6, 'HU14', 'Aplicar el cuestionario SUS a 3–5 participantes', '', 'pendiente'),
     tarea(6, 'HU14', 'Realizar la evaluación heurística de Nielsen', '', 'pendiente'),
@@ -158,12 +166,22 @@ function crearTareas(): TareaScrum[] {
   ]
 }
 
+/** Cronograma de la guía del proyecto integrador (semanas 10 a 16 del plan académico 2026). */
+export const PLAN_ORIGINAL = [
+  { sprint: 'Sprint 1', semanas: '10–11', fechas: '12/10 al 23/10/2026', foco: 'Diagnóstico, requisitos, backlog y diseño inicial' },
+  { sprint: 'Sprint 2', semanas: '12–13', fechas: '26/10 al 06/11/2026', foco: 'Prototipado, rediseño e inicio de implementación' },
+  { sprint: 'Sprint 3', semanas: '14–15', fechas: '09/11 al 20/11/2026', foco: 'Implementación funcional, integración de IA y pruebas' },
+  { sprint: 'Sprint 4', semanas: '16', fechas: '23/11 al 27/11/2026', foco: 'Evaluación, correcciones, validación y presentación' },
+] as const
+
 export function crearEstadoScrum(): EstadoScrum {
   return {
     version: 1,
     historias: HISTORIAS.map((h) => ({ ...h })),
     sprints: SPRINTS.map((s) => ({ ...s })),
     tareas: crearTareas(),
+    revisiones: [],
+    notaCronograma: '',
     retros: [
       {
         sprintId: 'sprint-4',
