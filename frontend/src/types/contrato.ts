@@ -53,6 +53,14 @@ export interface Tarea {
 
 export type EstadoObservacion = 'capturada' | 'cargando' | 'sugerida' | 'editada' | 'error'
 
+export type TipoDecision = 'aceptada' | 'editada' | 'descartada'
+
+/** Decisión del investigador sobre una sugerencia de la IA (queda registrada con su fecha). */
+export interface Decision {
+  tipo: TipoDecision
+  fecha: string
+}
+
 export interface Observacion {
   id: string
   participanteId: string
@@ -66,6 +74,7 @@ export interface Observacion {
   estado: EstadoObservacion
   analisis?: AnalisisIA
   analisisEditado?: AnalisisEditable
+  decisiones?: Decision[]
   modificado: boolean
   errorMensaje?: string
   creadaEn: string

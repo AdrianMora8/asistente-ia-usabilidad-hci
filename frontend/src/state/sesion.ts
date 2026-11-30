@@ -1,9 +1,11 @@
 import type {
   AnalisisEditable,
   AnalisisIA,
+  Decision,
   Observacion,
   Proyecto,
   Sesion,
+  TipoDecision,
 } from '../types/contrato'
 
 export type Fase = 'configuracion' | 'ejecucion'
@@ -45,8 +47,9 @@ export type Accion =
   | { tipo: 'ANALISIS_INICIO'; id: string }
   | { tipo: 'ANALISIS_OK'; id: string; analisis: AnalisisIA }
   | { tipo: 'ANALISIS_ERROR'; id: string; mensaje: string }
-  | { tipo: 'ACEPTAR'; id: string }
-  | { tipo: 'GUARDAR_EDICION'; id: string; edicion: AnalisisEditable }
+  | { tipo: 'ACEPTAR'; id: string; fecha?: string }
+  | { tipo: 'GUARDAR_EDICION'; id: string; edicion: AnalisisEditable; fecha?: string }
+  | { tipo: 'DESCARTAR_SUGERENCIA'; id: string; fecha?: string }
   | { tipo: 'CARGAR_EJEMPLO' }
   | { tipo: 'REINICIAR' }
 
@@ -96,6 +99,12 @@ export function esModificado(original: AnalisisIA | undefined, edicion: Analisis
     (original.tareasTecnicas ?? []).length !== edicion.tareasTecnicas.length ||
     (original.tareasTecnicas ?? []).some((t, i) => t !== edicion.tareasTecnicas[i])
   )
+}
+
+/** Agrega la decisión al historial de la observación; sin fecha no se registra. */
+function conDecision(o: Observacion, tipo: TipoDecision, fecha?: string): Decision[] | undefined {
+  if (!fecha) return o.decisiones
+  return [...(o.decisiones ?? []), { tipo, fecha }]
 }
 
 function actualizarObservacion(
@@ -243,14 +252,32 @@ export function reducer(estado: Estado, accion: Accion): Estado {
         ...o,
         estado: 'editada',
         analisisEditado: o.analisisEditado ?? (o.analisis ? copiarEditable(o.analisis) : undefined),
+        decisiones: conDecision(o, 'aceptada', accion.fecha),
       }))
-    case 'GUARDAR_EDICION':
+    case 'DESCARTAR_SUGERENCIA': {
+      const actual = estado.sesion.observaciones.find((o) => o.id === accion.id)
+      if (!actual || actual.estado !== 'sugerida') return estado
       return actualizarObservacion(estado, accion.id, (o) => ({
         ...o,
-        estado: 'editada',
-        analisisEditado: copiarEditable(accion.edicion),
-        modificado: esModificado(o.analisis, accion.edicion),
+        estado: 'capturada',
+        analisis: undefined,
+        analisisEditado: undefined,
+        modificado: false,
+        errorMensaje: undefined,
+        decisiones: conDecision(o, 'descartada', accion.fecha),
       }))
+    }
+    case 'GUARDAR_EDICION':
+      return actualizarObservacion(estado, accion.id, (o) => {
+        const modificado = esModificado(o.analisis, accion.edicion)
+        return {
+          ...o,
+          estado: 'editada',
+          analisisEditado: copiarEditable(accion.edicion),
+          modificado,
+          decisiones: conDecision(o, modificado ? 'editada' : 'aceptada', accion.fecha),
+        }
+      })
     case 'CARGAR_EJEMPLO':
       return { fase: 'ejecucion', paso: 3, sesion: crearEjemplo(), seleccionId: null }
     case 'REINICIAR':
