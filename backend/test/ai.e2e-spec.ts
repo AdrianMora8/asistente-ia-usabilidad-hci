@@ -88,4 +88,32 @@ describe('AiController (e2e)', () => {
       .expect(200);
     expect(res.body.historiaUsuario).toContain('filtro');
   });
+
+  describe('POST /ai/resumen-evaluacion', () => {
+    const post = (cuerpo: unknown) => request(app.getHttpServer()).post('/ai/resumen-evaluacion').send(cuerpo as object);
+
+    it('responde 200 con el resumen, las categorías, las prioridades y las recomendaciones', async () => {
+      const res = await post({ observaciones: [valido, { ...valido, participanteId: 'P2', satisfaccion: 4 }] }).expect(200);
+      expect(res.body.origen).toBe('mock');
+      expect(Object.keys(res.body).sort()).toEqual(['categorias', 'origen', 'prioridades', 'recomendaciones', 'resumen']);
+      expect(res.body.resumen).toContain('2 observaciones de 2 participantes');
+      expect(res.body.categorias[0]).toEqual({ nombre: 'Filtros y búsqueda', cantidad: 2 });
+    });
+
+    it('rechaza una lista vacía o ausente', async () => {
+      await post({ observaciones: [] }).expect(400);
+      await post({}).expect(400);
+    });
+
+    it('rechaza más de 50 observaciones', () => post({ observaciones: Array(51).fill(valido) }).expect(400));
+
+    it('valida cada observación', async () => {
+      await post({ observaciones: [{ ...valido, resultado: 'tal vez' }] }).expect(400);
+      await post({ observaciones: [{ ...valido, comentario: undefined }] }).expect(400);
+      await post({ observaciones: [{ ...valido, extra: 1 }] }).expect(400);
+    });
+
+    it('rechaza propiedades desconocidas en el cuerpo', () => post({ observaciones: [valido], otra: true }).expect(400));
+  });
 });
+
