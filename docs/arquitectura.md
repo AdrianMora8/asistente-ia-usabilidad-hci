@@ -1,0 +1,140 @@
+# Arquitectura
+
+Documento de arquitectura del *Asistente IA para Pruebas de Usabilidad*: componentes, flujo de datos, persistencia e integración de IA.
+
+## 1. Visión general
+
+Aplicación de dos capas con **TypeScript en ambas** y un contrato de tipos que se mantiene a mano en las dos (`backend/src/ai/ai.types.ts` y `frontend/src/types/contrato.ts`); el script `npm run verificar:contrato` lo comprueba contra un backend encendido.
+
+```mermaid
+flowchart LR
+  subgraph Navegador["Navegador (React + Vite)"]
+    UI["Pantallas<br/>configuración · ejecución · dashboard<br/>exportación · SCRUM · SUS"]
+    Estado["Estado de la sesión<br/>(reducer + localStorage)"]
+    UI <--> Estado
+  end
+  subgraph API["Backend (NestJS)"]
+    Ctrl["AiController<br/>POST /ai/analizar-observacion"]
+    DTO["DTO + ValidationPipe<br/>(class-validator)"]
+    Svc["AiService<br/>valida y completa la respuesta"]
+    Gem["GeminiService<br/>prompt + JSON estricto"]
+    Mock["Sintetizador simulado<br/>(palabras clave)"]
+    Ctrl --> DTO --> Svc
+    Svc --> Gem
+    Svc --> Mock
+  end
+  UI -- "JSON" --> Ctrl
+  Gem -- "HTTPS" --> Google["API de Google Gemini"]
+```
+
+## 2. Backend (NestJS 11)
+
+| Pieza | Archivo | Responsabilidad |
+|---|---|---|
+| `AiModule` | `backend/src/ai/ai.module.ts` | Encapsula toda la lógica de IA |
+| `AiController` | `ai.controller.ts` | `POST /ai/analizar-observacion` y `GET /health` (en `AppController`) |
+| DTO | `dto/analizar-observacion.dto.ts` | Valida la entrada: tipos, rangos y longitudes. El `ValidationPipe` rechaza campos desconocidos (`forbidNonWhitelisted`) |
+| `AiService` | `ai.service.ts` | Orquesta: pide el análisis a Gemini, **valida cada campo** y rellena lo que falte desde el modo simulado |
+| `GeminiService` | `gemini.service.ts` | Llama a la API de Gemini con tiempo límite y modelos de respaldo |
+| Prompt | `prompts/system-prompt.ts` | Instrucciones restrictivas: solo JSON, claves exactas, sin inventar datos |
+| Sintetizador | `mock-synthesizer.ts` | Respuesta determinista por palabras clave cuando no hay IA |
+
+### Contrato de la API
+
+Entrada (`AnalizarObservacionDto`): `participanteId`, `perfilParticipante?`, `tareaId`, `tareaDescripcion?`, `resultado` (`si` · `con_ayuda` · `no`), `tiempoSegundos` (0–3600), `numeroErrores` (0–100), `satisfaccion?` (1–5), `comentario` (3–1000 caracteres), `problemaDetectado?`.
+
+Salida (`AnalisisResultado`): `origen` (`gemini` · `mock`), `historiaUsuario`, `criteriosAceptacion[]`, `tareasTecnicas[]`, `severidad`, `prioridad` (`alta` · `media` · `baja`) y `recomendacion`.
+
+### Flujo de una petición
+
+1. El frontend envía la observación.
+2. El `ValidationPipe` valida el cuerpo; si es inválido responde **400**.
+3. `AiService` calcula primero la respuesta simulada (`base`).
+4. Si hay `GEMINI_API_KEY`, `GeminiService` la consulta con el modelo configurado y, si falla, con dos modelos de respaldo (`gemini-flash-lite-latest` y `gemini-3.5-flash-lite`). Cada intento tiene un tiempo límite de 25 s.
+5. La respuesta se parsea como JSON (se tolera un bloque de código) y **cada campo se valida**: listas de 1 a 5 textos no vacíos, niveles solo `alta`/`media`/`baja`. Lo inválido o ausente se reemplaza por el valor simulado.
+6. Si Gemini no aporta nada útil, se devuelve la respuesta simulada con `origen: "mock"`. **El endpoint nunca falla por culpa de la IA.**
+
+## 3. Integración de la IA
+
+### Ingeniería de prompt
+
+- **Instrucción de sistema restrictiva** (`SYSTEM_PROMPT`): analista de UX, una sola observación por petición, responder únicamente con JSON, claves exactas, formato "Como…, quiero…, para…", 2 a 5 criterios, 2 a 4 tareas técnicas, niveles limitados, sin inventar datos ni incluir información personal.
+- **Reglas de coherencia:** si el resultado fue "no" o hubo 3 o más errores, la severidad no puede ser "baja"; una satisfacción de 2 o menos se tiene en cuenta para subirla.
+- **Salida estructurada:** se pide `responseMimeType: application/json` con un `responseSchema` que exige las seis claves y limita severidad y prioridad a un enumerado.
+- **Temperatura 0,2** para respuestas estables.
+
+### Defensa ante respuestas impredecibles
+
+Se combinan tres capas: el esquema pedido a Gemini, la validación campo por campo en `AiService` y el modo simulado como último recurso. La suite de pruebas cubre HTTP 500, respuesta vacía, JSON mal formado, JSON que no es un objeto y error de red, sin llamadas reales (se simula `fetch`).
+
+### Datos que se envían a Gemini
+
+Código y perfil del participante, código y descripción de la tarea, resultado, tiempo, errores, satisfacción, comentario y problema detectado. No se envían nombres de personas ni datos de la sesión completa. La clave se lee de `backend/.env` y nunca llega al navegador.
+
+### Revisión humana
+
+La IA produce un **borrador**. En la interfaz se identifica con la etiqueta "Sugerido por IA" y borde punteado; la persona puede **Aceptar**, **Editar** o **Descartar**. Cada decisión se registra con su fecha en la observación, se resume en el dashboard y aparece en las exportaciones. Solo los hallazgos aceptados o editados se exportan.
+
+## 4. Justificación del servicio de IA (Gemini)
+
+> La guía permite elegir libremente el servicio de IA siempre que se justifique. **El equipo debe confirmar y completar los motivos de su decisión**; lo siguiente se limita a lo que se puede verificar en el código.
+
+Motivos técnicos comprobables en esta implementación:
+
+1. **Salida estructurada nativa:** la API de Gemini admite `responseSchema` y `responseMimeType`, lo que permite exigir JSON con un esquema y convertir el modelo en una API de datos predecible.
+2. **Familia "flash":** modelos pensados para baja latencia, adecuados para una acción interactiva ("Analizar con IA").
+3. **Configurable y sustituible:** el modelo se elige con `GEMINI_MODEL`, hay dos modelos de respaldo y la llamada está aislada en `GeminiService`; cambiar de proveedor implicaría reemplazar solo ese archivo.
+4. **Independencia del proveedor:** el modo simulado mantiene el sistema operativo y demostrable sin clave ni conexión.
+
+No se realizó una comparación formal con otros proveedores; si el equipo la hizo, debe documentarla aquí.
+
+## 5. Frontend (React 19 + TypeScript + Vite)
+
+```text
+frontend/src/
+  App.tsx                      módulos: Asistente IA · Planificación SCRUM · Evaluación SUS
+  features/
+    configuracion/             wizard de 3 pasos
+    ejecucion/                 lista, formulario, detalle, bloque y editor del análisis
+    dashboard/                 métricas, filtros y gráficos de barras (CSS)
+    export/                    indicadores, Markdown, vista y descarga de PDF
+    scrum/                     backlog, tablero Kanban y retrospectiva
+    evaluacion/                cuestionario SUS y comparación de versiones
+  state/                       reducer de la sesión, contexto y persistencia
+  services/api.ts              cliente de la API
+  lib/                         validación, etiquetas y utilidades de formularios
+  types/contrato.ts            tipos del contrato
+```
+
+### Flujo de datos
+
+1. Los formularios validan en el cliente y envían acciones (`dispatch`) a un **reducer** puro.
+2. El estado resultante se persiste en `localStorage` y alimenta lista, dashboard y exportaciones.
+3. "Analizar con IA" llama a `services/api.ts`; las acciones `ANALISIS_INICIO`, `ANALISIS_OK` y `ANALISIS_ERROR` modelan el ciclo reposo → cargando → resultado o error.
+4. Las métricas (efectividad, eficiencia, satisfacción) se **calculan** a partir de las observaciones; no se almacenan.
+5. La exportación transforma el estado en Markdown (texto) y en un reporte HTML que se convierte a PDF con `html2pdf.js`.
+
+### Decisiones de diseño
+
+- **Estado con `useReducer` y contexto**, sin librería de estado global: el dominio es pequeño y el reducer facilita las pruebas.
+- **Gráficos con CSS**, sin librería de gráficos, para no aumentar el tamaño del paquete; los valores siempre se muestran también como texto.
+- **SCRUM y SUS tienen su propio almacenamiento**, separado de la sesión del asistente, para no mezclar datos de la prueba con la gestión del proyecto.
+
+## 6. Persistencia
+
+No hay base de datos. Todo se guarda en el `localStorage` del navegador:
+
+| Clave | Contenido |
+|---|---|
+| `usabilidad.sesion.v1` | Proyecto, participantes, tareas, observaciones, análisis y decisiones |
+| `usabilidad.scrum.v1` | Historias, sprints, tareas del tablero y retrospectivas |
+| `usabilidad.sus.v1` | Cuestionarios SUS |
+
+Si los datos están dañados o el almacenamiento no está disponible, la aplicación vuelve a su estado inicial sin fallar. **Consecuencia:** borrar los datos del sitio o cambiar de navegador pierde la información, por lo que los resultados de las pruebas con usuarios deben anotarse o exportarse aparte.
+
+## 7. Calidad, seguridad y límites
+
+- **Pruebas:** backend con Jest (unitarias y e2e con `supertest`) y frontend con Vitest y Testing Library (incluye accesibilidad y flujos completos). El script de contrato verifica el servidor real.
+- **Accesibilidad:** ver `docs/auditoria-accesibilidad.md`.
+- **Seguridad:** la clave de Gemini solo existe en el backend; el CORS admite solo `localhost:5173`; no hay autenticación ni límite de peticiones, por lo que **no está pensado para exponerse a internet** sin añadirlos.
+- **Fallos de servicios externos:** tiempo límite de 25 s por modelo, modelos de respaldo y respuesta simulada. En el peor caso la espera puede llegar a unos 75 s.
