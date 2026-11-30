@@ -3,14 +3,16 @@ import { Boton } from '../../components/ui'
 import { Backlog } from './Backlog'
 import { cargarScrum, guardarScrum, reducerScrum } from './estado'
 import { Retrospectiva } from './Retrospectiva'
+import { RevisionSprint } from './RevisionSprint'
 import { Tablero } from './Tablero'
 import './scrum.css'
 
-type Vista = 'backlog' | 'tablero' | 'retro'
+type Vista = 'backlog' | 'tablero' | 'revision' | 'retro'
 
 const VISTAS: { id: Vista; etiqueta: string }[] = [
   { id: 'backlog', etiqueta: 'Product Backlog' },
   { id: 'tablero', etiqueta: 'Sprint board' },
+  { id: 'revision', etiqueta: 'Revisión del sprint' },
   { id: 'retro', etiqueta: 'Retrospectiva' },
 ]
 
@@ -58,6 +60,7 @@ export function Scrum({ persistir = true }: { persistir?: boolean }) {
 
       {vista === 'backlog' && <Backlog estado={estado} dispatch={dispatch} />}
       {vista === 'tablero' && <Tablero estado={estado} dispatch={dispatch} />}
+      {vista === 'revision' && <RevisionSprint estado={estado} dispatch={dispatch} />}
       {vista === 'retro' && <Retrospectiva estado={estado} dispatch={dispatch} />}
     </div>
   )

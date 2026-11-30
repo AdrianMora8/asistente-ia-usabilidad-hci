@@ -84,7 +84,7 @@ export function Retrospectiva({ estado, dispatch }: Props) {
 
   return (
     <section className="tarjeta" aria-labelledby="titulo-retro">
-      <h2 id="titulo-retro">Retrospectiva y revisión del sprint</h2>
+      <h2 id="titulo-retro">Retrospectiva del sprint</h2>
       <Campo id="retro-sprint" etiqueta="Sprint">
         <select id="retro-sprint" value={sprint.id} onChange={(e) => setSprintId(e.target.value)}>
           {estado.sprints.map((s) => (
