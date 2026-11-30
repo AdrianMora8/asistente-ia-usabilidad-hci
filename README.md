@@ -30,7 +30,7 @@ La rama `feature/sprint-5-satisfaccion-scrum` se desarrolló con asistencia de C
 | **Asistente IA** | Por observación genera historia de usuario, criterios de aceptación, **tareas técnicas**, severidad, prioridad y recomendación. Se **acepta, edita o descarta**, y cada decisión queda registrada |
 | **Dashboard** | Efectividad, eficiencia, errores y satisfacción, con filtros por participante y tarea, gráficos, problemas frecuentes y decisiones sobre la IA. Incluye un **resumen global con IA** (resumen, categorías, prioridades y recomendaciones) que se puede editar o descartar |
 | **Exportación** | Hallazgos revisados en **Markdown** (casillas para GitHub Issues) y **PDF** con indicadores |
-| **Planificación SCRUM** | Product Backlog priorizado, tablero Kanban por sprint y retrospectiva |
+| **Planificación SCRUM** | Product Backlog priorizado, tablero Kanban por sprint, **revisión del sprint** (entregado y pendiente), retrospectiva y comparación del cronograma de la guía con el trabajo realizado |
 | **Evaluación SUS y comparación** | Cuestionario SUS (0–100) y **comparación entre la versión inicial y la final** (éxito, tiempo promedio y mediano, errores, satisfacción y SUS), con contexto, limitaciones y correcciones validadas; descargable en Markdown |
 
 Si la IA falla o no hay clave, el sistema **sigue funcionando** con una respuesta simulada por palabras clave (se rotula "Simulado").
