@@ -12,6 +12,7 @@ import {
   puntajeSus,
   resumenPorVersion,
 } from './sus'
+import { Comparacion } from './Comparacion'
 import type { RespuestaSus, VersionEvaluada } from './sus'
 import './evaluacion.css'
 
@@ -25,6 +26,7 @@ export function Evaluacion({ persistir = true }: { persistir?: boolean }) {
   const [version, setVersion] = useState<VersionEvaluada>('final')
   const [valores, setValores] = useState<(number | null)[]>(() => ITEMS_SUS.map(() => null))
   const [intento, setIntento] = useState(false)
+  const [vista, setVista] = useState<'sus' | 'comparacion'>('sus')
 
   useEffect(() => {
     if (persistir) guardarSus(lista)
@@ -65,13 +67,36 @@ export function Evaluacion({ persistir = true }: { persistir?: boolean }) {
     <div className="evaluacion">
       <div className="ejecucion__barra">
         <div>
-          <h2 className="ejecucion__proyecto">Evaluación de usabilidad (SUS)</h2>
+          <h2 className="ejecucion__proyecto">Evaluación de usabilidad</h2>
           <p className="texto-suave">
-            Registra las respuestas reales de cada participante. Compara la versión inicial con la final.
+            Registra las respuestas reales de cada participante y compara la versión inicial con la final.
           </p>
         </div>
       </div>
 
+      <div className="pestanas" role="group" aria-label="Secciones de la evaluación">
+        <button
+          type="button"
+          className={`pestanas__item${vista === 'sus' ? ' pestanas__item--activa' : ''}`}
+          aria-pressed={vista === 'sus'}
+          onClick={() => setVista('sus')}
+        >
+          Cuestionario SUS
+        </button>
+        <button
+          type="button"
+          className={`pestanas__item${vista === 'comparacion' ? ' pestanas__item--activa' : ''}`}
+          aria-pressed={vista === 'comparacion'}
+          onClick={() => setVista('comparacion')}
+        >
+          Comparación inicial / final
+        </button>
+      </div>
+
+      {vista === 'comparacion' ? <Comparacion respuestasSus={lista} persistir={persistir} /> : null}
+
+      {vista === 'sus' && (
+      <>
       <section className="tarjeta" aria-labelledby="titulo-sus-form">
         <h2 id="titulo-sus-form">Nuevo cuestionario SUS</h2>
         <div className="rejilla rejilla--2">
@@ -209,6 +234,8 @@ export function Evaluacion({ persistir = true }: { persistir?: boolean }) {
           </div>
         )}
       </section>
+      </>
+      )}
     </div>
   )
 }
