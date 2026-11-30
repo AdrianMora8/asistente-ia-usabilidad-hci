@@ -1,4 +1,4 @@
-import type { Resultado, Sesion, Tarea } from '../../types/contrato'
+import type { Resultado, Sesion, Tarea, TipoDecision } from '../../types/contrato'
 
 export interface Filtro {
   participanteId: string
@@ -78,4 +78,13 @@ export function problemasFrecuentes(sesion: Sesion, limite = 5): ProblemaFrecuen
     else grupos.set(clave, { texto, veces: 1 })
   })
   return [...grupos.values()].sort((a, b) => b.veces - a.veces).slice(0, limite)
+}
+
+/** Cuenta las decisiones registradas sobre las sugerencias de la IA. */
+export function resumenDecisiones(sesion: Sesion): Record<TipoDecision, number> {
+  const conteo: Record<TipoDecision, number> = { aceptada: 0, editada: 0, descartada: 0 }
+  for (const o of sesion.observaciones) {
+    for (const d of o.decisiones ?? []) conteo[d.tipo] += 1
+  }
+  return conteo
 }

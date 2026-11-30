@@ -1,7 +1,7 @@
 import { ETIQUETA_NIVEL, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import type { Sesion } from '../../types/contrato'
 import { calcularKpis, obtenerHallazgos } from './hallazgos'
-import { formatearFechaHora, formatearFechaISO, textoErrores } from './formato'
+import { formatearFechaHora, formatearFechaISO, textoDecisiones, textoErrores } from './formato'
 
 export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): string {
   const { proyecto } = sesion
@@ -52,6 +52,7 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
     lineas.push(
       `- **Prioridad:** ${ETIQUETA_NIVEL[h.analisis.prioridad]}`,
       `- **Análisis:** ${h.origen} · ${h.revision}`,
+      ...(o.decisiones?.length ? [`- **Decisiones:** ${textoDecisiones(o.decisiones)}`] : []),
       '',
       '**Historia de usuario**',
       '',

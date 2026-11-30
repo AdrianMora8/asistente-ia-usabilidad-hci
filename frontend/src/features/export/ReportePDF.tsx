@@ -3,7 +3,7 @@ import { ChipNivel } from '../../components/ui'
 import { ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import type { Sesion } from '../../types/contrato'
 import { calcularKpis, obtenerHallazgos } from './hallazgos'
-import { formatearFechaHora, formatearFechaISO, textoErrores } from './formato'
+import { formatearFechaHora, formatearFechaISO, textoErrores, textoDecisiones } from './formato'
 
 interface Props {
   sesion: Sesion
@@ -98,6 +98,9 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
             <p>{h.analisis.recomendacion}</p>
             <p className="hallazgo__pie">
               Análisis: {h.origen} · {h.revision}
+              {h.observacion.decisiones?.length
+                ? ` · Decisiones: ${textoDecisiones(h.observacion.decisiones)}`
+                : ''}
             </p>
           </section>
         ))

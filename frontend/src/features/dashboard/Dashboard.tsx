@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { ETIQUETA_NIVEL, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
-import type { Nivel, Resultado, Sesion } from '../../types/contrato'
+import { ETIQUETA_DECISION, ETIQUETA_NIVEL, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
+import type { Nivel, Resultado, Sesion, TipoDecision } from '../../types/contrato'
 import { calcularKpis } from '../export/hallazgos'
 import {
   distribucionResultados,
   filtrarSesion,
   metricasPorTarea,
   problemasFrecuentes,
+  resumenDecisiones,
   SIN_FILTRO,
 } from './metricas'
 import type { Filtro } from './metricas'
@@ -46,6 +47,8 @@ export function Dashboard({ sesion }: { sesion: Sesion }) {
   const total = filtrada.observaciones.length
   const filas = metricasPorTarea(filtrada)
   const problemas = problemasFrecuentes(filtrada)
+  const decisiones = resumenDecisiones(filtrada)
+  const totalDecisiones = decisiones.aceptada + decisiones.editada + decisiones.descartada
   const hayFiltro = filtro.participanteId !== '' || filtro.tareaId !== ''
 
   return (
@@ -149,6 +152,23 @@ export function Dashboard({ sesion }: { sesion: Sesion }) {
               )}
             </div>
           </div>
+
+          <h3>Decisiones sobre las sugerencias de la IA</h3>
+          {totalDecisiones === 0 ? (
+            <p className="texto-suave">Aún no hay decisiones registradas.</p>
+          ) : (
+            <ul className="barras">
+              {(Object.keys(ETIQUETA_DECISION) as TipoDecision[]).map((t) => (
+                <Barra
+                  key={t}
+                  etiqueta={ETIQUETA_DECISION[t]}
+                  valor={decisiones[t]}
+                  total={totalDecisiones}
+                  clase="neutro"
+                />
+              ))}
+            </ul>
+          )}
 
           <h3>Problemas más frecuentes</h3>
           {problemas.length === 0 ? (
