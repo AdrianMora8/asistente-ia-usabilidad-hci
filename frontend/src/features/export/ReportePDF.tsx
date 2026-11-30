@@ -64,6 +64,39 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
         severidad alta · {kpis.porSeveridad.media} media · {kpis.porSeveridad.baja} baja
       </p>
 
+      {sesion.resumenIA ? (
+        <section aria-label="Resumen asistido por IA">
+          <h2 className="reporte__seccion">Resumen asistido por IA</h2>
+          <p>{sesion.resumenIA.resumen}</p>
+          <h4>Categorías de problemas</h4>
+          <ul>
+            {sesion.resumenIA.categorias.map((c) => (
+              <li key={c.nombre}>
+                {c.nombre}: {c.cantidad}
+              </li>
+            ))}
+          </ul>
+          <h4>Prioridades</h4>
+          <ol>
+            {sesion.resumenIA.prioridades.map((x, i) => (
+              <li key={`${i}-${x}`}>{x}</li>
+            ))}
+          </ol>
+          <h4>Recomendaciones</h4>
+          <ul>
+            {sesion.resumenIA.recomendaciones.map((x, i) => (
+              <li key={`${i}-${x}`}>{x}</li>
+            ))}
+          </ul>
+          <p className="hallazgo__pie">
+            Generado con {sesion.resumenIA.observaciones} observaciones el{' '}
+            {formatearFechaHora(new Date(sesion.resumenIA.generadoEn))} · Análisis:{' '}
+            {sesion.resumenIA.origen === 'gemini' ? 'Gemini' : 'Simulado'}
+            {sesion.resumenIA.editado ? ' · Texto editado por el investigador' : ''}
+          </p>
+        </section>
+      ) : null}
+
       <h2 className="reporte__seccion">Hallazgos</h2>
       {hallazgos.length === 0 ? (
         <p className="reporte__vacio">
