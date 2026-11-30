@@ -32,7 +32,7 @@ flowchart LR
 | Pieza | Archivo | Responsabilidad |
 |---|---|---|
 | `AiModule` | `backend/src/ai/ai.module.ts` | Encapsula toda la lógica de IA |
-| `AiController` | `ai.controller.ts` | `POST /ai/analizar-observacion` y `GET /health` (en `AppController`) |
+| `AiController` | `ai.controller.ts` | `POST /ai/analizar-observacion`, `POST /ai/resumen-evaluacion` y `GET /health` (en `AppController`) |
 | DTO | `dto/analizar-observacion.dto.ts` | Valida la entrada: tipos, rangos y longitudes. El `ValidationPipe` rechaza campos desconocidos (`forbidNonWhitelisted`) |
 | `AiService` | `ai.service.ts` | Orquesta: pide el análisis a Gemini, **valida cada campo** y rellena lo que falte desde el modo simulado |
 | `GeminiService` | `gemini.service.ts` | Llama a la API de Gemini con tiempo límite y modelos de respaldo |
@@ -45,7 +45,11 @@ Entrada (`AnalizarObservacionDto`): `participanteId`, `perfilParticipante?`, `ta
 
 Salida (`AnalisisResultado`): `origen` (`gemini` · `mock`), `historiaUsuario`, `criteriosAceptacion[]`, `tareasTecnicas[]`, `severidad`, `prioridad` (`alta` · `media` · `baja`) y `recomendacion`.
 
-### Flujo de una petición
+### Resumen global de la evaluación
+
+`POST /ai/resumen-evaluacion` recibe de 1 a 50 observaciones (código del participante, tarea, resultado, tiempo, errores, satisfacción, comentario, problema y severidad revisada) y devuelve `origen`, `resumen`, `categorias[{nombre, cantidad}]`, `prioridades[]` y `recomendaciones[]`. Usa su propio prompt (`prompts/system-prompt-resumen.ts`), el mismo mecanismo de modelos de respaldo y la misma validación campo por campo; si Gemini falla, `resumen-synthesizer.ts` calcula un resumen determinista con los mismos datos (conteos, tasa de éxito, categorías por palabras clave).
+
+### Flujo de una petición de análisis
 
 1. El frontend envía la observación.
 2. El `ValidationPipe` valida el cuerpo; si es inválido responde **400**.
@@ -99,7 +103,7 @@ frontend/src/
     dashboard/                 métricas, filtros y gráficos de barras (CSS)
     export/                    indicadores, Markdown, vista y descarga de PDF
     scrum/                     backlog, tablero Kanban y retrospectiva
-    evaluacion/                cuestionario SUS y comparación de versiones
+    evaluacion/                cuestionario SUS y comparación entre la versión inicial y la final
   state/                       reducer de la sesión, contexto y persistencia
   services/api.ts              cliente de la API
   lib/                         validación, etiquetas y utilidades de formularios
@@ -129,6 +133,7 @@ No hay base de datos. Todo se guarda en el `localStorage` del navegador:
 | `usabilidad.sesion.v1` | Proyecto, participantes, tareas, observaciones, análisis y decisiones |
 | `usabilidad.scrum.v1` | Historias, sprints, tareas del tablero y retrospectivas |
 | `usabilidad.sus.v1` | Cuestionarios SUS |
+| `usabilidad.comparacion.v1` | Contexto, limitaciones y correcciones validadas de la comparación |
 
 Si los datos están dañados o el almacenamiento no está disponible, la aplicación vuelve a su estado inicial sin fallar. **Consecuencia:** borrar los datos del sitio o cambiar de navegador pierde la información, por lo que los resultados de las pruebas con usuarios deben anotarse o exportarse aparte.
 
