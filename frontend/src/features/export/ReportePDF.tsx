@@ -88,6 +88,12 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
                 <li key={`${i}-${c}`}>{c}</li>
               ))}
             </ul>
+            <h4>Tareas técnicas</h4>
+            <ul>
+              {(h.analisis.tareasTecnicas ?? []).map((t, i) => (
+                <li key={`${i}-${t}`}>{t}</li>
+              ))}
+            </ul>
             <h4>Recomendación</h4>
             <p>{h.analisis.recomendacion}</p>
             <p className="hallazgo__pie">
