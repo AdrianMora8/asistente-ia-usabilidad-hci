@@ -80,7 +80,47 @@ export interface Observacion {
   creadaEn: string
 }
 
+export interface CategoriaResumen {
+  nombre: string
+  cantidad: number
+}
+
+export interface ResumenIA {
+  origen: Origen
+  resumen: string
+  categorias: CategoriaResumen[]
+  prioridades: string[]
+  recomendaciones: string[]
+}
+
+/** Resumen global generado por la IA y guardado en la sesión para revisarlo y exportarlo. */
+export interface ResumenGuardado extends ResumenIA {
+  generadoEn: string
+  /** Cuántas observaciones tenía la sesión cuando se generó. */
+  observaciones: number
+  /** true si la persona cambió el texto del resumen. */
+  editado: boolean
+}
+
+export interface ObservacionResumen {
+  participanteId: string
+  tareaId: string
+  tareaDescripcion?: string
+  resultado: Resultado
+  tiempoSegundos: number
+  numeroErrores: number
+  satisfaccion?: number
+  comentario: string
+  problemaDetectado?: string
+  severidad?: Nivel
+}
+
+export interface ResumirEvaluacionRequest {
+  observaciones: ObservacionResumen[]
+}
+
 export interface Sesion {
+  resumenIA?: ResumenGuardado
   /** true cuando la sesión se creó con "Cargar ejemplo": son datos de demostración, no resultados reales. */
   demo?: boolean
   proyecto: Proyecto

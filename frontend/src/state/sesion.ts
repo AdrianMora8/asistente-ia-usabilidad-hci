@@ -4,6 +4,7 @@ import type {
   Decision,
   Observacion,
   Proyecto,
+  ResumenGuardado,
   Sesion,
   TipoDecision,
 } from '../types/contrato'
@@ -50,6 +51,8 @@ export type Accion =
   | { tipo: 'ACEPTAR'; id: string; fecha?: string }
   | { tipo: 'GUARDAR_EDICION'; id: string; edicion: AnalisisEditable; fecha?: string }
   | { tipo: 'DESCARTAR_SUGERENCIA'; id: string; fecha?: string }
+  | { tipo: 'RESUMEN_GUARDAR'; resumen: ResumenGuardado }
+  | { tipo: 'RESUMEN_DESCARTAR' }
   | { tipo: 'CARGAR_EJEMPLO' }
   | { tipo: 'REINICIAR' }
 
@@ -280,6 +283,10 @@ export function reducer(estado: Estado, accion: Accion): Estado {
       })
     case 'CARGAR_EJEMPLO':
       return { fase: 'ejecucion', paso: 3, sesion: { ...crearEjemplo(), demo: true }, seleccionId: null }
+    case 'RESUMEN_GUARDAR':
+      return { ...estado, sesion: { ...estado.sesion, resumenIA: accion.resumen } }
+    case 'RESUMEN_DESCARTAR':
+      return { ...estado, sesion: { ...estado.sesion, resumenIA: undefined } }
     case 'REINICIAR':
       return estadoVacio()
   }
