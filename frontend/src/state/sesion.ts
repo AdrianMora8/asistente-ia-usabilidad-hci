@@ -279,7 +279,7 @@ export function reducer(estado: Estado, accion: Accion): Estado {
         }
       })
     case 'CARGAR_EJEMPLO':
-      return { fase: 'ejecucion', paso: 3, sesion: crearEjemplo(), seleccionId: null }
+      return { fase: 'ejecucion', paso: 3, sesion: { ...crearEjemplo(), demo: true }, seleccionId: null }
     case 'REINICIAR':
       return estadoVacio()
   }
@@ -521,7 +521,13 @@ export function cargarGuardado(): Estado | null {
       Array.isArray(valor.sesion?.participantes) &&
       Array.isArray(valor.sesion?.tareas) &&
       typeof valor.sesion?.proyecto?.nombre === 'string'
-    return valido ? (valor as Estado) : null
+    if (!valido) return null
+    const estado = valor as Estado
+    // Sesiones guardadas antes de existir la marca: se reconocen por los ids del ejemplo.
+    const esEjemplo = estado.sesion.observaciones.some((o) => o.id.startsWith('obs-ejemplo'))
+    return esEjemplo && estado.sesion.demo === undefined
+      ? { ...estado, sesion: { ...estado.sesion, demo: true } }
+      : estado
   } catch {
     return null
   }

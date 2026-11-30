@@ -81,6 +81,8 @@ export interface Observacion {
 }
 
 export interface Sesion {
+  /** true cuando la sesión se creó con "Cargar ejemplo": son datos de demostración, no resultados reales. */
+  demo?: boolean
   proyecto: Proyecto
   participantes: Participante[]
   tareas: Tarea[]
