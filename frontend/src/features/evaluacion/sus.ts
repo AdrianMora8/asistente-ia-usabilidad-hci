@@ -1,4 +1,6 @@
-export type VersionEvaluada = 'inicial' | 'final'
+import type { VersionEvaluada } from '../../types/contrato'
+
+export type { VersionEvaluada }
 
 export const ETIQUETA_VERSION: Record<VersionEvaluada, string> = {
   inicial: 'Versión inicial',
