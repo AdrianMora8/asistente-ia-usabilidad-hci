@@ -53,11 +53,12 @@
 
 .aviso--demo p {
   margin: 0;
+  flex: 1 1 360px;
 }
 
 .scrum__progreso {
   width: 100%;
-  height: 12px;
+  height: 14px;
   accent-color: var(--success);
 }
 
@@ -69,13 +70,27 @@
 }
 
 .tablero__columna {
+  --estado: var(--border-control);
   background: var(--surface-2);
   border: 1px solid var(--border);
+  border-top: 4px solid var(--estado);
   border-radius: var(--radius);
   padding: 10px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.tablero__columna--en_progreso {
+  --estado: var(--focus);
+}
+
+.tablero__columna--revision {
+  --estado: var(--warning);
+}
+
+.tablero__columna--terminado {
+  --estado: var(--success);
 }
 
 .tablero__columna h3 {

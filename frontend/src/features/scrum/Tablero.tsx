@@ -98,7 +98,7 @@ export function Tablero({ estado, dispatch }: Props) {
         {ESTADOS_TAREA.map((columna) => {
           const enColumna = tareas.filter((t) => t.estado === columna)
           return (
-            <section key={columna} className="tablero__columna" aria-label={ETIQUETA_ESTADO_TAREA[columna]}>
+            <section key={columna} className={`tablero__columna tablero__columna--${columna}`} aria-label={ETIQUETA_ESTADO_TAREA[columna]}>
               <h3>
                 {ETIQUETA_ESTADO_TAREA[columna]} <span className="chip chip--neutro">{enColumna.length}</span>
               </h3>

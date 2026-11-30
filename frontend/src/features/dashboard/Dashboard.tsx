@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icono } from '../../components/Iconos'
 import { ETIQUETA_DECISION, ETIQUETA_NIVEL, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import type { Nivel, Resultado, Sesion, TipoDecision } from '../../types/contrato'
 import { calcularKpis } from '../export/hallazgos'
@@ -108,21 +109,37 @@ export function Dashboard({ sesion }: { sesion: Sesion }) {
       ) : (
         <>
           <dl className="dashboard__kpis">
-            <div className="kpi-tarjeta">
-              <dt>Efectividad (tasa de éxito)</dt>
+            <div className="kpi-tarjeta kpi-tarjeta--exito">
+              <dt>
+                <Icono nombre="objetivo" tamano={18} />
+                Efectividad (tasa de éxito)
+              </dt>
               <dd>{kpis.tasaExito} %</dd>
+              <dd className="kpi-tarjeta__ayuda">Tareas completadas sin ayuda</dd>
             </div>
-            <div className="kpi-tarjeta">
-              <dt>Eficiencia (tiempo promedio)</dt>
+            <div className="kpi-tarjeta kpi-tarjeta--tiempo">
+              <dt>
+                <Icono nombre="reloj" tamano={18} />
+                Eficiencia (tiempo promedio)
+              </dt>
               <dd>{kpis.tiempoPromedio} s</dd>
+              <dd className="kpi-tarjeta__ayuda">Segundos por tarea</dd>
             </div>
-            <div className="kpi-tarjeta">
-              <dt>Errores totales</dt>
+            <div className="kpi-tarjeta kpi-tarjeta--errores">
+              <dt>
+                <Icono nombre="alerta" tamano={18} />
+                Errores totales
+              </dt>
               <dd>{kpis.erroresTotales}</dd>
+              <dd className="kpi-tarjeta__ayuda">Suma de los errores observados</dd>
             </div>
-            <div className="kpi-tarjeta">
-              <dt>Satisfacción promedio</dt>
+            <div className="kpi-tarjeta kpi-tarjeta--satisfaccion">
+              <dt>
+                <Icono nombre="sonrisa" tamano={18} />
+                Satisfacción promedio
+              </dt>
               <dd>{textoSatisfaccion(kpis.satisfaccionPromedio)}</dd>
+              <dd className="kpi-tarjeta__ayuda">Valoración de 1 a 5</dd>
             </div>
           </dl>
 

@@ -1,4 +1,5 @@
 import { useSesion } from '../../state/useSesion'
+import { EstadoVacio } from '../../components/EstadoVacio'
 import { Boton } from '../../components/ui'
 import { ICONO_RESULTADO, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import type { Observacion } from '../../types/contrato'
@@ -26,7 +27,7 @@ export function ListaObservaciones() {
     <section className="tarjeta" aria-labelledby="titulo-lista">
       <h2 id="titulo-lista">Observaciones ({observaciones.length})</h2>
       {observaciones.length === 0 ? (
-        <p className="texto-suave">Aún no hay observaciones. Registra la primera con el formulario.</p>
+        <EstadoVacio titulo="Aún no hay observaciones">Registra la primera con el formulario.</EstadoVacio>
       ) : (
         <ul className="lista-obs">
           {observaciones.map((o) => (

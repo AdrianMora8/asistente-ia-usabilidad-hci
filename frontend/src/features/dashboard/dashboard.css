@@ -35,22 +35,58 @@
 }
 
 .kpi-tarjeta {
+  --acento: var(--primary);
   border: 1px solid var(--border);
+  border-top: 4px solid var(--acento);
   border-radius: var(--radius);
-  padding: 12px;
-  background: var(--surface-2);
+  padding: 14px 16px;
+  background: var(--surface);
+  box-shadow: var(--sombra);
+}
+
+.kpi-tarjeta--exito {
+  --acento: var(--success);
+}
+
+.kpi-tarjeta--tiempo {
+  --acento: var(--primary);
+}
+
+.kpi-tarjeta--errores {
+  --acento: var(--danger);
+}
+
+.kpi-tarjeta--satisfaccion {
+  --acento: var(--ai);
 }
 
 .kpi-tarjeta dt {
-  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
   color: var(--muted);
 }
 
+.kpi-tarjeta dt .icono {
+  color: var(--acento);
+}
+
 .kpi-tarjeta dd {
-  margin: 2px 0 0;
-  font-size: 1.5rem;
+  margin: 4px 0 0;
+  font-size: 1.9rem;
   font-weight: 700;
-  color: var(--primary);
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.kpi-tarjeta dd.kpi-tarjeta__ayuda {
+  margin-top: 0;
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
 }
 
 .dashboard__rejilla {
