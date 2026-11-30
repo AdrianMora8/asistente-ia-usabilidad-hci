@@ -123,6 +123,7 @@ docs/
 - [Convenciones de Git](docs/convenciones-git.md): GitFlow, commits y pull requests.
 - [Protocolo de pruebas](docs/evaluacion/protocolo-pruebas.md), [evaluación heurística](docs/evaluacion/evaluacion-heuristica.md) y [cuestionario SUS](docs/evaluacion/cuestionario-sus.md).
 - [Auditoría de accesibilidad](docs/auditoria-accesibilidad.md).
+- [Guía de la exposición](docs/guia-exposicion.md): qué se hizo, relación con los temas del curso, guion de la demo y preguntas probables.
 - [Prototipos Lo-Fi / Mid-Fi / Hi-Fi](docs/diseno-fidelidades.md).
 
 ## Privacidad
