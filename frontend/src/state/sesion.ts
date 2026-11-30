@@ -77,6 +77,7 @@ export function copiarEditable(a: AnalisisIA | AnalisisEditable): AnalisisEditab
   return {
     historiaUsuario: a.historiaUsuario,
     criteriosAceptacion: [...a.criteriosAceptacion],
+    tareasTecnicas: [...(a.tareasTecnicas ?? [])],
     severidad: a.severidad,
     prioridad: a.prioridad,
     recomendacion: a.recomendacion,
@@ -91,7 +92,9 @@ export function esModificado(original: AnalisisIA | undefined, edicion: Analisis
     original.prioridad !== edicion.prioridad ||
     original.recomendacion !== edicion.recomendacion ||
     original.criteriosAceptacion.length !== edicion.criteriosAceptacion.length ||
-    original.criteriosAceptacion.some((c, i) => c !== edicion.criteriosAceptacion[i])
+    original.criteriosAceptacion.some((c, i) => c !== edicion.criteriosAceptacion[i]) ||
+    (original.tareasTecnicas ?? []).length !== edicion.tareasTecnicas.length ||
+    (original.tareasTecnicas ?? []).some((t, i) => t !== edicion.tareasTecnicas[i])
   )
 }
 
@@ -328,6 +331,10 @@ const ANALISIS_EJEMPLO_2: AnalisisIA = {
     'La tarjeta de asistencia es visible sin hacer scroll',
     'La tarjeta usa un color de alerta cuando la asistencia es menor al 80 %',
   ],
+  tareasTecnicas: [
+    'Mover la tarjeta de asistencia a la parte superior del dashboard',
+    'Aplicar el color de alerta cuando la asistencia sea menor al 80 %',
+  ],
   severidad: 'media',
   prioridad: 'media',
   recomendacion: 'Subir la tarjeta de asistencia y aumentar su jerarquía visual.',
@@ -338,6 +345,7 @@ const ANALISIS_EJEMPLO_1: AnalisisIA = {
   historiaUsuario:
     'Como estudiante, quiero un menú con un nombre claro, para encontrar mis calificaciones.',
   criteriosAceptacion: ['El menú describe su contenido', 'Los usuarios lo encuentran al primer intento'],
+  tareasTecnicas: ['Renombrar la opción "Rendimiento" del menú principal'],
   severidad: 'media',
   prioridad: 'media',
   recomendacion: 'Renombrar el menú ambiguo.',
@@ -350,6 +358,10 @@ const ANALISIS_EJEMPLO_3: AnalisisIA = {
   criteriosAceptacion: [
     'El botón de descarga es visible sin hacer scroll',
     'El botón usa un contraste de color suficiente frente al fondo',
+  ],
+  tareasTecnicas: [
+    'Ubicar el botón de descarga en la cabecera del dashboard',
+    'Agregar una etiqueta accesible al botón de descarga',
   ],
   severidad: 'alta',
   prioridad: 'alta',
@@ -398,6 +410,7 @@ export function estadoDemo(nombre: string): Estado | null {
           'El menú se llama "Notas"',
           'El 90 % de los usuarios lo encuentra al primer intento',
         ],
+        tareasTecnicas: ['Renombrar la opción "Rendimiento" a "Notas" en el menú principal'],
         severidad: 'alta',
         prioridad: 'alta',
         recomendacion: 'Renombrar el menú "Rendimiento" a "Notas".',
@@ -434,6 +447,7 @@ export function estadoDemo(nombre: string): Estado | null {
           'El menú se llama "Notas"',
           'El 90 % de los usuarios lo encuentra al primer intento',
         ],
+        tareasTecnicas: ['Renombrar la opción "Rendimiento" a "Notas" en el menú principal'],
         severidad: 'alta',
         prioridad: 'alta',
         recomendacion: 'Renombrar el menú "Rendimiento" a "Notas".',
