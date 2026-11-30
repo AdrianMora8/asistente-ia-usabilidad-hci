@@ -9,6 +9,7 @@ const respuestaIA = {
   origen: 'gemini',
   historiaUsuario: 'Como estudiante, quiero ver mi asistencia, para consultarla rápido.',
   criteriosAceptacion: ['La asistencia es visible', 'La asistencia usa color de alerta'],
+  tareasTecnicas: ['Mover la tarjeta de asistencia a la parte superior'],
   severidad: 'media',
   prioridad: 'media',
   recomendacion: 'Subir la tarjeta de asistencia.',

@@ -124,6 +124,20 @@ describe('generarMarkdown', () => {
     expect(md).toContain('- [ ] El 90 % de los usuarios lo encuentra al primer intento')
   })
 
+  it('incluye las tareas técnicas como casillas de tarea', () => {
+    const md = generarMarkdown(refinadas(), AHORA)
+    expect(md).toContain('**Tareas técnicas**')
+    expect(md).toContain('- [ ] Renombrar la opción "Rendimiento" a "Notas" en el menú principal')
+    expect(md.match(/\*\*Tareas técnicas\*\*/g)).toHaveLength(3)
+  })
+
+  it('no falla con análisis guardados antes de existir las tareas técnicas', () => {
+    const sesion = refinadas()
+    const guardado = sesion.observaciones[0].analisisEditado as unknown as Record<string, unknown>
+    delete guardado.tareasTecnicas
+    expect(() => generarMarkdown(sesion, AHORA)).not.toThrow()
+  })
+
   it('indica el origen y la revisión del análisis', () => {
     const md = generarMarkdown(refinadas(), AHORA)
     expect(md).toContain('- **Análisis:** Gemini · Editado por el investigador')
@@ -192,6 +206,10 @@ describe('generarMarkdown', () => {
         '',
         '- [ ] El menú se llama "Notas"',
         '- [ ] El 90 % de los usuarios lo encuentra al primer intento',
+        '',
+        '**Tareas técnicas**',
+        '',
+        '- [ ] Renombrar la opción "Rendimiento" a "Notas" en el menú principal',
         '',
         '**Recomendación**',
         '',

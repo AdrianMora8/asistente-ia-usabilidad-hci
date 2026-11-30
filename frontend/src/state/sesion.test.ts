@@ -6,6 +6,7 @@ const analisis: AnalisisIA = {
   origen: 'gemini',
   historiaUsuario: 'Como usuario, quiero X, para Y.',
   criteriosAceptacion: ['Criterio 1', 'Criterio 2'],
+  tareasTecnicas: ['Tarea técnica 1'],
   severidad: 'media',
   prioridad: 'media',
   recomendacion: 'Mejorar X.',
