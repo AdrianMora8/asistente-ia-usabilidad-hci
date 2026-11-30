@@ -1,6 +1,7 @@
 export type Resultado = 'si' | 'con_ayuda' | 'no'
 export type Nivel = 'alta' | 'media' | 'baja'
 export type Origen = 'gemini' | 'mock'
+export type VersionEvaluada = 'inicial' | 'final'
 
 export interface AnalizarObservacionRequest {
   participanteId: string
@@ -69,6 +70,8 @@ export interface Observacion {
   tiempoSegundos: number
   numeroErrores: number
   satisfaccion?: number
+  /** Versión del sistema que se evaluó; si falta se considera la versión final. */
+  version?: VersionEvaluada
   comentario: string
   problemaDetectado?: string
   estado: EstadoObservacion

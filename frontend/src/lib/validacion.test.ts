@@ -8,6 +8,7 @@ const formValido: FormularioObservacion = {
   tiempoSegundos: '12',
   numeroErrores: '0',
   satisfaccion: '4',
+  version: 'final',
   comentario: 'Todo bien',
   problemaDetectado: '',
 }
@@ -65,6 +66,7 @@ describe('validación de la observación', () => {
       tiempoSegundos: '',
       numeroErrores: '',
       satisfaccion: '',
+      version: 'final',
       comentario: '',
       problemaDetectado: '',
     })

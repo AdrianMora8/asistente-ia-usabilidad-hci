@@ -27,6 +27,7 @@ export type DatosObservacion = Pick<
   | 'tiempoSegundos'
   | 'numeroErrores'
   | 'satisfaccion'
+  | 'version'
   | 'comentario'
   | 'problemaDetectado'
 >

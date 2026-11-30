@@ -90,6 +90,10 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
             {observacion.numeroErrores} {observacion.numeroErrores === 1 ? 'error' : 'errores'}
           </dd>
         </div>
+        <div>
+          <dt>Versión evaluada</dt>
+          <dd>{observacion.version === 'inicial' ? 'Versión inicial' : 'Versión final'}</dd>
+        </div>
         {observacion.satisfaccion !== undefined ? (
           <div>
             <dt>Satisfacción</dt>

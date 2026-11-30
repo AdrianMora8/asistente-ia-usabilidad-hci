@@ -6,7 +6,7 @@ import { ESCALA_SATISFACCION, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import { hayErrores, validarObservacion } from '../../lib/validacion'
 import type { FormularioObservacion as Formulario } from '../../lib/validacion'
 import type { DatosObservacion } from '../../state/sesion'
-import type { Observacion, Resultado } from '../../types/contrato'
+import type { Observacion, Resultado, VersionEvaluada } from '../../types/contrato'
 
 const VACIO: Formulario = {
   participanteId: '',
@@ -15,6 +15,7 @@ const VACIO: Formulario = {
   tiempoSegundos: '',
   numeroErrores: '',
   satisfaccion: '',
+  version: 'final',
   comentario: '',
   problemaDetectado: '',
 }
@@ -27,12 +28,13 @@ function aFormulario(o: Observacion): Formulario {
     tiempoSegundos: String(o.tiempoSegundos),
     numeroErrores: String(o.numeroErrores),
     satisfaccion: o.satisfaccion === undefined ? '' : String(o.satisfaccion),
+    version: o.version ?? 'final',
     comentario: o.comentario,
     problemaDetectado: o.problemaDetectado ?? '',
   }
 }
 
-function aDatos(form: Formulario): DatosObservacion {
+function aDatos(form: Formulario, original?: Observacion): DatosObservacion {
   return {
     participanteId: form.participanteId,
     tareaId: form.tareaId,
@@ -40,6 +42,8 @@ function aDatos(form: Formulario): DatosObservacion {
     tiempoSegundos: Number(form.tiempoSegundos),
     numeroErrores: Number(form.numeroErrores),
     satisfaccion: Number(form.satisfaccion),
+    // Una observación antigua sin versión equivale a la final: no cuenta como cambio.
+    version: original && original.version === undefined && form.version === 'final' ? undefined : form.version,
     comentario: form.comentario.trim(),
     problemaDetectado: form.problemaDetectado.trim() || undefined,
   }
@@ -54,7 +58,11 @@ interface Props {
 export function FormularioObservacion({ observacion, onTerminar }: Props) {
   const { estado, dispatch } = useSesion()
   const { participantes, tareas } = estado.sesion
-  const [form, setForm] = useState<Formulario>(() => (observacion ? aFormulario(observacion) : VACIO))
+  // Una observación nueva hereda la versión de la última registrada, para no cambiarla sin querer.
+  const ultima = estado.sesion.observaciones[estado.sesion.observaciones.length - 1]
+  const [form, setForm] = useState<Formulario>(() =>
+    observacion ? aFormulario(observacion) : { ...VACIO, version: ultima?.version ?? 'final' },
+  )
   const [intento, setIntento] = useState(false)
 
   const errores = intento ? validarObservacion(form) : {}
@@ -69,7 +77,7 @@ export function FormularioObservacion({ observacion, onTerminar }: Props) {
       enfocarPrimerError()
       return
     }
-    const datos = aDatos(form)
+    const datos = aDatos(form, observacion)
     if (observacion) {
       const cambio = (Object.keys(datos) as (keyof DatosObservacion)[]).some(
         (campo) => observacion[campo] !== datos[campo],
@@ -89,7 +97,7 @@ export function FormularioObservacion({ observacion, onTerminar }: Props) {
       tipo: 'AGREGAR_OBSERVACION',
       observacion: { id: crypto.randomUUID(), ...datos, estado: 'capturada', modificado: false, creadaEn: new Date().toISOString() },
     })
-    setForm(VACIO)
+    setForm({ ...VACIO, version: form.version })
     setIntento(false)
   }
 
@@ -151,6 +159,21 @@ export function FormularioObservacion({ observacion, onTerminar }: Props) {
           </p>
         ) : null}
       </fieldset>
+
+      <Campo
+        id="obs-version"
+        etiqueta="Versión del sistema evaluada"
+        ayuda="Sirve para comparar la versión inicial con la final."
+      >
+        <select
+          id="obs-version"
+          value={form.version}
+          onChange={(e) => cambiar('version', e.target.value as VersionEvaluada)}
+        >
+          <option value="inicial">Versión inicial</option>
+          <option value="final">Versión final</option>
+        </select>
+      </Campo>
 
       <div className="rejilla rejilla--2">
         <Campo id="obs-tiempo" etiqueta="Tiempo (segundos)" error={errores.tiempoSegundos}>

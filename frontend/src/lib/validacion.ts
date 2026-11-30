@@ -1,4 +1,4 @@
-import type { Participante, Proyecto, Resultado, Tarea } from '../types/contrato'
+import type { Participante, Proyecto, Resultado, Tarea, VersionEvaluada } from '../types/contrato'
 
 export type Errores<K extends string = string> = Partial<Record<K, string>>
 
@@ -49,6 +49,7 @@ export interface FormularioObservacion {
   tiempoSegundos: string
   numeroErrores: string
   satisfaccion: string
+  version: VersionEvaluada
   comentario: string
   problemaDetectado: string
 }
