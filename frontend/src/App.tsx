@@ -77,6 +77,24 @@ export default function App() {
         </button>
       </div>
 
+      {modulo === 'asistente' && estado.sesion.demo ? (
+        <div className="aviso aviso--demo" role="note">
+          <p>
+            <strong>Datos de demostración.</strong> El proyecto, los participantes y las observaciones son de ejemplo
+            y no son resultados reales. Las exportaciones lo indican.
+          </p>
+          <Boton
+            onClick={() => {
+              if (window.confirm('Se borrarán los datos de ejemplo y empezarás con una sesión vacía. ¿Continuar?')) {
+                dispatch({ tipo: 'REINICIAR' })
+              }
+            }}
+          >
+            Empezar con datos reales
+          </Boton>
+        </div>
+      ) : null}
+
       <main id="contenido" tabIndex={-1}>
         {modulo === 'scrum' ? (
           <Scrum />
