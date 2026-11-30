@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import { Boton, Spinner } from '../../components/ui'
-import { ETIQUETA_RESULTADO } from '../../lib/etiquetas'
+import { ETIQUETA_DECISION, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import { analizarObservacion, construirRequest, ErrorApi } from '../../services/api'
 import { copiarEditable } from '../../state/sesion'
+import { formatearFechaHora } from '../export/formato'
 import { BloqueAnalisis } from './BloqueAnalisis'
 import { EditorAnalisis } from './EditorAnalisis'
 import { FormularioObservacion } from './FormularioObservacion'
@@ -36,6 +37,11 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
     requestAnimationFrame(() => document.getElementById('titulo-detalle')?.focus())
   }
 
+  function descartar() {
+    dispatch({ tipo: 'DESCARTAR_SUGERENCIA', id: observacion.id, fecha: new Date().toISOString() })
+    requestAnimationFrame(() => document.getElementById('titulo-detalle')?.focus())
+  }
+
   function eliminar() {
     const texto =
       observacion.estado === 'capturada'
@@ -43,6 +49,9 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
         : '¿Eliminar esta observación y su análisis? No se puede deshacer.'
     if (window.confirm(texto)) dispatch({ tipo: 'ELIMINAR_OBSERVACION', id: observacion.id })
   }
+
+  const decisiones = observacion.decisiones ?? []
+  const ultima = decisiones[decisiones.length - 1]
 
   const contenido =
     observacion.analisisEditado ?? (observacion.analisis ? copiarEditable(observacion.analisis) : null)
@@ -61,7 +70,9 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
           ? 'Sugerencia de la IA lista para revisar.'
           : observacion.estado === 'editada'
             ? 'Cambios guardados.'
-            : ''}
+            : observacion.estado === 'capturada' && ultima?.tipo === 'descartada'
+              ? 'Sugerencia descartada. Puedes volver a analizar la observación.'
+              : ''}
       </p>
       <dl className="resumen">
         <div>
@@ -97,6 +108,19 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
         ) : null}
       </dl>
 
+      {decisiones.length > 0 && (
+        <section aria-label="Decisiones sobre la IA">
+          <h3 className="bloque__subtitulo">Decisiones sobre la IA</h3>
+          <ul className="lista-decisiones">
+            {decisiones.map((dec, i) => (
+              <li key={`${i}-${dec.fecha}`}>
+                {ETIQUETA_DECISION[dec.tipo]} · {formatearFechaHora(new Date(dec.fecha))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {observacion.estado !== 'cargando' && (
         <div className="scrum__acciones">
           <Boton onClick={() => setEditandoDatos(true)}>Editar observación</Boton>
@@ -130,7 +154,7 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
             inicial={contenido}
             onCancelar={() => setEditando(false)}
             onGuardar={(edicion) => {
-              dispatch({ tipo: 'GUARDAR_EDICION', id: observacion.id, edicion })
+              dispatch({ tipo: 'GUARDAR_EDICION', id: observacion.id, edicion, fecha: new Date().toISOString() })
               setEditando(false)
             }}
           />
@@ -142,8 +166,12 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
             contenido={contenido}
             acciones={
               <>
+                <Boton onClick={descartar}>Descartar</Boton>
                 <Boton onClick={() => setEditando(true)}>Editar</Boton>
-                <Boton variante="primario" onClick={() => dispatch({ tipo: 'ACEPTAR', id: observacion.id })}>
+                <Boton
+                  variante="primario"
+                  onClick={() => dispatch({ tipo: 'ACEPTAR', id: observacion.id, fecha: new Date().toISOString() })}
+                >
                   Aceptar
                 </Boton>
               </>
@@ -158,7 +186,7 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
             inicial={contenido}
             onCancelar={() => setEditando(false)}
             onGuardar={(edicion) => {
-              dispatch({ tipo: 'GUARDAR_EDICION', id: observacion.id, edicion })
+              dispatch({ tipo: 'GUARDAR_EDICION', id: observacion.id, edicion, fecha: new Date().toISOString() })
               setEditando(false)
             }}
           />
