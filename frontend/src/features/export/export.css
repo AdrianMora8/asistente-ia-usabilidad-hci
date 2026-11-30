@@ -227,3 +227,12 @@
     padding: 0;
   }
 }
+.reporte__demo {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #8a5a00;
+  background: #fff1d6;
+  color: #5c3b00;
+  border-radius: 8px;
+  font-size: 12px;
+}

@@ -27,6 +27,13 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
         </p>
       </header>
 
+      {sesion.demo ? (
+        <p className="reporte__demo" role="note">
+          <strong>Datos de demostración:</strong> este informe se generó con datos de ejemplo, no con resultados
+          reales.
+        </p>
+      ) : null}
+
       <section className="kpis" aria-label="Indicadores">
         <div className="kpi">
           <span className="kpi__valor">{kpis.totalObservaciones}</span>

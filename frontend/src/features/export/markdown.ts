@@ -16,6 +16,9 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
     `- **Fecha de inicio:** ${formatearFechaISO(proyecto.fechaInicio)}`,
     `- **Generado:** ${formatearFechaHora(ahora)}`,
     '',
+    ...(sesion.demo
+      ? ['> **Datos de demostración:** este informe se generó con datos de ejemplo, no con resultados reales.', '']
+      : []),
     '## Resumen',
     '',
     '| Indicador | Valor |',
