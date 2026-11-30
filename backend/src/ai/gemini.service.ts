@@ -1,8 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SYSTEM_PROMPT } from './prompts/system-prompt';
+import { SYSTEM_PROMPT_RESUMEN } from './prompts/system-prompt-resumen';
 import type { AnalizarObservacionDto } from './dto/analizar-observacion.dto';
-import type { AnalisisParcial } from './ai.types';
+import type { ResumirEvaluacionDto } from './dto/resumir-evaluacion.dto';
+import type { AnalisisParcial, ResumenParcial } from './ai.types';
 
 const TIMEOUT_MS = 25000;
 const NIVELES = ['alta', 'media', 'baja'];
@@ -15,6 +17,14 @@ export class GeminiService {
   constructor(private readonly config: ConfigService) {}
 
   async analizar(dto: AnalizarObservacionDto): Promise<AnalisisParcial | null> {
+    return (await this.ejecutar(this.construirCuerpo(dto))) as AnalisisParcial | null;
+  }
+
+  async resumir(dto: ResumirEvaluacionDto): Promise<ResumenParcial | null> {
+    return (await this.ejecutar(this.construirCuerpoResumen(dto))) as ResumenParcial | null;
+  }
+
+  private async ejecutar(cuerpo: object): Promise<Record<string, unknown> | null> {
     const apiKey = this.config.get<string>('GEMINI_API_KEY');
     if (!apiKey || apiKey.trim() === '') return null;
 
@@ -22,7 +32,7 @@ export class GeminiService {
     const modelos = [modeloPrincipal, ...MODELOS_RESPALDO.filter((m) => m !== modeloPrincipal)];
 
     for (const modelo of modelos) {
-      const resultado = await this.llamarModelo(modelo, apiKey, dto);
+      const resultado = await this.llamarModelo(modelo, apiKey, cuerpo);
       if (resultado) return resultado;
     }
     return null;
@@ -31,15 +41,15 @@ export class GeminiService {
   private async llamarModelo(
     modelo: string,
     apiKey: string,
-    dto: AnalizarObservacionDto,
-  ): Promise<AnalisisParcial | null> {
+    cuerpo: object,
+  ): Promise<Record<string, unknown> | null> {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`;
 
     try {
       const respuesta = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(this.construirCuerpo(dto)),
+        body: JSON.stringify(cuerpo),
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
 
@@ -61,7 +71,7 @@ export class GeminiService {
     }
   }
 
-  private parsear(texto: string, modelo: string): AnalisisParcial | null {
+  private parsear(texto: string, modelo: string): Record<string, unknown> | null {
     const limpio = texto
       .trim()
       .replace(/^```(?:json)?\s*/i, '')
@@ -72,7 +82,7 @@ export class GeminiService {
         this.logger.warn(`Gemini (${modelo}) devolvió un JSON que no es un objeto`);
         return null;
       }
-      return valor as AnalisisParcial;
+      return valor as Record<string, unknown>;
     } catch {
       this.logger.warn(`Gemini (${modelo}) devolvió un JSON malformado`);
       return null;
@@ -86,6 +96,9 @@ export class GeminiService {
       `Resultado: ${dto.resultado}`,
       `Tiempo: ${dto.tiempoSegundos} segundos`,
       `Errores: ${dto.numeroErrores}`,
+      dto.satisfaccion !== undefined
+        ? `Satisfacción del participante: ${dto.satisfaccion} de 5`
+        : null,
       `Comentario del evaluador: ${dto.comentario}`,
       dto.problemaDetectado ? `Problema detectado: ${dto.problemaDetectado}` : null,
     ]
@@ -103,6 +116,7 @@ export class GeminiService {
           properties: {
             historiaUsuario: { type: 'STRING' },
             criteriosAceptacion: { type: 'ARRAY', items: { type: 'STRING' } },
+            tareasTecnicas: { type: 'ARRAY', items: { type: 'STRING' } },
             severidad: { type: 'STRING', enum: NIVELES },
             prioridad: { type: 'STRING', enum: NIVELES },
             recomendacion: { type: 'STRING' },
@@ -110,10 +124,54 @@ export class GeminiService {
           required: [
             'historiaUsuario',
             'criteriosAceptacion',
+            'tareasTecnicas',
             'severidad',
             'prioridad',
             'recomendacion',
           ],
+        },
+      },
+    };
+  }
+
+  private construirCuerpoResumen(dto: ResumirEvaluacionDto) {
+    const lineas = dto.observaciones.map((o, i) =>
+      [
+        `${i + 1}. Participante ${o.participanteId}, tarea ${o.tareaId}${o.tareaDescripcion ? ` (${o.tareaDescripcion})` : ''}`,
+        `resultado: ${o.resultado}`,
+        `tiempo: ${o.tiempoSegundos} s`,
+        `errores: ${o.numeroErrores}`,
+        o.satisfaccion !== undefined ? `satisfacción: ${o.satisfaccion}/5` : null,
+        o.severidad ? `severidad: ${o.severidad}` : null,
+        `comentario: ${o.comentario}`,
+        o.problemaDetectado ? `problema: ${o.problemaDetectado}` : null,
+      ]
+        .filter(Boolean)
+        .join(' | '),
+    );
+
+    return {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT_RESUMEN }] },
+      contents: [{ role: 'user', parts: [{ text: lineas.join('\n') }] }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            resumen: { type: 'STRING' },
+            categorias: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: { nombre: { type: 'STRING' }, cantidad: { type: 'INTEGER' } },
+                required: ['nombre', 'cantidad'],
+              },
+            },
+            prioridades: { type: 'ARRAY', items: { type: 'STRING' } },
+            recomendaciones: { type: 'ARRAY', items: { type: 'STRING' } },
+          },
+          required: ['resumen', 'categorias', 'prioridades', 'recomendaciones'],
         },
       },
     };

@@ -26,6 +26,12 @@ export function BloqueAnalisis({ variante, etiqueta, origen, contenido, acciones
           <li key={`${i}-${c}`}>{c}</li>
         ))}
       </ul>
+      <h4 className="bloque__subtitulo">Tareas técnicas</h4>
+      <ul className="bloque__criterios">
+        {(contenido.tareasTecnicas ?? []).map((t, i) => (
+          <li key={`${i}-${t}`}>{t}</li>
+        ))}
+      </ul>
       <div className="bloque__chips">
         <ChipNivel nivel={contenido.severidad} prefijo="Severidad" />
         <ChipNivel nivel={contenido.prioridad} prefijo="Prioridad" />

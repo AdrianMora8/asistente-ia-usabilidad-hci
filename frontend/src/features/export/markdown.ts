@@ -1,7 +1,30 @@
 import { ETIQUETA_NIVEL, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
-import type { Sesion } from '../../types/contrato'
+import type { ResumenGuardado, Sesion } from '../../types/contrato'
 import { calcularKpis, obtenerHallazgos } from './hallazgos'
-import { formatearFechaHora, formatearFechaISO, textoErrores } from './formato'
+import { formatearFechaHora, formatearFechaISO, textoDecisiones, textoErrores } from './formato'
+
+function lineasResumenIA(r: ResumenGuardado): string[] {
+  return [
+    '## Resumen asistido por IA',
+    '',
+    r.resumen,
+    '',
+    '**Categorías de problemas**',
+    '',
+    ...r.categorias.map((c) => `- ${c.nombre}: ${c.cantidad}`),
+    '',
+    '**Prioridades**',
+    '',
+    ...r.prioridades.map((p, i) => `${i + 1}. ${p}`),
+    '',
+    '**Recomendaciones**',
+    '',
+    ...r.recomendaciones.map((x) => `- ${x}`),
+    '',
+    `_Generado con ${r.observaciones} observaciones el ${formatearFechaHora(new Date(r.generadoEn))} · Análisis: ${r.origen === 'gemini' ? 'Gemini' : 'Simulado'}${r.editado ? ' · Texto editado por el investigador' : ''}._`,
+    '',
+  ]
+}
 
 export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): string {
   const { proyecto } = sesion
@@ -16,6 +39,9 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
     `- **Fecha de inicio:** ${formatearFechaISO(proyecto.fechaInicio)}`,
     `- **Generado:** ${formatearFechaHora(ahora)}`,
     '',
+    ...(sesion.demo
+      ? ['> **Datos de demostración:** este informe se generó con datos de ejemplo, no con resultados reales.', '']
+      : []),
     '## Resumen',
     '',
     '| Indicador | Valor |',
@@ -25,8 +51,10 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
     `| Tasa de éxito | ${kpis.tasaExito} % |`,
     `| Tiempo promedio | ${kpis.tiempoPromedio} s |`,
     `| Errores totales | ${kpis.erroresTotales} |`,
+    `| Satisfacción promedio | ${kpis.satisfaccionPromedio === null ? 'N/D' : `${kpis.satisfaccionPromedio} / 5`} |`,
     `| Severidad alta / media / baja | ${kpis.porSeveridad.alta} / ${kpis.porSeveridad.media} / ${kpis.porSeveridad.baja} |`,
     '',
+    ...(sesion.resumenIA ? lineasResumenIA(sesion.resumenIA) : []),
     '## Hallazgos',
     '',
   ]
@@ -44,13 +72,14 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
       '',
       `- **Participante:** ${o.participanteId}${h.participante?.perfil ? ` (${h.participante.perfil})` : ''}`,
       `- **Tarea:** ${o.tareaId}${h.tarea?.descripcion ? ` — ${h.tarea.descripcion}` : ''}`,
-      `- **Resultado:** ${ETIQUETA_RESULTADO[o.resultado]} · ${o.tiempoSegundos} s · ${textoErrores(o.numeroErrores)}`,
+      `- **Resultado:** ${ETIQUETA_RESULTADO[o.resultado]} · ${o.tiempoSegundos} s · ${textoErrores(o.numeroErrores)}${o.satisfaccion !== undefined ? ` · Satisfacción ${o.satisfaccion}/5` : ''}`,
       `- **Comentario del evaluador:** "${o.comentario}"`,
     )
     if (o.problemaDetectado) lineas.push(`- **Problema detectado:** ${o.problemaDetectado}`)
     lineas.push(
       `- **Prioridad:** ${ETIQUETA_NIVEL[h.analisis.prioridad]}`,
       `- **Análisis:** ${h.origen} · ${h.revision}`,
+      ...(o.decisiones?.length ? [`- **Decisiones:** ${textoDecisiones(o.decisiones)}`] : []),
       '',
       '**Historia de usuario**',
       '',
@@ -59,6 +88,10 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
       '**Criterios de aceptación**',
       '',
       ...h.analisis.criteriosAceptacion.map((c) => `- [ ] ${c}`),
+      '',
+      '**Tareas técnicas**',
+      '',
+      ...(h.analisis.tareasTecnicas ?? []).map((t) => `- [ ] ${t}`),
       '',
       '**Recomendación**',
       '',

@@ -1,4 +1,5 @@
-import type { Sesion } from '../../types/contrato'
+import { ETIQUETA_DECISION } from '../../lib/etiquetas'
+import type { Decision, Sesion } from '../../types/contrato'
 
 const dos = (n: number) => String(n).padStart(2, '0')
 
@@ -34,4 +35,9 @@ export function nombreArchivo(sesion: Sesion, extension: 'md' | 'pdf', ahora: Da
 
 export function textoErrores(n: number): string {
   return `${n} ${n === 1 ? 'error' : 'errores'}`
+}
+export function textoDecisiones(decisiones?: Decision[]): string {
+  return (decisiones ?? [])
+    .map((d) => `${ETIQUETA_DECISION[d.tipo]} (${formatearFechaHora(new Date(d.fecha))})`)
+    .join('; ')
 }

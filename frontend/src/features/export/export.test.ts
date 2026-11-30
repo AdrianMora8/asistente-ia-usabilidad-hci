@@ -41,6 +41,7 @@ describe('calcularKpis', () => {
       tasaExito: 33,
       tiempoPromedio: 36,
       erroresTotales: 6,
+      satisfaccionPromedio: 2.7,
       porSeveridad: { alta: 2, media: 1, baja: 0 },
     })
   })
@@ -52,8 +53,15 @@ describe('calcularKpis', () => {
       tasaExito: 0,
       tiempoPromedio: 0,
       erroresTotales: 0,
+      satisfaccionPromedio: null,
       porSeveridad: { alta: 0, media: 0, baja: 0 },
     })
+  })
+
+  it('promedia la satisfacción ignorando observaciones antiguas sin ese dato', () => {
+    const sesion = refinadas()
+    sesion.observaciones[2] = { ...sesion.observaciones[2], satisfaccion: undefined }
+    expect(calcularKpis(sesion).satisfaccionPromedio).toBe(3.5)
   })
 
   it('cuenta las observaciones no refinadas en los indicadores generales', () => {
@@ -116,6 +124,20 @@ describe('generarMarkdown', () => {
     expect(md).toContain('- [ ] El 90 % de los usuarios lo encuentra al primer intento')
   })
 
+  it('incluye las tareas técnicas como casillas de tarea', () => {
+    const md = generarMarkdown(refinadas(), AHORA)
+    expect(md).toContain('**Tareas técnicas**')
+    expect(md).toContain('- [ ] Renombrar la opción "Rendimiento" a "Notas" en el menú principal')
+    expect(md.match(/\*\*Tareas técnicas\*\*/g)).toHaveLength(3)
+  })
+
+  it('no falla con análisis guardados antes de existir las tareas técnicas', () => {
+    const sesion = refinadas()
+    const guardado = sesion.observaciones[0].analisisEditado as unknown as Record<string, unknown>
+    delete guardado.tareasTecnicas
+    expect(() => generarMarkdown(sesion, AHORA)).not.toThrow()
+  })
+
   it('indica el origen y la revisión del análisis', () => {
     const md = generarMarkdown(refinadas(), AHORA)
     expect(md).toContain('- **Análisis:** Gemini · Editado por el investigador')
@@ -161,6 +183,7 @@ describe('generarMarkdown', () => {
         '| Tasa de éxito | 33 % |',
         '| Tiempo promedio | 36 s |',
         '| Errores totales | 6 |',
+        '| Satisfacción promedio | 2.7 / 5 |',
         '| Severidad alta / media / baja | 1 / 0 / 0 |',
         '',
         '## Hallazgos',
@@ -169,7 +192,7 @@ describe('generarMarkdown', () => {
         '',
         '- **Participante:** P1 (Estudiante 3er nivel)',
         '- **Tarea:** T1 — Encontrar el promedio de notas del semestre',
-        '- **Resultado:** Sí · 12 s · 1 error',
+        '- **Resultado:** Sí · 12 s · 1 error · Satisfacción 4/5',
         '- **Comentario del evaluador:** "Dudó entre "Notas" y "Rendimiento" antes de entrar."',
         '- **Problema detectado:** El nombre del menú no es claro',
         '- **Prioridad:** Alta',
@@ -183,6 +206,10 @@ describe('generarMarkdown', () => {
         '',
         '- [ ] El menú se llama "Notas"',
         '- [ ] El 90 % de los usuarios lo encuentra al primer intento',
+        '',
+        '**Tareas técnicas**',
+        '',
+        '- [ ] Renombrar la opción "Rendimiento" a "Notas" en el menú principal',
         '',
         '**Recomendación**',
         '',

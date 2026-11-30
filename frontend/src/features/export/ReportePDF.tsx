@@ -3,7 +3,7 @@ import { ChipNivel } from '../../components/ui'
 import { ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import type { Sesion } from '../../types/contrato'
 import { calcularKpis, obtenerHallazgos } from './hallazgos'
-import { formatearFechaHora, formatearFechaISO, textoErrores } from './formato'
+import { formatearFechaHora, formatearFechaISO, textoErrores, textoDecisiones } from './formato'
 
 interface Props {
   sesion: Sesion
@@ -27,6 +27,13 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
         </p>
       </header>
 
+      {sesion.demo ? (
+        <p className="reporte__demo" role="note">
+          <strong>Datos de demostración:</strong> este informe se generó con datos de ejemplo, no con resultados
+          reales.
+        </p>
+      ) : null}
+
       <section className="kpis" aria-label="Indicadores">
         <div className="kpi">
           <span className="kpi__valor">{kpis.totalObservaciones}</span>
@@ -44,12 +51,51 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
           <span className="kpi__valor">{kpis.erroresTotales}</span>
           <span className="kpi__etiqueta">Errores totales</span>
         </div>
+        <div className="kpi">
+          <span className="kpi__valor">
+            {kpis.satisfaccionPromedio === null ? 'N/D' : `${kpis.satisfaccionPromedio} / 5`}
+          </span>
+          <span className="kpi__etiqueta">Satisfacción promedio</span>
+        </div>
       </section>
 
       <p className="reporte__severidades">
         <strong>{kpis.hallazgosRefinados} hallazgos refinados:</strong> {kpis.porSeveridad.alta} de
         severidad alta · {kpis.porSeveridad.media} media · {kpis.porSeveridad.baja} baja
       </p>
+
+      {sesion.resumenIA ? (
+        <section aria-label="Resumen asistido por IA">
+          <h2 className="reporte__seccion">Resumen asistido por IA</h2>
+          <p>{sesion.resumenIA.resumen}</p>
+          <h4>Categorías de problemas</h4>
+          <ul>
+            {sesion.resumenIA.categorias.map((c) => (
+              <li key={c.nombre}>
+                {c.nombre}: {c.cantidad}
+              </li>
+            ))}
+          </ul>
+          <h4>Prioridades</h4>
+          <ol>
+            {sesion.resumenIA.prioridades.map((x, i) => (
+              <li key={`${i}-${x}`}>{x}</li>
+            ))}
+          </ol>
+          <h4>Recomendaciones</h4>
+          <ul>
+            {sesion.resumenIA.recomendaciones.map((x, i) => (
+              <li key={`${i}-${x}`}>{x}</li>
+            ))}
+          </ul>
+          <p className="hallazgo__pie">
+            Generado con {sesion.resumenIA.observaciones} observaciones el{' '}
+            {formatearFechaHora(new Date(sesion.resumenIA.generadoEn))} · Análisis:{' '}
+            {sesion.resumenIA.origen === 'gemini' ? 'Gemini' : 'Simulado'}
+            {sesion.resumenIA.editado ? ' · Texto editado por el investigador' : ''}
+          </p>
+        </section>
+      ) : null}
 
       <h2 className="reporte__seccion">Hallazgos</h2>
       {hallazgos.length === 0 ? (
@@ -70,6 +116,7 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
             <p className="hallazgo__contexto">
               {ETIQUETA_RESULTADO[h.observacion.resultado]} · {h.observacion.tiempoSegundos} s ·{' '}
               {textoErrores(h.observacion.numeroErrores)}
+              {h.observacion.satisfaccion !== undefined ? ` · Satisfacción ${h.observacion.satisfaccion}/5` : ''}
               {h.tarea?.descripcion ? ` · ${h.tarea.descripcion}` : ''}
             </p>
             <p className="hallazgo__comentario">"{h.observacion.comentario}"</p>
@@ -81,10 +128,19 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
                 <li key={`${i}-${c}`}>{c}</li>
               ))}
             </ul>
+            <h4>Tareas técnicas</h4>
+            <ul>
+              {(h.analisis.tareasTecnicas ?? []).map((t, i) => (
+                <li key={`${i}-${t}`}>{t}</li>
+              ))}
+            </ul>
             <h4>Recomendación</h4>
             <p>{h.analisis.recomendacion}</p>
             <p className="hallazgo__pie">
               Análisis: {h.origen} · {h.revision}
+              {h.observacion.decisiones?.length
+                ? ` · Decisiones: ${textoDecisiones(h.observacion.decisiones)}`
+                : ''}
             </p>
           </section>
         ))

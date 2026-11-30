@@ -1,17 +1,20 @@
 import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import { Boton, Spinner } from '../../components/ui'
-import { ETIQUETA_RESULTADO } from '../../lib/etiquetas'
+import { ETIQUETA_DECISION, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import { analizarObservacion, construirRequest, ErrorApi } from '../../services/api'
 import { copiarEditable } from '../../state/sesion'
+import { formatearFechaHora } from '../export/formato'
 import { BloqueAnalisis } from './BloqueAnalisis'
 import { EditorAnalisis } from './EditorAnalisis'
+import { FormularioObservacion } from './FormularioObservacion'
 import type { Observacion } from '../../types/contrato'
 
 export function DetalleObservacion({ observacion }: { observacion: Observacion }) {
   const { estado, dispatch } = useSesion()
   const { participantes, tareas } = estado.sesion
   const [editando, setEditando] = useState(false)
+  const [editandoDatos, setEditandoDatos] = useState(false)
 
   const participante = participantes.find((p) => p.id === observacion.participanteId)
   const tarea = tareas.find((t) => t.id === observacion.tareaId)
@@ -28,14 +31,49 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
     }
   }
 
+  function terminarEdicionDatos() {
+    setEditandoDatos(false)
+    setEditando(false)
+    requestAnimationFrame(() => document.getElementById('titulo-detalle')?.focus())
+  }
+
+  function descartar() {
+    dispatch({ tipo: 'DESCARTAR_SUGERENCIA', id: observacion.id, fecha: new Date().toISOString() })
+    requestAnimationFrame(() => document.getElementById('titulo-detalle')?.focus())
+  }
+
+  function eliminar() {
+    const texto =
+      observacion.estado === 'capturada'
+        ? '¿Eliminar esta observación?'
+        : '¿Eliminar esta observación y su análisis? No se puede deshacer.'
+    if (window.confirm(texto)) dispatch({ tipo: 'ELIMINAR_OBSERVACION', id: observacion.id })
+  }
+
+  const decisiones = observacion.decisiones ?? []
+  const ultima = decisiones[decisiones.length - 1]
+
   const contenido =
     observacion.analisisEditado ?? (observacion.analisis ? copiarEditable(observacion.analisis) : null)
 
+  if (editandoDatos) {
+    return <FormularioObservacion observacion={observacion} onTerminar={terminarEdicionDatos} />
+  }
+
   return (
     <section className="tarjeta" aria-labelledby="titulo-detalle">
-      <h2 id="titulo-detalle">
+      <h2 id="titulo-detalle" tabIndex={-1}>
         Observación {observacion.participanteId} · {observacion.tareaId}
       </h2>
+      <p className="sr-only" role="status" aria-live="polite">
+        {observacion.estado === 'sugerida'
+          ? 'Sugerencia de la IA lista para revisar.'
+          : observacion.estado === 'editada'
+            ? 'Cambios guardados.'
+            : observacion.estado === 'capturada' && ultima?.tipo === 'descartada'
+              ? 'Sugerencia descartada. Puedes volver a analizar la observación.'
+              : ''}
+      </p>
       <dl className="resumen">
         <div>
           <dt>Participante</dt>
@@ -53,6 +91,16 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
           </dd>
         </div>
         <div>
+          <dt>Versión evaluada</dt>
+          <dd>{observacion.version === 'inicial' ? 'Versión inicial' : 'Versión final'}</dd>
+        </div>
+        {observacion.satisfaccion !== undefined ? (
+          <div>
+            <dt>Satisfacción</dt>
+            <dd>{observacion.satisfaccion} de 5</dd>
+          </div>
+        ) : null}
+        <div>
           <dt>Comentario</dt>
           <dd>“{observacion.comentario}”</dd>
         </div>
@@ -63,6 +111,26 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
           </div>
         ) : null}
       </dl>
+
+      {decisiones.length > 0 && (
+        <section aria-label="Decisiones sobre la IA">
+          <h3 className="bloque__subtitulo">Decisiones sobre la IA</h3>
+          <ul className="lista-decisiones">
+            {decisiones.map((dec, i) => (
+              <li key={`${i}-${dec.fecha}`}>
+                {ETIQUETA_DECISION[dec.tipo]} · {formatearFechaHora(new Date(dec.fecha))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {observacion.estado !== 'cargando' && (
+        <div className="scrum__acciones">
+          <Boton onClick={() => setEditandoDatos(true)}>Editar observación</Boton>
+          <Boton onClick={eliminar}>Eliminar observación</Boton>
+        </div>
+      )}
 
       {observacion.estado === 'capturada' && (
         <Boton variante="ia" onClick={analizar}>
@@ -90,7 +158,7 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
             inicial={contenido}
             onCancelar={() => setEditando(false)}
             onGuardar={(edicion) => {
-              dispatch({ tipo: 'GUARDAR_EDICION', id: observacion.id, edicion })
+              dispatch({ tipo: 'GUARDAR_EDICION', id: observacion.id, edicion, fecha: new Date().toISOString() })
               setEditando(false)
             }}
           />
@@ -102,8 +170,12 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
             contenido={contenido}
             acciones={
               <>
+                <Boton onClick={descartar}>Descartar</Boton>
                 <Boton onClick={() => setEditando(true)}>Editar</Boton>
-                <Boton variante="primario" onClick={() => dispatch({ tipo: 'ACEPTAR', id: observacion.id })}>
+                <Boton
+                  variante="primario"
+                  onClick={() => dispatch({ tipo: 'ACEPTAR', id: observacion.id, fecha: new Date().toISOString() })}
+                >
                   Aceptar
                 </Boton>
               </>
@@ -118,7 +190,7 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
             inicial={contenido}
             onCancelar={() => setEditando(false)}
             onGuardar={(edicion) => {
-              dispatch({ tipo: 'GUARDAR_EDICION', id: observacion.id, edicion })
+              dispatch({ tipo: 'GUARDAR_EDICION', id: observacion.id, edicion, fecha: new Date().toISOString() })
               setEditando(false)
             }}
           />

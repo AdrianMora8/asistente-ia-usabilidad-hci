@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { Nivel } from '../types/contrato'
 import { ETIQUETA_NIVEL } from '../lib/etiquetas'
 
-type Variante = 'primario' | 'secundario' | 'ia'
+type Variante = 'primario' | 'secundario' | 'ia' | 'fantasma'
 
 interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
   variante?: Variante

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import type { Paso } from '../../state/sesion'
 import { Boton, Campo } from '../../components/ui'
-import { propsCampo } from '../../lib/campo'
+import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import {
   hayErrores,
   validarParticipantes,
@@ -31,6 +31,7 @@ export function WizardConfiguracion() {
   function avanzar() {
     if (!pasoValido) {
       setIntento(true)
+      enfocarPrimerError()
       return
     }
     setIntento(false)

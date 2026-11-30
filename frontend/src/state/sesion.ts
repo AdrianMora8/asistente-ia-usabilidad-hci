@@ -1,9 +1,12 @@
 import type {
   AnalisisEditable,
   AnalisisIA,
+  Decision,
   Observacion,
   Proyecto,
+  ResumenGuardado,
   Sesion,
+  TipoDecision,
 } from '../types/contrato'
 
 export type Fase = 'configuracion' | 'ejecucion'
@@ -16,7 +19,22 @@ export interface Estado {
   seleccionId: string | null
 }
 
+export type DatosObservacion = Pick<
+  Observacion,
+  | 'participanteId'
+  | 'tareaId'
+  | 'resultado'
+  | 'tiempoSegundos'
+  | 'numeroErrores'
+  | 'satisfaccion'
+  | 'version'
+  | 'comentario'
+  | 'problemaDetectado'
+>
+
 export type Accion =
+  | { tipo: 'EDITAR_OBSERVACION'; id: string; datos: DatosObservacion }
+  | { tipo: 'ELIMINAR_OBSERVACION'; id: string }
   | { tipo: 'IR_A_PASO'; paso: Paso }
   | { tipo: 'IR_A_FASE'; fase: Fase }
   | { tipo: 'ACTUALIZAR_PROYECTO'; cambios: Partial<Proyecto> }
@@ -31,8 +49,11 @@ export type Accion =
   | { tipo: 'ANALISIS_INICIO'; id: string }
   | { tipo: 'ANALISIS_OK'; id: string; analisis: AnalisisIA }
   | { tipo: 'ANALISIS_ERROR'; id: string; mensaje: string }
-  | { tipo: 'ACEPTAR'; id: string }
-  | { tipo: 'GUARDAR_EDICION'; id: string; edicion: AnalisisEditable }
+  | { tipo: 'ACEPTAR'; id: string; fecha?: string }
+  | { tipo: 'GUARDAR_EDICION'; id: string; edicion: AnalisisEditable; fecha?: string }
+  | { tipo: 'DESCARTAR_SUGERENCIA'; id: string; fecha?: string }
+  | { tipo: 'RESUMEN_GUARDAR'; resumen: ResumenGuardado }
+  | { tipo: 'RESUMEN_DESCARTAR' }
   | { tipo: 'CARGAR_EJEMPLO' }
   | { tipo: 'REINICIAR' }
 
@@ -63,6 +84,7 @@ export function copiarEditable(a: AnalisisIA | AnalisisEditable): AnalisisEditab
   return {
     historiaUsuario: a.historiaUsuario,
     criteriosAceptacion: [...a.criteriosAceptacion],
+    tareasTecnicas: [...(a.tareasTecnicas ?? [])],
     severidad: a.severidad,
     prioridad: a.prioridad,
     recomendacion: a.recomendacion,
@@ -77,8 +99,16 @@ export function esModificado(original: AnalisisIA | undefined, edicion: Analisis
     original.prioridad !== edicion.prioridad ||
     original.recomendacion !== edicion.recomendacion ||
     original.criteriosAceptacion.length !== edicion.criteriosAceptacion.length ||
-    original.criteriosAceptacion.some((c, i) => c !== edicion.criteriosAceptacion[i])
+    original.criteriosAceptacion.some((c, i) => c !== edicion.criteriosAceptacion[i]) ||
+    (original.tareasTecnicas ?? []).length !== edicion.tareasTecnicas.length ||
+    (original.tareasTecnicas ?? []).some((t, i) => t !== edicion.tareasTecnicas[i])
   )
+}
+
+/** Agrega la decisión al historial de la observación; sin fecha no se registra. */
+function conDecision(o: Observacion, tipo: TipoDecision, fecha?: string): Decision[] | undefined {
+  if (!fecha) return o.decisiones
+  return [...(o.decisiones ?? []), { tipo, fecha }]
 }
 
 function actualizarObservacion(
@@ -168,6 +198,36 @@ export function reducer(estado: Estado, accion: Accion): Estado {
           observaciones: [...estado.sesion.observaciones, accion.observacion],
         },
       }
+    case 'EDITAR_OBSERVACION': {
+      const actual = estado.sesion.observaciones.find((o) => o.id === accion.id)
+      if (!actual || actual.estado === 'cargando') return estado
+      const igual = (Object.keys(accion.datos) as (keyof DatosObservacion)[]).every(
+        (campo) => actual[campo] === accion.datos[campo],
+      )
+      if (igual) return estado
+      // Los datos cambiaron: el análisis anterior ya no corresponde y hay que volver a pedirlo.
+      return actualizarObservacion(estado, accion.id, (o) => ({
+        ...o,
+        ...accion.datos,
+        estado: 'capturada',
+        analisis: undefined,
+        analisisEditado: undefined,
+        modificado: false,
+        errorMensaje: undefined,
+      }))
+    }
+    case 'ELIMINAR_OBSERVACION': {
+      const actual = estado.sesion.observaciones.find((o) => o.id === accion.id)
+      if (!actual || actual.estado === 'cargando') return estado
+      return {
+        ...estado,
+        seleccionId: estado.seleccionId === accion.id ? null : estado.seleccionId,
+        sesion: {
+          ...estado.sesion,
+          observaciones: estado.sesion.observaciones.filter((o) => o.id !== accion.id),
+        },
+      }
+    }
     case 'SELECCIONAR':
       return { ...estado, seleccionId: accion.id }
     case 'ANALISIS_INICIO':
@@ -196,16 +256,38 @@ export function reducer(estado: Estado, accion: Accion): Estado {
         ...o,
         estado: 'editada',
         analisisEditado: o.analisisEditado ?? (o.analisis ? copiarEditable(o.analisis) : undefined),
+        decisiones: conDecision(o, 'aceptada', accion.fecha),
       }))
-    case 'GUARDAR_EDICION':
+    case 'DESCARTAR_SUGERENCIA': {
+      const actual = estado.sesion.observaciones.find((o) => o.id === accion.id)
+      if (!actual || actual.estado !== 'sugerida') return estado
       return actualizarObservacion(estado, accion.id, (o) => ({
         ...o,
-        estado: 'editada',
-        analisisEditado: copiarEditable(accion.edicion),
-        modificado: esModificado(o.analisis, accion.edicion),
+        estado: 'capturada',
+        analisis: undefined,
+        analisisEditado: undefined,
+        modificado: false,
+        errorMensaje: undefined,
+        decisiones: conDecision(o, 'descartada', accion.fecha),
       }))
+    }
+    case 'GUARDAR_EDICION':
+      return actualizarObservacion(estado, accion.id, (o) => {
+        const modificado = esModificado(o.analisis, accion.edicion)
+        return {
+          ...o,
+          estado: 'editada',
+          analisisEditado: copiarEditable(accion.edicion),
+          modificado,
+          decisiones: conDecision(o, modificado ? 'editada' : 'aceptada', accion.fecha),
+        }
+      })
     case 'CARGAR_EJEMPLO':
-      return { fase: 'ejecucion', paso: 3, sesion: crearEjemplo(), seleccionId: null }
+      return { fase: 'ejecucion', paso: 3, sesion: { ...crearEjemplo(), demo: true }, seleccionId: null }
+    case 'RESUMEN_GUARDAR':
+      return { ...estado, sesion: { ...estado.sesion, resumenIA: accion.resumen } }
+    case 'RESUMEN_DESCARTAR':
+      return { ...estado, sesion: { ...estado.sesion, resumenIA: undefined } }
     case 'REINICIAR':
       return estadoVacio()
   }
@@ -238,6 +320,7 @@ export function crearEjemplo(): Sesion {
         resultado: 'si',
         tiempoSegundos: 12,
         numeroErrores: 1,
+        satisfaccion: 4,
         comentario: 'Dudó entre "Notas" y "Rendimiento" antes de entrar.',
         problemaDetectado: 'El nombre del menú no es claro',
         estado: 'capturada',
@@ -251,6 +334,7 @@ export function crearEjemplo(): Sesion {
         resultado: 'con_ayuda',
         tiempoSegundos: 35,
         numeroErrores: 2,
+        satisfaccion: 3,
         comentario: 'No encontró la asistencia a primera vista.',
         problemaDetectado: 'Jerarquía visual débil',
         estado: 'capturada',
@@ -264,6 +348,7 @@ export function crearEjemplo(): Sesion {
         resultado: 'no',
         tiempoSegundos: 60,
         numeroErrores: 3,
+        satisfaccion: 1,
         comentario: 'No vio el botón para descargar el reporte.',
         estado: 'capturada',
         modificado: false,
@@ -281,6 +366,10 @@ const ANALISIS_EJEMPLO_2: AnalisisIA = {
     'La tarjeta de asistencia es visible sin hacer scroll',
     'La tarjeta usa un color de alerta cuando la asistencia es menor al 80 %',
   ],
+  tareasTecnicas: [
+    'Mover la tarjeta de asistencia a la parte superior del dashboard',
+    'Aplicar el color de alerta cuando la asistencia sea menor al 80 %',
+  ],
   severidad: 'media',
   prioridad: 'media',
   recomendacion: 'Subir la tarjeta de asistencia y aumentar su jerarquía visual.',
@@ -291,6 +380,7 @@ const ANALISIS_EJEMPLO_1: AnalisisIA = {
   historiaUsuario:
     'Como estudiante, quiero un menú con un nombre claro, para encontrar mis calificaciones.',
   criteriosAceptacion: ['El menú describe su contenido', 'Los usuarios lo encuentran al primer intento'],
+  tareasTecnicas: ['Renombrar la opción "Rendimiento" del menú principal'],
   severidad: 'media',
   prioridad: 'media',
   recomendacion: 'Renombrar el menú ambiguo.',
@@ -303,6 +393,10 @@ const ANALISIS_EJEMPLO_3: AnalisisIA = {
   criteriosAceptacion: [
     'El botón de descarga es visible sin hacer scroll',
     'El botón usa un contraste de color suficiente frente al fondo',
+  ],
+  tareasTecnicas: [
+    'Ubicar el botón de descarga en la cabecera del dashboard',
+    'Agregar una etiqueta accesible al botón de descarga',
   ],
   severidad: 'alta',
   prioridad: 'alta',
@@ -351,6 +445,7 @@ export function estadoDemo(nombre: string): Estado | null {
           'El menú se llama "Notas"',
           'El 90 % de los usuarios lo encuentra al primer intento',
         ],
+        tareasTecnicas: ['Renombrar la opción "Rendimiento" a "Notas" en el menú principal'],
         severidad: 'alta',
         prioridad: 'alta',
         recomendacion: 'Renombrar el menú "Rendimiento" a "Notas".',
@@ -387,6 +482,7 @@ export function estadoDemo(nombre: string): Estado | null {
           'El menú se llama "Notas"',
           'El 90 % de los usuarios lo encuentra al primer intento',
         ],
+        tareasTecnicas: ['Renombrar la opción "Rendimiento" a "Notas" en el menú principal'],
         severidad: 'alta',
         prioridad: 'alta',
         recomendacion: 'Renombrar el menú "Rendimiento" a "Notas".',
@@ -433,7 +529,13 @@ export function cargarGuardado(): Estado | null {
       Array.isArray(valor.sesion?.participantes) &&
       Array.isArray(valor.sesion?.tareas) &&
       typeof valor.sesion?.proyecto?.nombre === 'string'
-    return valido ? (valor as Estado) : null
+    if (!valido) return null
+    const estado = valor as Estado
+    // Sesiones guardadas antes de existir la marca: se reconocen por los ids del ejemplo.
+    const esEjemplo = estado.sesion.observaciones.some((o) => o.id.startsWith('obs-ejemplo'))
+    return esEjemplo && estado.sesion.demo === undefined
+      ? { ...estado, sesion: { ...estado.sesion, demo: true } }
+      : estado
   } catch {
     return null
   }

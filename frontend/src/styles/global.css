@@ -9,8 +9,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -23,7 +24,8 @@ h4 {
 }
 
 h2 {
-  font-size: 1.15rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
 }
 
 p {
@@ -35,76 +37,43 @@ p {
   outline-offset: 2px;
 }
 
-.app {
-  max-width: 1120px;
-  margin-inline: auto;
-  padding: 24px 16px 64px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-/* Cabecera */
-.cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.cabecera__marca h1 {
-  font-size: 1.4rem;
-  color: var(--primary);
-}
-
-.cabecera__marca p {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.cabecera__acciones {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.fases {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--surface-2);
-  border-radius: 999px;
-}
-
-.fases__item {
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.fases__item--activa {
-  background: var(--primary);
-  color: var(--primary-contrast);
-}
-
 /* Botones */
 .btn {
   font: inherit;
-  font-weight: 500;
-  font-size: 0.9rem;
-  padding: 8px 14px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  min-height: 40px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   background: var(--surface);
   color: var(--text);
   cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .btn:hover:not(:disabled) {
   border-color: var(--primary);
+  background: var(--surface-2);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn--fantasma {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.btn--fantasma:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: #ffffff;
 }
 
 .btn:disabled {
@@ -116,24 +85,36 @@ p {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--primary-contrast);
+  box-shadow: 0 1px 2px rgba(27, 33, 48, 0.2);
+}
+
+.btn--primario:hover:not(:disabled) {
+  background: #1f2d47;
+  border-color: #1f2d47;
 }
 
 .btn--ia {
   background: var(--ai);
   border-color: var(--ai);
   color: #ffffff;
+  box-shadow: 0 1px 2px rgba(27, 33, 48, 0.2);
+}
+
+.btn--ia:hover:not(:disabled) {
+  background: #4b30c0;
+  border-color: #4b30c0;
 }
 
 /* Tarjetas y rejillas */
 .tarjeta {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: var(--sombra);
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .rejilla {
@@ -177,11 +158,19 @@ select,
 textarea {
   font: inherit;
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--border-control);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
+  transition: border-color 0.15s;
+}
+
+input:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--primary);
 }
 
 .campo--error input,
@@ -257,8 +246,8 @@ fieldset {
 }
 
 .pasos__numero {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 1.5px solid var(--border);
   display: inline-flex;
@@ -645,4 +634,64 @@ fieldset {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* Pestañas de vista */
+.pestanas {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.pestanas__item {
+  flex: none;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.pestanas__item--activa {
+  background: var(--primary);
+  color: var(--primary-contrast);
+}
+
+/* Accesibilidad: texto solo para lectores de pantalla y enlace para saltar al contenido */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.saltar {
+  position: absolute;
+  left: 8px;
+  top: -48px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--primary);
+  color: var(--primary-contrast);
+  border-radius: var(--radius);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.saltar:focus {
+  top: 8px;
 }

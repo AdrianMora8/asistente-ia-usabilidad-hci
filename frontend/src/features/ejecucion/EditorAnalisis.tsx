@@ -14,6 +14,7 @@ interface Props {
 interface ErroresEditor {
   historia?: string
   criterios?: string
+  tareas?: string
   recomendacion?: string
 }
 
@@ -26,6 +27,7 @@ export function EditorAnalisis({ inicial, onGuardar, onCancelar }: Props) {
       ...borrador,
       historiaUsuario: borrador.historiaUsuario.trim(),
       criteriosAceptacion: borrador.criteriosAceptacion.map((c) => c.trim()).filter(Boolean),
+      tareasTecnicas: borrador.tareasTecnicas.map((t) => t.trim()).filter(Boolean),
       recomendacion: borrador.recomendacion.trim(),
     }
     const nuevos: ErroresEditor = {}
@@ -33,6 +35,7 @@ export function EditorAnalisis({ inicial, onGuardar, onCancelar }: Props) {
     if (limpio.criteriosAceptacion.length === 0) {
       nuevos.criterios = 'Agrega al menos un criterio de aceptación.'
     }
+    if (limpio.tareasTecnicas.length === 0) nuevos.tareas = 'Agrega al menos una tarea técnica.'
     if (!limpio.recomendacion) nuevos.recomendacion = 'Escribe la recomendación.'
     setErrores(nuevos)
     if (Object.keys(nuevos).length === 0) onGuardar(limpio)
@@ -42,6 +45,13 @@ export function EditorAnalisis({ inicial, onGuardar, onCancelar }: Props) {
     setBorrador((b) => ({
       ...b,
       criteriosAceptacion: b.criteriosAceptacion.map((c, i) => (i === indice ? valor : c)),
+    }))
+  }
+
+  function cambiarTarea(indice: number, valor: string) {
+    setBorrador((b) => ({
+      ...b,
+      tareasTecnicas: b.tareasTecnicas.map((t, i) => (i === indice ? valor : t)),
     }))
   }
 
@@ -93,6 +103,40 @@ export function EditorAnalisis({ inicial, onGuardar, onCancelar }: Props) {
           }
         >
           + Agregar criterio
+        </Boton>
+      </fieldset>
+
+      <fieldset className="grupo-criterios">
+        <legend>Tareas técnicas</legend>
+        {borrador.tareasTecnicas.map((tarea, i) => (
+          <div key={i} className="fila-editable">
+            <input
+              aria-label={`Tarea técnica ${i + 1}`}
+              value={tarea}
+              onChange={(e) => cambiarTarea(i, e.target.value)}
+            />
+            <Boton
+              aria-label={`Quitar tarea técnica ${i + 1}`}
+              onClick={() =>
+                setBorrador({
+                  ...borrador,
+                  tareasTecnicas: borrador.tareasTecnicas.filter((_, j) => j !== i),
+                })
+              }
+            >
+              Quitar
+            </Boton>
+          </div>
+        ))}
+        {errores.tareas ? (
+          <p className="campo__error" role="alert">
+            {errores.tareas}
+          </p>
+        ) : null}
+        <Boton
+          onClick={() => setBorrador({ ...borrador, tareasTecnicas: [...borrador.tareasTecnicas, ''] })}
+        >
+          + Agregar tarea técnica
         </Boton>
       </fieldset>
 

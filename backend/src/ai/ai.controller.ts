@@ -1,6 +1,7 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { AiService } from './ai.service';
 import { AnalizarObservacionDto } from './dto/analizar-observacion.dto';
+import { ResumirEvaluacionDto } from './dto/resumir-evaluacion.dto';
 
 @Controller('ai')
 export class AiController {
@@ -10,5 +11,11 @@ export class AiController {
   @HttpCode(200)
   analizar(@Body() dto: AnalizarObservacionDto) {
     return this.ai.analizar(dto);
+  }
+
+  @Post('resumen-evaluacion')
+  @HttpCode(200)
+  resumir(@Body() dto: ResumirEvaluacionDto) {
+    return this.ai.resumir(dto);
   }
 }

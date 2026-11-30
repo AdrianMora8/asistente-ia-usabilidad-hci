@@ -27,13 +27,51 @@ export function ExportPanel({ sesion, onCerrar }: Props) {
   const vacio = obtenerHallazgos(sesion).length === 0
   const markdown = useMemo(() => generarMarkdown(sesion, ahora), [sesion, ahora])
 
+  const cajaRef = useRef<HTMLDivElement>(null)
+  const cerrarRef = useRef(onCerrar)
   useEffect(() => {
+    cerrarRef.current = onCerrar
+  })
+
+  useEffect(() => {
+    const anterior = document.activeElement as HTMLElement | null
+    const caja = cajaRef.current
+    caja?.querySelector<HTMLElement>('button')?.focus()
+
     function alTeclear(evento: KeyboardEvent) {
-      if (evento.key === 'Escape') onCerrar()
+      if (evento.key === 'Escape') {
+        cerrarRef.current()
+        return
+      }
+      if (evento.key !== 'Tab' || !caja) return
+      const enfocables = [
+        ...caja.querySelectorAll<HTMLElement>('button:not(:disabled):not([tabindex="-1"])'),
+      ]
+      if (enfocables.length === 0) return
+      const primero = enfocables[0]
+      const ultimo = enfocables[enfocables.length - 1]
+      if (evento.shiftKey && document.activeElement === primero) {
+        evento.preventDefault()
+        ultimo.focus()
+      } else if (!evento.shiftKey && document.activeElement === ultimo) {
+        evento.preventDefault()
+        primero.focus()
+      }
     }
     window.addEventListener('keydown', alTeclear)
-    return () => window.removeEventListener('keydown', alTeclear)
-  }, [onCerrar])
+    return () => {
+      window.removeEventListener('keydown', alTeclear)
+      anterior?.focus()
+    }
+  }, [])
+
+  function alTeclearPestanas(evento: React.KeyboardEvent) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(evento.key)) return
+    evento.preventDefault()
+    const nueva: Vista = evento.key === 'ArrowLeft' || evento.key === 'Home' ? 'pdf' : 'markdown'
+    setVista(nueva)
+    document.getElementById(`pestana-${nueva}`)?.focus()
+  }
 
   async function copiar() {
     try {
@@ -64,16 +102,24 @@ export function ExportPanel({ sesion, onCerrar }: Props) {
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-export">
-      <div className="modal__caja">
+      <div className="modal__caja" ref={cajaRef}>
         <header className="export__cabecera">
           <h2 id="titulo-export">Exportar hallazgos</h2>
           <Boton onClick={onCerrar}>Cerrar</Boton>
         </header>
 
-        <div className="export__pestanas" role="tablist" aria-label="Formato de exportación">
+        <div
+          className="export__pestanas"
+          role="tablist"
+          aria-label="Formato de exportación"
+          onKeyDown={alTeclearPestanas}
+        >
           <button
             type="button"
             role="tab"
+            id="pestana-pdf"
+            aria-controls="panel-export"
+            tabIndex={vista === 'pdf' ? 0 : -1}
             aria-selected={vista === 'pdf'}
             className={`export__pestana${vista === 'pdf' ? ' export__pestana--activa' : ''}`}
             onClick={() => setVista('pdf')}
@@ -83,6 +129,9 @@ export function ExportPanel({ sesion, onCerrar }: Props) {
           <button
             type="button"
             role="tab"
+            id="pestana-markdown"
+            aria-controls="panel-export"
+            tabIndex={vista === 'markdown' ? 0 : -1}
             aria-selected={vista === 'markdown'}
             className={`export__pestana${vista === 'markdown' ? ' export__pestana--activa' : ''}`}
             onClick={() => setVista('markdown')}
@@ -124,7 +173,12 @@ export function ExportPanel({ sesion, onCerrar }: Props) {
           {aviso}
         </p>
 
-        <div role="tabpanel" className={vista === 'pdf' ? 'export__hoja' : undefined}>
+        <div
+          role="tabpanel"
+          id="panel-export"
+          aria-labelledby={`pestana-${vista}`}
+          className={vista === 'pdf' ? 'export__hoja' : undefined}
+        >
           {vista === 'pdf' ? (
             <ReportePDF sesion={sesion} ahora={ahora} ref={reporteRef} />
           ) : (

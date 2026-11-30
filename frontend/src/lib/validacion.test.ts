@@ -7,6 +7,8 @@ const formValido: FormularioObservacion = {
   resultado: 'si',
   tiempoSegundos: '12',
   numeroErrores: '0',
+  satisfaccion: '4',
+  version: 'final',
   comentario: 'Todo bien',
   problemaDetectado: '',
 }
@@ -56,13 +58,15 @@ describe('validación de participantes y tareas', () => {
 })
 
 describe('validación de la observación', () => {
-  it('reporta los 6 campos obligatorios vacíos', () => {
+  it('reporta los 7 campos obligatorios vacíos', () => {
     const e = validarObservacion({
       participanteId: '',
       tareaId: '',
       resultado: '',
       tiempoSegundos: '',
       numeroErrores: '',
+      satisfaccion: '',
+      version: 'final',
       comentario: '',
       problemaDetectado: '',
     })
@@ -71,6 +75,7 @@ describe('validación de la observación', () => {
       'numeroErrores',
       'participanteId',
       'resultado',
+      'satisfaccion',
       'tareaId',
       'tiempoSegundos',
     ])
@@ -84,6 +89,17 @@ describe('validación de la observación', () => {
     expect(validarObservacion({ ...formValido, tiempoSegundos: '3601' }).tiempoSegundos).toBeDefined()
     expect(validarObservacion({ ...formValido, tiempoSegundos: '1.5' }).tiempoSegundos).toBeDefined()
     expect(validarObservacion({ ...formValido, numeroErrores: '101' }).numeroErrores).toBeDefined()
+  })
+
+  it('exige una satisfacción entera entre 1 y 5', () => {
+    for (const malo of ['0', '6', '2.5', 'a']) {
+      expect(validarObservacion({ ...formValido, satisfaccion: malo }).satisfaccion).toBe(
+        'Selecciona la satisfacción del participante (1 a 5).',
+      )
+    }
+    for (const bueno of ['1', '3', '5']) {
+      expect(validarObservacion({ ...formValido, satisfaccion: bueno }).satisfaccion).toBeUndefined()
+    }
   })
 
   it('rechaza un comentario demasiado corto', () => {

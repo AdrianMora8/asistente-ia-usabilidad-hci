@@ -1,6 +1,6 @@
 const base = (process.argv[2] ?? process.env.VITE_API_URL ?? 'http://localhost:3000').replace(/\/$/, '')
 const NIVELES = ['alta', 'media', 'baja']
-const CLAVES = ['criteriosAceptacion', 'historiaUsuario', 'origen', 'prioridad', 'recomendacion', 'severidad']
+const CLAVES = ['criteriosAceptacion', 'historiaUsuario', 'origen', 'prioridad', 'recomendacion', 'severidad', 'tareasTecnicas']
 
 const valido = {
   participanteId: 'P1',
@@ -10,6 +10,7 @@ const valido = {
   resultado: 'con_ayuda',
   tiempoSegundos: 35,
   numeroErrores: 2,
+  satisfaccion: 3,
   comentario: 'No encontró la asistencia a primera vista',
   problemaDetectado: 'Jerarquía visual débil',
 }
@@ -39,6 +40,8 @@ function validarAnalisis(a) {
   afirmar(typeof a.historiaUsuario === 'string' && a.historiaUsuario.trim() !== '', 'historiaUsuario vacía')
   afirmar(Array.isArray(a.criteriosAceptacion) && a.criteriosAceptacion.length >= 1 && a.criteriosAceptacion.length <= 5, 'criteriosAceptacion debe tener entre 1 y 5 elementos')
   afirmar(a.criteriosAceptacion.every((c) => typeof c === 'string' && c.trim() !== ''), 'criterio vacío')
+  afirmar(Array.isArray(a.tareasTecnicas) && a.tareasTecnicas.length >= 1 && a.tareasTecnicas.length <= 5, 'tareasTecnicas debe tener entre 1 y 5 elementos')
+  afirmar(a.tareasTecnicas.every((t) => typeof t === 'string' && t.trim() !== ''), 'tarea técnica vacía')
   afirmar(NIVELES.includes(a.severidad), `severidad inválida: ${a.severidad}`)
   afirmar(NIVELES.includes(a.prioridad), `prioridad inválida: ${a.prioridad}`)
   afirmar(typeof a.recomendacion === 'string' && a.recomendacion.trim() !== '', 'recomendacion vacía')

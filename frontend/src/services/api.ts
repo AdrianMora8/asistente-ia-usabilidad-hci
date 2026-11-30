@@ -3,6 +3,9 @@ import type {
   AnalizarObservacionRequest,
   Observacion,
   Participante,
+  ResumenIA,
+  ResumirEvaluacionRequest,
+  Sesion,
   Tarea,
 } from '../types/contrato'
 
@@ -25,18 +28,19 @@ export function construirRequest(
     resultado: obs.resultado,
     tiempoSegundos: obs.tiempoSegundos,
     numeroErrores: obs.numeroErrores,
+    satisfaccion: obs.satisfaccion,
     comentario: obs.comentario,
     problemaDetectado: obs.problemaDetectado || undefined,
   }
 }
 
-export async function analizarObservacion(req: AnalizarObservacionRequest): Promise<AnalisisIA> {
+async function enviar<T>(ruta: string, cuerpo: unknown): Promise<T> {
   let respuesta: Response
   try {
-    respuesta = await fetch(`${URL_BASE}/ai/analizar-observacion`, {
+    respuesta = await fetch(`${URL_BASE}${ruta}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(req),
+      body: JSON.stringify(cuerpo),
     })
   } catch {
     throw new ErrorApi(
@@ -46,9 +50,36 @@ export async function analizarObservacion(req: AnalizarObservacionRequest): Prom
   if (!respuesta.ok) {
     throw new ErrorApi(
       respuesta.status === 400
-        ? 'La observación tiene datos inválidos. Revisa los campos e inténtalo de nuevo.'
+        ? 'Los datos enviados no son válidos. Revisa las observaciones e inténtalo de nuevo.'
         : `El asistente respondió con un error (${respuesta.status}). Inténtalo de nuevo.`,
     )
   }
-  return (await respuesta.json()) as AnalisisIA
+  return (await respuesta.json()) as T
+}
+
+export function analizarObservacion(req: AnalizarObservacionRequest): Promise<AnalisisIA> {
+  return enviar<AnalisisIA>('/ai/analizar-observacion', req)
+}
+
+export const MAX_OBSERVACIONES_RESUMEN = 50
+
+export function construirResumenRequest(sesion: Sesion): ResumirEvaluacionRequest {
+  return {
+    observaciones: sesion.observaciones.slice(0, MAX_OBSERVACIONES_RESUMEN).map((o) => ({
+      participanteId: o.participanteId,
+      tareaId: o.tareaId,
+      tareaDescripcion: sesion.tareas.find((t) => t.id === o.tareaId)?.descripcion || undefined,
+      resultado: o.resultado,
+      tiempoSegundos: o.tiempoSegundos,
+      numeroErrores: o.numeroErrores,
+      satisfaccion: o.satisfaccion,
+      comentario: o.comentario,
+      problemaDetectado: o.problemaDetectado || undefined,
+      severidad: o.analisisEditado?.severidad,
+    })),
+  }
+}
+
+export function resumirEvaluacion(req: ResumirEvaluacionRequest): Promise<ResumenIA> {
+  return enviar<ResumenIA>('/ai/resumen-evaluacion', req)
 }
