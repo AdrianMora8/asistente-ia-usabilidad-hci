@@ -11,6 +11,7 @@ import {
   SIN_FILTRO,
 } from './metricas'
 import type { Filtro } from './metricas'
+import { ResumenIA } from './ResumenIA'
 import './dashboard.css'
 
 interface PropsBarra {
@@ -52,6 +53,7 @@ export function Dashboard({ sesion }: { sesion: Sesion }) {
   const hayFiltro = filtro.participanteId !== '' || filtro.tareaId !== ''
 
   return (
+    <>
     <section className="tarjeta dashboard" aria-labelledby="titulo-dashboard">
       <h2 id="titulo-dashboard">Dashboard de resultados</h2>
 
@@ -218,5 +220,7 @@ export function Dashboard({ sesion }: { sesion: Sesion }) {
         </>
       )}
     </section>
+    <ResumenIA />
+    </>
   )
 }
