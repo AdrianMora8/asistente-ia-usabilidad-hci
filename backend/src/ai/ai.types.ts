@@ -13,3 +13,18 @@ export interface AnalisisResultado {
 }
 
 export type AnalisisParcial = Partial<Omit<AnalisisResultado, 'origen'>>;
+
+export interface CategoriaResumen {
+  nombre: string;
+  cantidad: number;
+}
+
+export interface ResumenResultado {
+  origen: Origen;
+  resumen: string;
+  categorias: CategoriaResumen[];
+  prioridades: string[];
+  recomendaciones: string[];
+}
+
+export type ResumenParcial = Partial<Omit<ResumenResultado, 'origen'>>;

@@ -1,7 +1,8 @@
 import type { AnalizarObservacionDto } from './dto/analizar-observacion.dto';
 import type { AnalisisResultado, Nivel } from './ai.types';
 
-interface Regla {
+export interface Regla {
+  categoria: string;
   patron: RegExp;
   base: Nivel;
   historia: string;
@@ -14,8 +15,9 @@ export function normalizar(texto: string): string {
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-const REGLAS: Regla[] = [
+export const REGLAS: Regla[] = [
   {
+    categoria: 'Filtros y búsqueda',
     patron: /\b(filtro|filtros)\b/,
     base: 'media',
     historia:
@@ -33,6 +35,7 @@ const REGLAS: Regla[] = [
     recomendacion: 'Ubicar el filtro en una zona destacada y simplificar sus opciones.',
   },
   {
+    categoria: 'Rendimiento',
     patron: /\b(lento|lenta|lentitud|demora|demoro|tarda|tardo)\b/,
     base: 'alta',
     historia:
@@ -49,6 +52,7 @@ const REGLAS: Regla[] = [
     recomendacion: 'Optimizar la carga y mostrar retroalimentación de progreso.',
   },
   {
+    categoria: 'Botones y acciones',
     patron: /\b(boton|botones)\b/,
     base: 'alta',
     historia:
@@ -66,6 +70,7 @@ const REGLAS: Regla[] = [
       'Aumentar la jerarquía visual del botón principal y ubicarlo en una zona predecible.',
   },
   {
+    categoria: 'Navegación y etiquetas',
     patron: /\b(menu|etiqueta|nombre|confuso|confusa|confundio|entendio)\b/,
     base: 'media',
     historia:
@@ -82,7 +87,8 @@ const REGLAS: Regla[] = [
   },
 ];
 
-const REGLA_GENERAL: Regla = {
+export const REGLA_GENERAL: Regla = {
+  categoria: 'Interfaz general',
   patron: /$^/,
   base: 'media',
   historia:
