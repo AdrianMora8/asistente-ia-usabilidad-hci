@@ -106,6 +106,7 @@ export class GeminiService {
           properties: {
             historiaUsuario: { type: 'STRING' },
             criteriosAceptacion: { type: 'ARRAY', items: { type: 'STRING' } },
+            tareasTecnicas: { type: 'ARRAY', items: { type: 'STRING' } },
             severidad: { type: 'STRING', enum: NIVELES },
             prioridad: { type: 'STRING', enum: NIVELES },
             recomendacion: { type: 'STRING' },
@@ -113,6 +114,7 @@ export class GeminiService {
           required: [
             'historiaUsuario',
             'criteriosAceptacion',
+            'tareasTecnicas',
             'severidad',
             'prioridad',
             'recomendacion',

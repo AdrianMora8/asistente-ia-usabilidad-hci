@@ -34,11 +34,12 @@ export class AiService {
 
     const historiaUsuario = textoValido(parcial.historiaUsuario);
     const criteriosAceptacion = listaValida(parcial.criteriosAceptacion);
+    const tareasTecnicas = listaValida(parcial.tareasTecnicas);
     const severidad = nivelValido(parcial.severidad);
     const prioridad = nivelValido(parcial.prioridad);
     const recomendacion = textoValido(parcial.recomendacion);
 
-    const aportesValidos = [historiaUsuario, criteriosAceptacion, severidad, prioridad, recomendacion].filter(
+    const aportesValidos = [historiaUsuario, criteriosAceptacion, tareasTecnicas, severidad, prioridad, recomendacion].filter(
       (v) => v !== undefined,
     );
     if (aportesValidos.length === 0) return base;
@@ -47,6 +48,7 @@ export class AiService {
       origen: 'gemini',
       historiaUsuario: historiaUsuario ?? base.historiaUsuario,
       criteriosAceptacion: criteriosAceptacion ?? base.criteriosAceptacion,
+      tareasTecnicas: tareasTecnicas ?? base.tareasTecnicas,
       severidad: severidad ?? base.severidad,
       prioridad: prioridad ?? base.prioridad,
       recomendacion: recomendacion ?? base.recomendacion,

@@ -6,6 +6,7 @@ export interface AnalisisResultado {
   origen: Origen;
   historiaUsuario: string;
   criteriosAceptacion: string[];
+  tareasTecnicas: string[];
   severidad: Nivel;
   prioridad: Nivel;
   recomendacion: string;
