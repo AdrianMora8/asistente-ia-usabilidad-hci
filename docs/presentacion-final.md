@@ -24,7 +24,7 @@ Antes de empezar: backend y frontend encendidos, `GEMINI_API_KEY` en `backend/.e
 2. Selecciona **P1 · T2** y pulsa **"Analizar con IA"**: se ve "Generando sugerencia…" y aparece el bloque violeta punteado **"Sugerido por IA"** (30 s). Señala la etiqueta "Gemini" y la severidad.
 3. Pulsa **"Editar"**, cambia una palabra de la historia, **"Guardar cambios"**: el bloque pasa a verde sólido **"Editado por ti"** (30 s). Explica que el investigador conserva el control.
 4. Selecciona **P2 · T1**, **"Analizar con IA"** y **"Aceptar"** (20 s).
-5. Pulsa **"Exportar hallazgos"**: muestra la **Vista PDF** con los indicadores (30 s) y la **Vista Markdown** con las casillas de criterios listas para un Issue de GitHub (30 s).
+5. Pulsa **"Exportar Sprint Backlog"**: muestra la **Vista PDF** con los indicadores (30 s) y la **Vista Markdown** con las casillas de criterios listas para un Issue de GitHub (30 s).
 6. Pulsa **"Descargar PDF"** y ábrelo (20 s).
 
 **Plan B:** si no hay internet o Gemini no responde, el análisis sale con la etiqueta "Simulado": el sistema sigue funcionando. Si el backend está apagado, "Cargar ejemplo" y `?demo=refinadas&export=1` permiten mostrar la exportación igualmente.

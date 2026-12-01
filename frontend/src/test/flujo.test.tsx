@@ -166,10 +166,10 @@ describe('ejecución y análisis con IA', () => {
     })
   })
 
-  it('el botón Exportar hallazgos abre el panel de exportación', async () => {
+  it('el botón Exportar Sprint Backlog abre el panel de exportación', async () => {
     const user = userEvent.setup()
     montar(estadoDemo('obs')!)
-    await user.click(screen.getByRole('button', { name: 'Exportar hallazgos' }))
+    await user.click(screen.getByRole('button', { name: 'Exportar Sprint Backlog' }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 })

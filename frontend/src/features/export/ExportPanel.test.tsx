@@ -26,7 +26,8 @@ describe('ExportPanel', () => {
     expect(screen.getByRole('tab', { name: 'Vista PDF', selected: true })).toBeInTheDocument()
     expect(screen.getByText('Tasa de éxito')).toBeInTheDocument()
     expect(screen.getByText('33 %')).toBeInTheDocument()
-    expect(screen.getByText(/H1 · P1-T1/)).toBeInTheDocument()
+    expect(screen.getAllByText(/H1 · P1-T1/).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByRole('heading', { name: 'Sprint Backlog priorizado' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Imprimir' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'Descargar PDF' })).toBeEnabled()
   })
@@ -36,7 +37,7 @@ describe('ExportPanel', () => {
     render(<ExportPanel sesion={conHallazgos()} onCerrar={() => {}} />)
     await user.click(screen.getByRole('tab', { name: 'Vista Markdown' }))
     expect(screen.getByLabelText('Contenido Markdown')).toHaveTextContent(
-      '# Informe de hallazgos de usabilidad — Dashboard Estudiantil UTA',
+      '# Sprint Backlog (borrador asistido por IA) — Dashboard Estudiantil UTA',
     )
     expect(screen.getByRole('button', { name: 'Copiar' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Descargar .md' })).toBeInTheDocument()
@@ -78,7 +79,7 @@ describe('ExportPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Descargar .md' }))
 
     expect(clic).toHaveBeenCalledTimes(1)
-    expect(nombre).toMatch(/^hallazgos-dashboard-estudiantil-uta-\d{4}-\d{2}-\d{2}\.md$/)
+    expect(nombre).toMatch(/^sprint-backlog-dashboard-estudiantil-uta-\d{4}-\d{2}-\d{2}\.md$/)
     expect(crearUrl).toHaveBeenCalledTimes(1)
     expect(revocarUrl).toHaveBeenCalledWith('blob:prueba')
     expect(screen.getByText('Archivo Markdown descargado.')).toBeInTheDocument()
@@ -91,7 +92,7 @@ describe('ExportPanel', () => {
 
     await waitFor(() => expect(html2pdfMock.guardar).toHaveBeenCalledTimes(1))
     const opciones = html2pdfMock.trabajador.set.mock.calls[0][0]
-    expect(opciones.filename).toMatch(/^informe-usabilidad-dashboard-estudiantil-uta-\d{4}-\d{2}-\d{2}\.pdf$/)
+    expect(opciones.filename).toMatch(/^sprint-backlog-dashboard-estudiantil-uta-\d{4}-\d{2}-\d{2}\.pdf$/)
     expect(opciones.jsPDF.format).toBe('a4')
     expect(await screen.findByText('PDF descargado.')).toBeInTheDocument()
   })

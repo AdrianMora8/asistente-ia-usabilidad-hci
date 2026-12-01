@@ -1,5 +1,5 @@
 import { estadoDemo, estadoVacio } from '../../state/sesion'
-import { calcularKpis, obtenerHallazgos } from './hallazgos'
+import { calcularKpis, filasBacklog, obtenerHallazgos } from './hallazgos'
 import { crearSlug, formatearFechaHora, formatearFechaISO, nombreArchivo, textoErrores } from './formato'
 import { generarMarkdown } from './markdown'
 import type { Sesion } from '../../types/contrato'
@@ -84,8 +84,8 @@ describe('formato', () => {
 
   it('arma los nombres de archivo', () => {
     const sesion = refinadas()
-    expect(nombreArchivo(sesion, 'md', AHORA)).toBe('hallazgos-dashboard-estudiantil-uta-2026-09-30.md')
-    expect(nombreArchivo(sesion, 'pdf', AHORA)).toBe('informe-usabilidad-dashboard-estudiantil-uta-2026-09-30.pdf')
+    expect(nombreArchivo(sesion, 'md', AHORA)).toBe('sprint-backlog-dashboard-estudiantil-uta-2026-09-30.md')
+    expect(nombreArchivo(sesion, 'pdf', AHORA)).toBe('sprint-backlog-dashboard-estudiantil-uta-2026-09-30.pdf')
   })
 
   it('pluraliza los errores', () => {
@@ -98,7 +98,7 @@ describe('formato', () => {
 describe('generarMarkdown', () => {
   it('genera el encabezado y el resumen', () => {
     const md = generarMarkdown(refinadas(), AHORA)
-    expect(md).toContain('# Informe de hallazgos de usabilidad — Dashboard Estudiantil UTA')
+    expect(md).toContain('# Sprint Backlog (borrador asistido por IA) — Dashboard Estudiantil UTA')
     expect(md).toContain('- **Product Owner:** Adrián Mora')
     expect(md).toContain('- **Fecha de inicio:** 26/09/2026')
     expect(md).toContain('- **Generado:** 30/09/2026 09:05')
@@ -167,7 +167,7 @@ describe('generarMarkdown', () => {
     const sesion = estadoDemo('editada')!.sesion
     expect(generarMarkdown(sesion, AHORA)).toBe(
       [
-        '# Informe de hallazgos de usabilidad — Dashboard Estudiantil UTA',
+        '# Sprint Backlog (borrador asistido por IA) — Dashboard Estudiantil UTA',
         '',
         '- **Product Owner:** Adrián Mora',
         '- **Scrum Master:** Equipo HCI',
@@ -197,6 +197,14 @@ describe('generarMarkdown', () => {
         '| Errores totales | 6 |',
         '| Satisfacción promedio | 2.7 / 5 |',
         '| Severidad alta / media / baja | 1 / 0 / 0 |',
+        '',
+        '## Sprint Backlog priorizado',
+        '',
+        'Cada hallazgo revisado origina una historia de usuario; el detalle de criterios y tareas técnicas está más abajo.',
+        '',
+        '| ID | Historia de usuario | Prioridad | Severidad | Tareas técnicas | Origen |',
+        '|---|---|---|---|---|---|',
+        '| HU-01 | Como estudiante, quiero un menú llamado "Notas", para encontrar mis calificaciones al primer intento. | Alta | Alta | 1 | H1 · P1-T1 |',
         '',
         '## Hallazgos',
         '',
@@ -229,5 +237,39 @@ describe('generarMarkdown', () => {
         '',
       ].join('\n'),
     )
+  })
+})
+
+describe('Sprint Backlog priorizado', () => {
+  it('genera una historia por hallazgo con su identificador y su origen', () => {
+    const filas = filasBacklog(refinadas())
+    expect(filas).toHaveLength(3)
+    expect(filas.map((f) => f.id)).toEqual(expect.arrayContaining(['HU-01', 'HU-02', 'HU-03']))
+    expect(filas.every((f) => /^H\d+ · P\d+-T\d+$/.test(f.origen))).toBe(true)
+    expect(filas.every((f) => f.tareasTecnicas >= 1)).toBe(true)
+  })
+
+  it('ordena de mayor a menor prioridad', () => {
+    const orden = { alta: 0, media: 1, baja: 2 }
+    const prioridades = filasBacklog(refinadas()).map((f) => orden[f.prioridad])
+    expect(prioridades).toEqual([...prioridades].sort((a, b) => a - b))
+  })
+
+  it('está vacío si aún no hay hallazgos revisados', () => {
+    expect(filasBacklog(sinRefinar())).toEqual([])
+  })
+
+  it('el Markdown incluye la tabla solo cuando hay historias', () => {
+    expect(generarMarkdown(sinRefinar(), AHORA)).not.toContain('## Sprint Backlog priorizado')
+    const md = generarMarkdown(refinadas(), AHORA)
+    expect(md).toContain('## Sprint Backlog priorizado')
+    expect(md.indexOf('## Sprint Backlog priorizado')).toBeLessThan(md.indexOf('## Hallazgos'))
+    expect(md.match(/^\| HU-0\d \|/gm)).toHaveLength(3)
+  })
+
+  it('el título y el nombre de archivo hablan de Sprint Backlog', () => {
+    expect(generarMarkdown(refinadas(), AHORA)).toContain('# Sprint Backlog (borrador asistido por IA) — ')
+    expect(nombreArchivo(refinadas(), 'md', AHORA)).toMatch(/^sprint-backlog-/)
+    expect(nombreArchivo(refinadas(), 'pdf', AHORA)).toMatch(/^sprint-backlog-.*\.pdf$/)
   })
 })

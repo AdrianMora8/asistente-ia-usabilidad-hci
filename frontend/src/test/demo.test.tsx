@@ -100,7 +100,7 @@ describe('datos de demostración: interfaz', () => {
     const user = userEvent.setup()
     montar(estadoVacio())
     await user.click(screen.getByRole('button', { name: 'Cargar ejemplo' }))
-    await user.click(screen.getByRole('button', { name: 'Exportar hallazgos' }))
+    await user.click(screen.getByRole('button', { name: 'Exportar Sprint Backlog' }))
     expect(screen.getByRole('dialog')).toHaveTextContent('Datos de demostración:')
   })
 })
