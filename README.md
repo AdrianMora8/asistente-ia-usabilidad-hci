@@ -31,6 +31,7 @@ La rama `feature/sprint-5-satisfaccion-scrum` se desarrolló con asistencia de C
 | **Dashboard** | Efectividad, eficiencia, errores y satisfacción, con filtros por participante y tarea, gráficos, problemas frecuentes y decisiones sobre la IA. Incluye un **resumen global con IA** (resumen, categorías, prioridades y recomendaciones) que se puede editar o descartar |
 | **Exportación** | Hallazgos revisados en **Markdown** (casillas para GitHub Issues) y **PDF** con indicadores |
 | **Planificación SCRUM** | Product Backlog priorizado, tablero Kanban por sprint, **revisión del sprint** (entregado y pendiente), retrospectiva y comparación del cronograma de la guía con el trabajo realizado |
+| **Matrices y rediseño** | Para evaluar una interfaz externa: **matriz heurística de Nielsen**, **recorrido cognitivo**, **accesibilidad y estándares (WCAG 2.2)** y una **propuesta de interfaz con IA** (cambios justificados y prototipo de pantalla en una vista aislada). El sistema evaluado no entra en la aplicación: el equipo lo recorre y registra lo encontrado. Exporta un informe en Markdown |
 | **Evaluación SUS y comparación** | Cuestionario SUS (0–100) y **comparación entre la versión inicial y la final** (éxito, tiempo promedio y mediano, errores, satisfacción y SUS), con contexto, limitaciones y correcciones validadas; descargable en Markdown |
 
 Si la IA falla o no hay clave, el sistema **sigue funcionando** con una respuesta simulada por palabras clave (se rotula "Simulado").
@@ -123,6 +124,7 @@ docs/
 - [Convenciones de Git](docs/convenciones-git.md): GitFlow, commits y pull requests.
 - [Protocolo de pruebas](docs/evaluacion/protocolo-pruebas.md), [evaluación heurística](docs/evaluacion/evaluacion-heuristica.md) y [cuestionario SUS](docs/evaluacion/cuestionario-sus.md).
 - [Auditoría de accesibilidad](docs/auditoria-accesibilidad.md).
+- [Guion para evaluar una interfaz externa](docs/evaluacion/guion-evaluacion-sistema-externo.md): qué método se hace en qué pantalla y cómo presentarlo.
 - [Guía de la exposición](docs/guia-exposicion.md): qué se hizo, relación con los temas del curso, guion de la demo y preguntas probables.
 - [Prototipos Lo-Fi / Mid-Fi / Hi-Fi](docs/diseno-fidelidades.md).
 
