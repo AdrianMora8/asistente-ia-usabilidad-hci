@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useState } from 'react'
 import { Boton } from '../../components/ui'
+import { descargarArchivo } from '../export/descargas'
 import { Backlog } from './Backlog'
+import { generarMarkdownScrum } from './exportar'
 import { cargarScrum, guardarScrum, reducerScrum } from './estado'
 import { Retrospectiva } from './Retrospectiva'
 import { RevisionSprint } from './RevisionSprint'
@@ -33,6 +35,21 @@ export function Scrum({ persistir = true }: { persistir?: boolean }) {
             Hallazgo de usabilidad → historia de usuario → tarea de sprint → mejora implementada.
           </p>
         </div>
+        <div className="ejecucion__acciones">
+          <Boton
+            variante="primario"
+            onClick={() => {
+              const ahora = new Date()
+              const dos = (n: number) => String(n).padStart(2, '0')
+              descargarArchivo(
+                `evidencia-scrum-${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}.md`,
+                generarMarkdownScrum(estado, ahora),
+                'text/markdown;charset=utf-8',
+              )
+            }}
+          >
+            Descargar evidencia (.md)
+          </Boton>
         <Boton
           onClick={() => {
             if (window.confirm('¿Restablecer el módulo SCRUM a los datos iniciales? Se perderán tus cambios.')) {
@@ -42,6 +59,7 @@ export function Scrum({ persistir = true }: { persistir?: boolean }) {
         >
           Restablecer datos iniciales
         </Boton>
+        </div>
       </div>
 
       <div className="pestanas" role="group" aria-label="Secciones de SCRUM">
