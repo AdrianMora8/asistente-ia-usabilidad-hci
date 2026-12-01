@@ -32,7 +32,7 @@ flowchart LR
 | Pieza | Archivo | Responsabilidad |
 |---|---|---|
 | `AiModule` | `backend/src/ai/ai.module.ts` | Encapsula toda la lógica de IA |
-| `AiController` | `ai.controller.ts` | `POST /ai/analizar-observacion`, `POST /ai/resumen-evaluacion` y `GET /health` (en `AppController`) |
+| `AiController` | `ai.controller.ts` | `POST /ai/analizar-observacion`, `POST /ai/resumen-evaluacion`, `POST /ai/propuesta-interfaz` y `GET /health` (en `AppController`) |
 | DTO | `dto/analizar-observacion.dto.ts` | Valida la entrada: tipos, rangos y longitudes. El `ValidationPipe` rechaza campos desconocidos (`forbidNonWhitelisted`) |
 | `AiService` | `ai.service.ts` | Orquesta: pide el análisis a Gemini, **valida cada campo** y rellena lo que falte desde el modo simulado |
 | `GeminiService` | `gemini.service.ts` | Llama a la API de Gemini con tiempo límite y modelos de respaldo |
@@ -48,6 +48,16 @@ Salida (`AnalisisResultado`): `origen` (`gemini` · `mock`), `historiaUsuario`, 
 ### Resumen global de la evaluación
 
 `POST /ai/resumen-evaluacion` recibe de 1 a 50 observaciones (código del participante, tarea, resultado, tiempo, errores, satisfacción, comentario, problema y severidad revisada) y devuelve `origen`, `resumen`, `categorias[{nombre, cantidad}]`, `prioridades[]` y `recomendaciones[]`. Usa su propio prompt (`prompts/system-prompt-resumen.ts`), el mismo mecanismo de modelos de respaldo y la misma validación campo por campo; si Gemini falla, `resumen-synthesizer.ts` calcula un resumen determinista con los mismos datos (conteos, tasa de éxito, categorías por palabras clave).
+
+### Propuesta de interfaz
+
+`POST /ai/propuesta-interfaz` recibe el sistema evaluado, los hallazgos de la evaluación heurística (con severidad de 0 a 4), los criterios de accesibilidad incumplidos y las tareas con problemas, y devuelve `resumen`, `cambios[{problema, cambio, principio}]` y `prototipo{titulo, html}`. Como el HTML lo genera un modelo, se trata como entrada no confiable:
+
+1. El prompt (`prompts/system-prompt-propuesta.ts`) prohíbe JavaScript, imágenes y enlaces externos.
+2. `sanitizar-html.ts` elimina scripts, iframes, svg, atributos de eventos, enlaces que no sean internos (`#`), `@import` y `url()` externos, y repite la limpieza hasta que el resultado no cambia (evita evasiones como `<scr<script>…`). Si el HTML supera los 40 000 caracteres o queda inútil, se usa el modo simulado.
+3. El frontend lo muestra en un `iframe` con `sandbox` vacío y una política CSP (`default-src 'none'`), por lo que no ejecuta scripts, no carga recursos y no envía formularios.
+
+El modo simulado (`propuesta-synthesizer.ts`) genera de forma determinista una pantalla de referencia (inicio de sesión o panel) que aplica los hallazgos: mensaje de estado, error claro, cancelar, ayuda, etiquetas, foco visible y contraste. El nombre del sistema se escapa antes de insertarlo.
 
 ### Flujo de una petición de análisis
 
@@ -104,6 +114,7 @@ frontend/src/
     export/                    indicadores, Markdown, vista y descarga de PDF
     scrum/                     backlog, tablero Kanban y retrospectiva
     evaluacion/                cuestionario SUS y comparación entre la versión inicial y la final
+    matrices/                  matriz heurística, recorrido cognitivo, accesibilidad y propuesta de interfaz
   state/                       reducer de la sesión, contexto y persistencia
   services/api.ts              cliente de la API
   lib/                         validación, etiquetas y utilidades de formularios
@@ -134,6 +145,7 @@ No hay base de datos. Todo se guarda en el `localStorage` del navegador:
 | `usabilidad.scrum.v1` | Historias, sprints, tareas del tablero y retrospectivas |
 | `usabilidad.sus.v1` | Cuestionarios SUS |
 | `usabilidad.comparacion.v1` | Contexto, limitaciones y correcciones validadas de la comparación |
+| `usabilidad.matrices.v1` | Sistema evaluado, matriz heurística, recorrido cognitivo, criterios de accesibilidad y propuesta |
 
 Si los datos están dañados o el almacenamiento no está disponible, la aplicación vuelve a su estado inicial sin fallar. **Consecuencia:** borrar los datos del sitio o cambiar de navegador pierde la información, por lo que los resultados de las pruebas con usuarios deben anotarse o exportarse aparte.
 

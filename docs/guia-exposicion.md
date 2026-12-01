@@ -13,6 +13,8 @@ Partimos de la plantilla Excel de pruebas de usabilidad y construimos una aplica
 
 Si la IA falla, el sistema responde con un análisis simulado y lo rotula, así que nunca se cae.
 
+> **Si el docente pide evaluar una interfaz externa** (por ejemplo, un sistema en Heroku) con tareas y matrices, sigan `docs/evaluacion/guion-evaluacion-sistema-externo.md`: indica qué método se registra en qué pantalla (módulo **Matrices y rediseño**) y cómo presentar las mejoras y la propuesta de interfaz con IA.
+
 ## 2. Cómo aplicamos los temas del curso
 
 | Tema del curso | Qué aplicamos | Dónde se ve en la demo |

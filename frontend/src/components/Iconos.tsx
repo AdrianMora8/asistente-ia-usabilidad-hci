@@ -73,6 +73,14 @@ const TRAZOS: Record<string, ReactNode> = {
       <path d="M8.5 14c.9 1.2 2 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5h.01M15 9.5h.01" />
     </>
   ),
+  matriz: (
+    <>
+      <rect x="4" y="4" width="7" height="7" rx="1.4" />
+      <rect x="13" y="4" width="7" height="7" rx="1.4" />
+      <rect x="4" y="13" width="7" height="7" rx="1.4" />
+      <rect x="13" y="13" width="7" height="7" rx="1.4" />
+    </>
+  ),
   cerrar: <path d="M6 6l12 12M18 6L6 18" />,
   flecha: <path d="M5 12h14M13 6l6 6-6 6" />,
 }

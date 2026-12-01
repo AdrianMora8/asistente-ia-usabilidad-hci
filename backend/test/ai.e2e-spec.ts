@@ -115,5 +115,32 @@ describe('AiController (e2e)', () => {
 
     it('rechaza propiedades desconocidas en el cuerpo', () => post({ observaciones: [valido], otra: true }).expect(400));
   });
+
+  describe('POST /ai/propuesta-interfaz', () => {
+    const post = (cuerpo: unknown) => request(app.getHttpServer()).post('/ai/propuesta-interfaz').send(cuerpo as object);
+    const hallazgo = { heuristica: 'H1 · Visibilidad', problema: 'No hay mensaje al iniciar sesión', severidad: 3 };
+    const valida = { sistema: { nombre: 'Sistema de prueba' }, hallazgos: [hallazgo], criterios: [], tareas: [] };
+
+    it('responde 200 con el resumen, los cambios y un prototipo limpio', async () => {
+      const res = await post(valida).expect(200);
+      expect(res.body.origen).toBe('mock');
+      expect(Object.keys(res.body).sort()).toEqual(['cambios', 'origen', 'prototipo', 'resumen']);
+      expect(res.body.prototipo.html).toContain('<label for="correo">');
+      expect(res.body.prototipo.html).not.toMatch(/<script|onclick/i);
+      expect(res.body.cambios[0].principio).toContain('Nielsen H1');
+    });
+
+    it('rechaza una petición sin nada que atender', () => post({ ...valida, hallazgos: [] }).expect(400));
+
+    it('valida el sistema y cada hallazgo', async () => {
+      await post({ ...valida, sistema: {} }).expect(400);
+      await post({ ...valida, hallazgos: [{ ...hallazgo, severidad: 9 }] }).expect(400);
+      await post({ ...valida, hallazgos: [{ ...hallazgo, problema: 'x' }] }).expect(400);
+      await post({ ...valida, criterios: [{ criterio: 'C', estado: 'cumple' }] }).expect(400);
+      await post({ ...valida, extra: true }).expect(400);
+    });
+
+    it('rechaza demasiados hallazgos', () => post({ ...valida, hallazgos: Array(41).fill(hallazgo) }).expect(400));
+  });
 });
 

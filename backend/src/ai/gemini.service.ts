@@ -1,10 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SYSTEM_PROMPT } from './prompts/system-prompt';
+import { SYSTEM_PROMPT_PROPUESTA } from './prompts/system-prompt-propuesta';
 import { SYSTEM_PROMPT_RESUMEN } from './prompts/system-prompt-resumen';
 import type { AnalizarObservacionDto } from './dto/analizar-observacion.dto';
+import type { PropuestaInterfazDto } from './dto/propuesta-interfaz.dto';
 import type { ResumirEvaluacionDto } from './dto/resumir-evaluacion.dto';
-import type { AnalisisParcial, ResumenParcial } from './ai.types';
+import type { AnalisisParcial, PropuestaParcial, ResumenParcial } from './ai.types';
 
 const TIMEOUT_MS = 25000;
 const NIVELES = ['alta', 'media', 'baja'];
@@ -22,6 +24,10 @@ export class GeminiService {
 
   async resumir(dto: ResumirEvaluacionDto): Promise<ResumenParcial | null> {
     return (await this.ejecutar(this.construirCuerpoResumen(dto))) as ResumenParcial | null;
+  }
+
+  async proponer(dto: PropuestaInterfazDto): Promise<PropuestaParcial | null> {
+    return (await this.ejecutar(this.construirCuerpoPropuesta(dto))) as PropuestaParcial | null;
   }
 
   private async ejecutar(cuerpo: object): Promise<Record<string, unknown> | null> {
@@ -172,6 +178,65 @@ export class GeminiService {
             recomendaciones: { type: 'ARRAY', items: { type: 'STRING' } },
           },
           required: ['resumen', 'categorias', 'prioridades', 'recomendaciones'],
+        },
+      },
+    };
+  }
+
+  private construirCuerpoPropuesta(dto: PropuestaInterfazDto) {
+    const lineas = [
+      `Sistema evaluado: ${dto.sistema.nombre}${dto.sistema.url ? ` (${dto.sistema.url})` : ''}`,
+      '',
+      'Hallazgos de la evaluación heurística:',
+      ...(dto.hallazgos.length === 0
+        ? ['(ninguno)']
+        : dto.hallazgos.map(
+            (h, i) =>
+              `${i + 1}. ${h.heuristica} | pantalla: ${h.pantalla || 'sin indicar'} | severidad ${h.severidad}/4 | problema: ${h.problema}${h.mejora ? ` | mejora sugerida: ${h.mejora}` : ''}`,
+          )),
+      '',
+      'Criterios de accesibilidad con problemas:',
+      ...(dto.criterios.length === 0
+        ? ['(ninguno)']
+        : dto.criterios.map(
+            (c, i) => `${i + 1}. ${c.criterio} (${c.estado})${c.mejora ? ` | mejora sugerida: ${c.mejora}` : ''}`,
+          )),
+      '',
+      'Tareas con problemas en la prueba de usabilidad:',
+      ...(dto.tareas.length === 0
+        ? ['(ninguna)']
+        : dto.tareas.map((t, i) => `${i + 1}. ${t.tarea} | resultado: ${t.resultado} | comentario: ${t.comentario}`)),
+    ];
+
+    return {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT_PROPUESTA }] },
+      contents: [{ role: 'user', parts: [{ text: lineas.join('\n') }] }],
+      generationConfig: {
+        temperature: 0.4,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            resumen: { type: 'STRING' },
+            cambios: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  problema: { type: 'STRING' },
+                  cambio: { type: 'STRING' },
+                  principio: { type: 'STRING' },
+                },
+                required: ['problema', 'cambio', 'principio'],
+              },
+            },
+            prototipo: {
+              type: 'OBJECT',
+              properties: { titulo: { type: 'STRING' }, html: { type: 'STRING' } },
+              required: ['titulo', 'html'],
+            },
+          },
+          required: ['resumen', 'cambios', 'prototipo'],
         },
       },
     };
