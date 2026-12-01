@@ -32,7 +32,7 @@ describe('configuración', () => {
     const user = userEvent.setup()
     montar(estadoVacio())
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))
-    expect(screen.getByText('Escribe el nombre del Product Owner.')).toBeInTheDocument()
+    expect(screen.getByText('Agrega al menos un integrante con su rol y su nombre.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Datos del proyecto' })).toBeInTheDocument()
   })
 
@@ -44,8 +44,7 @@ describe('configuración', () => {
     await user.type(screen.getByLabelText('Objetivo de la evaluación'), 'Comprobar si se encuentra la asistencia')
     await user.type(screen.getByLabelText('Alcance'), 'Pantallas de inicio y asistencia')
     await user.type(screen.getByLabelText('Fecha de inicio'), '2026-09-26')
-    await user.type(screen.getByLabelText('Product Owner'), 'Ana')
-    await user.type(screen.getByLabelText('Scrum Master'), 'Luis')
+    await user.type(screen.getByLabelText('Nombre 1'), 'Ana')
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))
 
     await user.click(screen.getByRole('button', { name: '+ Agregar participante' }))

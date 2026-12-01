@@ -455,3 +455,18 @@ html:not(.midfi) .estado-vacio {
     transition: none;
   }
 }
+
+/* Roles del equipo en el plan */
+.equipo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.equipo legend {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #25235a;
+  padding: 0;
+}

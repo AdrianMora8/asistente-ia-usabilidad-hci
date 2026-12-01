@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import type { Paso } from '../../state/sesion'
+import type { MiembroEquipo } from '../../types/contrato'
 import { Boton, BotonIcono, Campo } from '../../components/ui'
 import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import {
@@ -46,6 +47,12 @@ export function WizardConfiguracion() {
 
   const p = sesion.proyecto
   const e = intento ? errProyecto : {}
+
+  const cambiarEquipo = (indice: number, cambios: Partial<MiembroEquipo>) =>
+    dispatch({
+      tipo: 'ACTUALIZAR_PROYECTO',
+      cambios: { equipo: p.equipo.map((m, i) => (i === indice ? { ...m, ...cambios } : m)) },
+    })
 
   return (
     <section className="tarjeta wizard" aria-labelledby="titulo-wizard">
@@ -121,25 +128,55 @@ export function WizardConfiguracion() {
                 }
               />
             </Campo>
-            <Campo id="po" etiqueta="Product Owner" error={e.productOwner}>
-              <input
-                {...propsCampo('po', e.productOwner)}
-                value={p.productOwner}
-                onChange={(ev) =>
-                  dispatch({ tipo: 'ACTUALIZAR_PROYECTO', cambios: { productOwner: ev.target.value } })
-                }
-              />
-            </Campo>
-            <Campo id="sm" etiqueta="Scrum Master" error={e.scrumMaster}>
-              <input
-                {...propsCampo('sm', e.scrumMaster)}
-                value={p.scrumMaster}
-                onChange={(ev) =>
-                  dispatch({ tipo: 'ACTUALIZAR_PROYECTO', cambios: { scrumMaster: ev.target.value } })
-                }
-              />
-            </Campo>
           </div>
+
+          <fieldset className="equipo">
+            <legend>Roles del equipo</legend>
+            <p className="campo__ayuda">Escribe el rol de cada integrante, por ejemplo QA / Tester o Desarrollador Front.</p>
+            <ul className="lista-editable">
+              {p.equipo.map((m, i) => (
+                <li key={i} className="fila-editable">
+                  <Campo id={`rol-${i}`} etiqueta={`Rol ${i + 1}`}>
+                    <input
+                      {...(i === 0 ? propsCampo('rol-0', e.equipo) : { id: 'rol-' + i })}
+                      value={m.rol}
+                      onChange={(ev) => cambiarEquipo(i, { rol: ev.target.value })}
+                    />
+                  </Campo>
+                  <Campo id={`nombre-persona-${i}`} etiqueta={`Nombre ${i + 1}`}>
+                    <input
+                      id={`nombre-persona-${i}`}
+                      value={m.nombre}
+                      onChange={(ev) => cambiarEquipo(i, { nombre: ev.target.value })}
+                    />
+                  </Campo>
+                  <BotonIcono
+                    icono="papelera"
+                    ayuda="Quitar"
+                    peligro
+                    etiqueta={`Quitar el integrante ${i + 1}`}
+                    onClick={() =>
+                      dispatch({ tipo: 'ACTUALIZAR_PROYECTO', cambios: { equipo: p.equipo.filter((_, j) => j !== i) } })
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+            {e.equipo ? (
+              <p className="campo__error" id="rol-0-error" role="alert">
+                {e.equipo}
+              </p>
+            ) : null}
+            <div>
+              <Boton
+                onClick={() =>
+                  dispatch({ tipo: 'ACTUALIZAR_PROYECTO', cambios: { equipo: [...p.equipo, { rol: '', nombre: '' }] } })
+                }
+              >
+                Agregar integrante
+              </Boton>
+            </div>
+          </fieldset>
         </div>
       )}
 
