@@ -1,6 +1,8 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import type { Nivel } from '../types/contrato'
 import { ETIQUETA_NIVEL } from '../lib/etiquetas'
+import { Icono } from './Iconos'
+import type { NombreIcono } from './Iconos'
 
 type Variante = 'primario' | 'secundario' | 'ia' | 'fantasma'
 
@@ -10,6 +12,30 @@ interface PropsBoton extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Boton({ variante = 'secundario', className = '', ...resto }: PropsBoton) {
   return <button type="button" className={`btn btn--${variante} ${className}`.trim()} {...resto} />
+}
+
+interface PropsBotonIcono extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'aria-label' | 'title' | 'children'> {
+  icono: NombreIcono
+  /** Nombre accesible completo, el que anuncian los lectores de pantalla. */
+  etiqueta: string
+  /** Texto corto de la ayuda emergente (por ejemplo "Editar"). */
+  ayuda: string
+  peligro?: boolean
+}
+
+/** Botón solo con icono para acciones de tabla: el nombre accesible y la ayuda emergente dicen qué hace. */
+export function BotonIcono({ icono, etiqueta, ayuda, peligro = false, className = '', ...resto }: PropsBotonIcono) {
+  return (
+    <button
+      type="button"
+      className={`btn-icono${peligro ? ' btn-icono--peligro' : ''} ${className}`.trim()}
+      aria-label={etiqueta}
+      title={ayuda}
+      {...resto}
+    >
+      <Icono nombre={icono} tamano={18} />
+    </button>
+  )
 }
 
 interface PropsCampo {

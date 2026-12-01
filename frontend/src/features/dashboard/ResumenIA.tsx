@@ -64,7 +64,7 @@ export function ResumenIA() {
         recomendaciones. Es un borrador: revísalo antes de exportarlo.
       </p>
 
-      <div className="scrum__acciones">
+      <div className="modulo__acciones">
         <Boton variante="ia" onClick={generar} disabled={total === 0 || carga === 'cargando'}>
           {resumen ? 'Regenerar resumen' : 'Generar resumen con IA'}
         </Boton>

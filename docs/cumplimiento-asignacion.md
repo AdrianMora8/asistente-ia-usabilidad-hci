@@ -17,7 +17,7 @@ Contrasta el proyecto con la asignación *Proyecto integrador: entrega del produ
 | 9 | Exportación del Sprint Backlog en Markdown y PDF | Cumple | Panel "Exportar Sprint Backlog" (`sprint-backlog-*.md` y `.pdf`) | — |
 | 10 | Evaluación con usuarios, SUS y comparación inicial y final | Pendiente | Protocolo, cuestionario SUS y pantalla de comparación listos | **Aplicar las pruebas** con compañeros y registrar los resultados reales |
 | 11 | Implementación de las mejoras identificadas | Cumple | `docs/trazabilidad.md` (hallazgos T-01 a T-10 con sus commits) | Hallazgos abiertos H1, H5, H7 y H9 |
-| 12 | SCRUM y evidencia del trabajo colaborativo en GitHub | Parcial | Módulo SCRUM con exportable, ramas y pull requests de los sprints 2 a 4 | Issues y pull requests de los sprints 5 y 6; aportes de cada integrante |
+| 12 | SCRUM y evidencia del trabajo colaborativo en GitHub | Parcial | Documento `docs/scrum/evidencia-scrum.md`, ramas y pull requests de los sprints 2 a 4 | Issues y pull requests de los sprints 5 y 6; aportes de cada integrante |
 
 ## Entregables obligatorios
 
@@ -28,7 +28,7 @@ Contrasta el proyecto con la asignación *Proyecto integrador: entrega del produ
 | Enlace al prototipo final en Figma, Penpot o equivalente | Pendiente | Capturas Lo-Fi, Mid-Fi y Hi-Fi en `docs/img/` | **El enlace lo aporta el equipo** |
 | Informe técnico final en PDF con formato institucional | Parcial | Informe redactado (con marcadores **[COMPLETAR]**) | Completarlo, aplicar el formato institucional y exportarlo a PDF |
 | Evidencias de las evaluaciones de usabilidad y accesibilidad | Parcial | `docs/evaluacion/`, `docs/auditoria-accesibilidad.md`, módulo Matrices | Resultados de las pruebas con usuarios |
-| Product Backlog, Sprint Backlog y evidencias de SCRUM | Cumple | Pestaña Planificación SCRUM → "Descargar evidencia (.md)" | Roles y retrospectiva reales del equipo |
+| Product Backlog, Sprint Backlog y evidencias de SCRUM | Cumple | Documento `docs/scrum/evidencia-scrum.md` en el repositorio | Roles y retrospectiva reales del equipo |
 | Evidencias de la integración y el funcionamiento de la IA | Parcial | `docs/arquitectura.md`, `docs/sprints-finales/evidencias-sprint-2.md` (respuesta real de Gemini) | Evidencia con clave real de los prompts nuevos |
 | Matriz de trazabilidad hallazgos, mejoras y validación | Cumple | `docs/trazabilidad.md` | Completar la validación con usuarios |
 | Participación de todos los integrantes en commits, ramas, issues y pull requests | Parcial | Historial de Git de los sprints 1 a 4 | Los commits de los sprints 5 y 6 aparecen con un solo autor; falta que cada integrante aporte con su propio usuario |

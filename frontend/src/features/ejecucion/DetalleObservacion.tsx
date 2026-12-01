@@ -126,7 +126,7 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
       )}
 
       {observacion.estado !== 'cargando' && (
-        <div className="scrum__acciones">
+        <div className="modulo__acciones">
           <Boton onClick={() => setEditandoDatos(true)}>Editar observación</Boton>
           <Boton onClick={eliminar}>Eliminar observación</Boton>
         </div>

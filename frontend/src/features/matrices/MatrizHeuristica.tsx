@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Boton, Campo } from '../../components/ui'
+import { Boton, BotonIcono, Campo } from '../../components/ui'
 import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import { claseSeveridad, ETIQUETA_SEVERIDAD, HEURISTICAS } from './datos'
 import type { NivelSeveridad } from './datos'
@@ -85,7 +85,7 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
   }
 
   return (
-    <div className="scrum__bloque">
+    <div className="modulo__bloque">
       <section className="tarjeta" aria-labelledby="titulo-matriz-heuristica">
         <h2 id="titulo-matriz-heuristica">Matriz de evaluación heurística (Nielsen)</h2>
         <p className="texto-suave">
@@ -156,19 +156,25 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
                       <span className={`chip ${claseSeveridad(h.severidad)}`}>{ETIQUETA_SEVERIDAD[h.severidad]}</span>
                     </td>
                     <td>{h.mejora || '—'}</td>
-                    <td className="scrum__acciones-fila">
-                      <Boton onClick={() => editar(h)} aria-label={`Editar el problema de H${h.heuristica}: ${h.problema}`}>
-                        Editar
-                      </Boton>
-                      <Boton
-                        aria-label={`Eliminar el problema de H${h.heuristica}: ${h.problema}`}
+                    <td>
+                      <div className="modulo__acciones-fila">
+                      <BotonIcono
+                        icono="editar"
+                        ayuda="Editar"
+                        etiqueta={`Editar el problema de H${h.heuristica}: ${h.problema}`}
+                        onClick={() => editar(h)}
+                      />
+                      <BotonIcono
+                        icono="papelera"
+                        ayuda="Eliminar"
+                        peligro
+                        etiqueta={`Eliminar el problema de H${h.heuristica}: ${h.problema}`}
                         onClick={() => {
                           if (window.confirm('¿Eliminar este problema?')) dispatch({ tipo: 'HALLAZGO_ELIMINAR', id: h.id })
                           if (editandoId === h.id) limpiar()
                         }}
-                      >
-                        Eliminar
-                      </Boton>
+                      />
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -231,7 +237,7 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
             onChange={(e) => cambiar('mejora', e.target.value)}
           />
         </Campo>
-        <div className="scrum__acciones">
+        <div className="modulo__acciones">
           <Boton variante="primario" onClick={guardar}>
             {editandoId ? 'Guardar cambios' : 'Agregar problema'}
           </Boton>

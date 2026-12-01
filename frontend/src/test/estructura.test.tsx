@@ -23,10 +23,10 @@ describe('navegación de módulos', () => {
     const asistente = within(nav).getByRole('button', { name: 'Asistente IA' })
     expect(asistente).toHaveAttribute('aria-current', 'page')
 
-    await user.click(within(nav).getByRole('button', { name: 'Planificación SCRUM' }))
-    expect(within(nav).getByRole('button', { name: 'Planificación SCRUM' })).toHaveAttribute('aria-current', 'page')
+    await user.click(within(nav).getByRole('button', { name: 'Evaluación SUS' }))
+    expect(within(nav).getByRole('button', { name: 'Evaluación SUS' })).toHaveAttribute('aria-current', 'page')
     expect(asistente).not.toHaveAttribute('aria-current')
-    expect(screen.getByRole('heading', { name: 'Planificación ágil SCRUM' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Evaluación de usabilidad' })).toBeInTheDocument()
   })
 
   it('los iconos son decorativos y no entran en el nombre accesible', () => {

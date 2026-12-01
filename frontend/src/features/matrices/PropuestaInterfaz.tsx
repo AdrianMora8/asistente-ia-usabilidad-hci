@@ -49,7 +49,7 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
   }
 
   return (
-    <div className="scrum__bloque">
+    <div className="modulo__bloque">
       <section className="tarjeta" aria-labelledby="titulo-propuesta">
         <h2 id="titulo-propuesta">Propuesta de interfaz con IA</h2>
         <p className="texto-suave">
@@ -63,7 +63,7 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
             Las observaciones de ejemplo del asistente no se incluyen porque no son resultados reales.
           </p>
         ) : null}
-        <div className="scrum__acciones">
+        <div className="modulo__acciones">
           <Boton variante="ia" onClick={generar} disabled={!puedeGenerar || carga === 'cargando'}>
             {propuesta ? 'Regenerar propuesta' : 'Generar propuesta con IA'}
           </Boton>
@@ -148,7 +148,7 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
             funcionan.
           </p>
 
-          <div className="scrum__acciones">
+          <div className="modulo__acciones">
             <Boton
               variante="primario"
               onClick={() =>

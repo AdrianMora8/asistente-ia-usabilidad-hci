@@ -1,6 +1,6 @@
 # Guía para la exposición y la defensa
 
-Complementa `docs/presentacion-final.md` (guion original de 4 sprints) con lo que se agregó después: dashboard, SCRUM, SUS, comparación, decisiones sobre la IA y la mejora de la interfaz. La guía del proyecto integrador pide que **todos los integrantes expliquen sus aportes** y demuestren un flujo completo.
+Complementa `docs/presentacion-final.md` (guion original de 4 sprints) con lo que se agregó después: dashboard, SUS, comparación, decisiones sobre la IA y la mejora de la interfaz. La guía del proyecto integrador pide que **todos los integrantes expliquen sus aportes** y demuestren un flujo completo.
 
 ## 1. Qué hicimos, en un minuto
 
@@ -9,7 +9,7 @@ Partimos de la plantilla Excel de pruebas de usabilidad y construimos una aplica
 1. **Registra** una prueba de usabilidad (plan, participantes, tareas y una observación por tarea).
 2. **Convierte cada observación** en una historia de usuario, criterios de aceptación y tareas técnicas con IA, y también resume toda la evaluación. La persona **acepta, edita o descarta** y cada decisión queda registrada.
 3. **Muestra resultados** (efectividad, eficiencia, errores, satisfacción) y **exporta** los hallazgos revisados a Markdown y PDF.
-4. **Gestiona el proyecto** con SCRUM (backlog, tablero, revisión y retrospectiva) y **mide la usabilidad** con SUS comparando la versión inicial con la final.
+4. **Mide la usabilidad** con SUS comparando la versión inicial con la final. El proyecto se desarrolló con SCRUM, que se documenta en `docs/scrum/evidencia-scrum.md` y no es una función de la aplicación.
 
 Si la IA falla, el sistema responde con un análisis simulado y lo rotula, así que nunca se cae.
 
@@ -21,7 +21,7 @@ Si la IA falla, el sistema responde con un análisis simulado y lo rotula, así 
 |---|---|---|
 | Usabilidad (ISO 9241-11) | Efectividad, eficiencia y satisfacción como indicadores del dashboard y del SUS | Pestaña Dashboard |
 | Accesibilidad (POUR, WCAG) | Contraste mínimo 4,5:1 en texto y 3:1 en bordes, enlace para saltar al contenido, foco visible y atrapado en diálogos, flechas en pestañas, anuncios `aria-live`, estructura semántica | `docs/auditoria-accesibilidad.md` y tecla Tab |
-| Metáforas y manipulación directa | La IA como asistente que propone un borrador; el tablero Kanban con tarjetas que avanzan por columnas; el wizard por pasos | Bloque "Sugerido por IA" y SCRUM |
+| Metáforas y manipulación directa | La IA como asistente que propone un borrador; el wizard por pasos | Bloque "Sugerido por IA" y wizard |
 | Percepción y Gestalt | Similitud y proximidad: todo lo de la IA en violeta con borde punteado y lo revisado en verde sólido; continuidad en los pasos numerados | Detalle de una observación |
 | Carga cognitiva y modelos mentales | Una acción principal por pantalla, una sola barra de módulos, fases claras y guía de 4 pasos | Pantalla de inicio |
 | DCU | Usuarios, tareas y contexto de uso; ciclo iterativo: evaluar, corregir y volver a evaluar (hallazgo H3 y las mejoras de esta versión) | `docs/evaluacion/evaluacion-heuristica.md` |
@@ -54,7 +54,7 @@ Antes de empezar: backend y frontend encendidos, ventana a unos 1280 px, navegad
 4. **IA (90 s).** "Analizar con IA": estado de carga y bloque violeta punteado con su origen. Mostrar historia, criterios y **tareas técnicas**. **Editar** una frase y guardar (pasa a verde "Editado por ti"); en otra observación, **Descartar** y mostrar el historial de decisiones.
 5. **Dashboard (60 s).** Indicadores, filtro por participante, decisiones sobre la IA y **resumen global con IA** (generar, editar el texto).
 6. **Exportar (45 s).** Vista Markdown (casillas para GitHub Issues) y PDF con la nota de demostración y el resumen.
-7. **SCRUM (45 s).** Tablero del Sprint 5, revisión del sprint con lo entregado y lo pendiente, y la comparación del cronograma de la guía con lo realizado.
+7. **Metodología SCRUM (45 s).** Se explica con `docs/scrum/evidencia-scrum.md` (fuera de la aplicación): roles, Product Backlog priorizado, sprints, revisiones y retrospectivas, y por qué el equipo registró 6 sprints frente a los 4 de la guía.
 8. **Evaluación (45 s).** Cuestionario SUS y comparación inicial y final. Mostrar la tabla con los datos **reales** de las pruebas.
 9. **Accesibilidad (30 s).** Navegar con Tab: enlace para saltar al contenido, foco visible y diálogo que atrapa el foco.
 
