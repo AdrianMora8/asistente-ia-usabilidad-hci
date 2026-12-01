@@ -9,14 +9,16 @@ import { Boton } from './components/ui'
 import { WizardConfiguracion } from './features/configuracion/WizardConfiguracion'
 import { Ejecucion } from './features/ejecucion/Ejecucion'
 import { Evaluacion } from './features/evaluacion/Evaluacion'
+import { Matrices } from './features/matrices/Matrices'
 import { Scrum } from './features/scrum/Scrum'
 
-type Modulo = 'asistente' | 'scrum' | 'evaluacion'
+type Modulo = 'asistente' | 'scrum' | 'evaluacion' | 'matrices'
 
 const MODULOS: { id: Modulo; etiqueta: string; icono: NombreIcono }[] = [
   { id: 'asistente', etiqueta: 'Asistente IA', icono: 'destellos' },
   { id: 'scrum', etiqueta: 'Planificación SCRUM', icono: 'tablero' },
   { id: 'evaluacion', etiqueta: 'Evaluación SUS', icono: 'evaluacion' },
+  { id: 'matrices', etiqueta: 'Matrices y rediseño', icono: 'matriz' },
 ]
 
 const CLAVE_GUIA = 'usabilidad.guia.oculta'
@@ -142,6 +144,8 @@ export default function App() {
             <Scrum />
           ) : modulo === 'evaluacion' ? (
             <Evaluacion />
+          ) : modulo === 'matrices' ? (
+            <Matrices />
           ) : estado.fase === 'configuracion' ? (
             <WizardConfiguracion />
           ) : (

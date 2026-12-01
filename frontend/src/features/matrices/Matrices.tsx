@@ -1,0 +1,112 @@
+import { useEffect, useReducer, useState } from 'react'
+import { Boton, Campo } from '../../components/ui'
+import { useSesion } from '../../state/useSesion'
+import { descargarArchivo } from '../export/descargas'
+import { crearSlug } from '../export/formato'
+import { generarMarkdownInforme } from './informe'
+import { MatrizAccesibilidad } from './MatrizAccesibilidad'
+import { MatrizHeuristica } from './MatrizHeuristica'
+import { PropuestaInterfaz } from './PropuestaInterfaz'
+import { RecorridoCognitivo } from './RecorridoCognitivo'
+import { cargarMatrices, guardarMatrices, reducerMatrices } from './estado'
+import './matrices.css'
+
+type Vista = 'heuristica' | 'recorrido' | 'accesibilidad' | 'propuesta'
+
+const VISTAS: { id: Vista; etiqueta: string }[] = [
+  { id: 'heuristica', etiqueta: 'Matriz heurística' },
+  { id: 'recorrido', etiqueta: 'Recorrido cognitivo' },
+  { id: 'accesibilidad', etiqueta: 'Accesibilidad y estándares' },
+  { id: 'propuesta', etiqueta: 'Propuesta de interfaz' },
+]
+
+export function Matrices({ persistir = true }: { persistir?: boolean }) {
+  const [estado, dispatch] = useReducer(reducerMatrices, undefined, cargarMatrices)
+  const [vista, setVista] = useState<Vista>('heuristica')
+  const { estado: sesionEstado } = useSesion()
+
+  useEffect(() => {
+    if (persistir) guardarMatrices(estado)
+  }, [estado, persistir])
+
+  function descargar() {
+    const ahora = new Date()
+    const dos = (n: number) => String(n).padStart(2, '0')
+    const fecha = `${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}`
+    descargarArchivo(
+      `evaluacion-${crearSlug(estado.sistema.nombre || 'sistema')}-${fecha}.md`,
+      generarMarkdownInforme(estado, ahora, sesionEstado.sesion.demo === true),
+      'text/markdown;charset=utf-8',
+    )
+  }
+
+  return (
+    <div className="scrum">
+      <div className="ejecucion__barra">
+        <div>
+          <h2 className="ejecucion__proyecto">Matrices de evaluación y rediseño</h2>
+          <p className="texto-suave">
+            Evalúa una interfaz con los métodos vistos en clase, obtén las matrices con sus mejoras y pide a la IA una
+            propuesta de pantalla.
+          </p>
+        </div>
+        <div className="ejecucion__acciones">
+          <Boton variante="primario" onClick={descargar}>
+            Descargar informe (.md)
+          </Boton>
+          <Boton
+            onClick={() => {
+              if (window.confirm('¿Borrar todas las matrices y la propuesta? No se puede deshacer.')) {
+                dispatch({ tipo: 'RESTABLECER' })
+              }
+            }}
+          >
+            Borrar matrices
+          </Boton>
+        </div>
+      </div>
+
+      <section className="tarjeta" aria-labelledby="titulo-sistema">
+        <h2 id="titulo-sistema">Sistema evaluado</h2>
+        <div className="rejilla rejilla--2">
+          <Campo id="sis-nombre" etiqueta="Nombre del sistema">
+            <input
+              id="sis-nombre"
+              value={estado.sistema.nombre}
+              maxLength={100}
+              onChange={(e) => dispatch({ tipo: 'SISTEMA_GUARDAR', sistema: { ...estado.sistema, nombre: e.target.value } })}
+            />
+          </Campo>
+          <Campo id="sis-url" etiqueta="Dirección (opcional)">
+            <input
+              id="sis-url"
+              value={estado.sistema.url}
+              maxLength={200}
+              onChange={(e) => dispatch({ tipo: 'SISTEMA_GUARDAR', sistema: { ...estado.sistema, url: e.target.value } })}
+            />
+          </Campo>
+        </div>
+        <p className="texto-suave">No escribas aquí contraseñas ni datos personales: se guardan en este navegador y se envían a la IA.</p>
+      </section>
+
+      <div className="pestanas" role="group" aria-label="Métodos de evaluación">
+        {VISTAS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className={`pestanas__item${vista === v.id ? ' pestanas__item--activa' : ''}`}
+            aria-pressed={vista === v.id}
+            onClick={() => setVista(v.id)}
+          >
+            {v.etiqueta}
+          </button>
+        ))}
+      </div>
+
+      {vista === 'heuristica' && <MatrizHeuristica estado={estado} dispatch={dispatch} />}
+      {vista === 'recorrido' && <RecorridoCognitivo estado={estado} dispatch={dispatch} />}
+      {vista === 'accesibilidad' && <MatrizAccesibilidad estado={estado} dispatch={dispatch} />}
+      {vista === 'propuesta' && <PropuestaInterfaz estado={estado} dispatch={dispatch} />}
+    </div>
+  )
+}
