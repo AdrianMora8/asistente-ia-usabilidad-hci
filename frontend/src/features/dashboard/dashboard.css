@@ -1,0 +1,177 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dashboard h3 {
+  font-size: 0.95rem;
+  margin: 6px 0 0;
+}
+
+.dashboard__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.dashboard__filtros .campo {
+  min-width: 200px;
+  flex: 1 1 200px;
+}
+
+.dashboard__vacio {
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+}
+
+.dashboard__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.kpi-tarjeta {
+  --acento: var(--primary);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--acento);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background: var(--surface);
+  box-shadow: var(--sombra);
+}
+
+.kpi-tarjeta--exito {
+  --acento: var(--success);
+}
+
+.kpi-tarjeta--tiempo {
+  --acento: var(--primary);
+}
+
+.kpi-tarjeta--errores {
+  --acento: var(--danger);
+}
+
+.kpi-tarjeta--satisfaccion {
+  --acento: var(--ai);
+}
+
+.kpi-tarjeta dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.kpi-tarjeta dt .icono {
+  color: var(--acento);
+}
+
+.kpi-tarjeta dd {
+  margin: 4px 0 0;
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.kpi-tarjeta dd.kpi-tarjeta__ayuda {
+  margin-top: 0;
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.dashboard__rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.barras {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.barra__pista {
+  height: 12px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.barra__relleno {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+.barra__relleno--si,
+.barra__relleno--baja {
+  background: var(--success);
+}
+
+.barra__relleno--con_ayuda,
+.barra__relleno--media {
+  background: var(--warning);
+}
+
+.barra__relleno--no,
+.barra__relleno--alta {
+  background: var(--danger);
+}
+
+.barra__valor {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.dashboard__problemas {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dashboard__tabla {
+  overflow-x: auto;
+}
+
+.dashboard__tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.dashboard__tabla th,
+.dashboard__tabla td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.dashboard__tabla thead th {
+  color: var(--muted);
+  font-weight: 600;
+}

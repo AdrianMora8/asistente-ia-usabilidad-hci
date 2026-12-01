@@ -1,0 +1,67 @@
+import { useEffect, useReducer, useState } from 'react'
+import { Boton } from '../../components/ui'
+import { Backlog } from './Backlog'
+import { cargarScrum, guardarScrum, reducerScrum } from './estado'
+import { Retrospectiva } from './Retrospectiva'
+import { RevisionSprint } from './RevisionSprint'
+import { Tablero } from './Tablero'
+import './scrum.css'
+
+type Vista = 'backlog' | 'tablero' | 'revision' | 'retro'
+
+const VISTAS: { id: Vista; etiqueta: string }[] = [
+  { id: 'backlog', etiqueta: 'Product Backlog' },
+  { id: 'tablero', etiqueta: 'Sprint board' },
+  { id: 'revision', etiqueta: 'Revisión del sprint' },
+  { id: 'retro', etiqueta: 'Retrospectiva' },
+]
+
+export function Scrum({ persistir = true }: { persistir?: boolean }) {
+  const [estado, dispatch] = useReducer(reducerScrum, undefined, cargarScrum)
+  const [vista, setVista] = useState<Vista>('tablero')
+
+  useEffect(() => {
+    if (persistir) guardarScrum(estado)
+  }, [estado, persistir])
+
+  return (
+    <div className="scrum">
+      <div className="ejecucion__barra">
+        <div>
+          <h2 className="ejecucion__proyecto">Planificación ágil SCRUM</h2>
+          <p className="texto-suave">
+            Hallazgo de usabilidad → historia de usuario → tarea de sprint → mejora implementada.
+          </p>
+        </div>
+        <Boton
+          onClick={() => {
+            if (window.confirm('¿Restablecer el módulo SCRUM a los datos iniciales? Se perderán tus cambios.')) {
+              dispatch({ tipo: 'RESTABLECER' })
+            }
+          }}
+        >
+          Restablecer datos iniciales
+        </Boton>
+      </div>
+
+      <div className="pestanas" role="group" aria-label="Secciones de SCRUM">
+        {VISTAS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            className={`pestanas__item${vista === v.id ? ' pestanas__item--activa' : ''}`}
+            aria-pressed={vista === v.id}
+            onClick={() => setVista(v.id)}
+          >
+            {v.etiqueta}
+          </button>
+        ))}
+      </div>
+
+      {vista === 'backlog' && <Backlog estado={estado} dispatch={dispatch} />}
+      {vista === 'tablero' && <Tablero estado={estado} dispatch={dispatch} />}
+      {vista === 'revision' && <RevisionSprint estado={estado} dispatch={dispatch} />}
+      {vista === 'retro' && <Retrospectiva estado={estado} dispatch={dispatch} />}
+    </div>
+  )
+}

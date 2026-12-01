@@ -1,0 +1,390 @@
+/* Estructura de la aplicación: barra superior, navegación de módulos, fases, bienvenida, ayuda y estados vacíos */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Barra superior con la identidad del producto */
+.topbar {
+  background: var(--marca);
+  color: #ffffff;
+}
+
+.topbar__interior,
+.modulos__interior,
+.pagina {
+  width: 100%;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+.topbar__interior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 18px 14px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.marca__logo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--ai) 0%, #3f6fd6 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.marca__texto h1 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+.marca__texto p {
+  color: #c4cde0;
+  font-size: 0.88rem;
+}
+
+.topbar__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topbar :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Navegación de módulos: pestañas con subrayado, una sola fila */
+.modulos {
+  background: rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.modulos__interior {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.modulos__item {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 500;
+  font-size: 0.92rem;
+  color: #d3dbeb;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+}
+
+.modulos__item:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.modulos__item--activo {
+  color: #ffffff;
+  font-weight: 600;
+  border-bottom-color: #ffffff;
+}
+
+/* Contenido */
+.pagina {
+  flex: 1;
+  padding-block: 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Fases: indicador que también navega */
+.fases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.fases__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fases__union {
+  width: 40px;
+  height: 2px;
+  background: var(--border-control);
+  border-radius: 2px;
+}
+
+.fases__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  padding: 8px 16px 8px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-control);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+.fases__boton:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+
+.fases__boton:disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+  background: var(--surface-2);
+}
+
+.fases__numero {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.fases__boton--activa {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-contrast);
+}
+
+.fases__boton--activa .fases__numero {
+  background: #ffffff;
+  color: var(--primary);
+}
+
+.fases__nota {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* Bienvenida */
+.bienvenida {
+  display: grid;
+  gap: 24px;
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--ai-border);
+  background: linear-gradient(135deg, var(--ai-soft) 0%, #ffffff 55%, var(--human-soft) 100%);
+  box-shadow: var(--sombra);
+}
+
+@media (min-width: 900px) {
+  .bienvenida {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+}
+
+.bienvenida__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bienvenida__etiqueta {
+  color: var(--ai);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bienvenida h2 {
+  font-size: 1.6rem;
+  letter-spacing: -0.01em;
+}
+
+.bienvenida__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.bienvenida__pasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.paso-guia {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.paso-guia__icono {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.paso-guia h3 {
+  font-size: 0.98rem;
+}
+
+.paso-guia__numero {
+  color: var(--ai);
+}
+
+.paso-guia p {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-top: 2px;
+}
+
+.enlace {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.enlace:hover {
+  color: var(--text);
+}
+
+/* Ayuda */
+.ayuda {
+  gap: 20px;
+}
+
+.ayuda h3 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.ayuda ol,
+.ayuda p {
+  margin: 0;
+}
+
+.ayuda ol {
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.glosario {
+  margin: 0;
+  display: grid;
+  gap: 10px 24px;
+}
+
+@media (min-width: 700px) {
+  .glosario {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.glosario dt {
+  font-weight: 600;
+}
+
+.glosario dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Estados vacíos */
+.estado-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 24px 16px;
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.estado-vacio__icono {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+
+.estado-vacio__titulo {
+  font-weight: 600;
+}
+
+.estado-vacio__texto {
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 36ch;
+}
+
+.icono {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modulos__item,
+  .fases__boton,
+  .btn {
+    transition: none;
+  }
+}
