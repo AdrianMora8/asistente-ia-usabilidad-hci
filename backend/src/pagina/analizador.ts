@@ -647,6 +647,7 @@ export function analizarHtml(
           nivel,
           estado: 'no_cumple',
           nota: hallazgosPorClave[clave].descripcion,
+          mejora: REGLAS[clave].mejora,
         };
       if (cumple[codigo])
         return {

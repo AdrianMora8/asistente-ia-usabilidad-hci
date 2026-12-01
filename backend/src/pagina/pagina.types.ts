@@ -23,6 +23,8 @@ export interface CriterioAuto {
   nivel: 'A' | 'AA';
   estado: EstadoCriterioAuto;
   nota: string;
+  /** Cómo corregirlo; solo cuando el criterio no se cumple. */
+  mejora?: string;
 }
 
 export interface PrincipioGestaltAuto {

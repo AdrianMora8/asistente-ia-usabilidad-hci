@@ -83,6 +83,14 @@ describe('analizarHtml', () => {
     expect(estado('3.1.1')).toBe('no_cumple');
     expect(estado('1.1.1')).toBe('no_cumple');
     expect(estado('1.3.1')).toBe('no_cumple');
+    // El criterio que falla trae cómo corregirlo; el que cumple no.
+    expect(r.criterios.find((c) => c.codigo === '3.1.1')?.mejora).toContain(
+      'lang',
+    );
+    expect(
+      analizarHtml(LOGIN_BUENO).criterios.find((c) => c.codigo === '3.1.1')
+        ?.mejora,
+    ).toBeUndefined();
   });
 
   it('detecta saltos de encabezados, zoom bloqueado y tabindex positivo', () => {
