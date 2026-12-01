@@ -37,6 +37,10 @@ export interface AnalisisEditable {
 
 export interface Proyecto {
   nombre: string
+  /** Para qué se evalúa: la pregunta que la evaluación debe responder. */
+  objetivo: string
+  /** Qué pantallas o funciones se evalúan y cuáles quedan fuera. */
+  alcance: string
   productOwner: string
   scrumMaster: string
   fechaInicio: string
@@ -50,6 +54,8 @@ export interface Participante {
 export interface Tarea {
   id: string
   descripcion: string
+  /** Cuándo se considera lograda la tarea (por ejemplo, sin ayuda y en menos de 30 s). */
+  criterioExito: string
 }
 
 export type EstadoObservacion = 'capturada' | 'cargando' | 'sugerida' | 'editada' | 'error'

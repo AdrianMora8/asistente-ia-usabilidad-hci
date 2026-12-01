@@ -42,7 +42,7 @@ export type Accion =
   | { tipo: 'ACTUALIZAR_PARTICIPANTE'; id: string; perfil: string }
   | { tipo: 'ELIMINAR_PARTICIPANTE'; id: string }
   | { tipo: 'AGREGAR_TAREA' }
-  | { tipo: 'ACTUALIZAR_TAREA'; id: string; descripcion: string }
+  | { tipo: 'ACTUALIZAR_TAREA'; id: string; descripcion?: string; criterioExito?: string }
   | { tipo: 'ELIMINAR_TAREA'; id: string }
   | { tipo: 'AGREGAR_OBSERVACION'; observacion: Observacion }
   | { tipo: 'SELECCIONAR'; id: string | null }
@@ -61,7 +61,7 @@ export const CLAVE_ALMACENAMIENTO = 'usabilidad.sesion.v1'
 
 export function sesionVacia(): Sesion {
   return {
-    proyecto: { nombre: '', productOwner: '', scrumMaster: '', fechaInicio: '' },
+    proyecto: { nombre: '', objetivo: '', alcance: '', productOwner: '', scrumMaster: '', fechaInicio: '' },
     participantes: [],
     tareas: [],
     observaciones: [],
@@ -168,7 +168,7 @@ export function reducer(estado: Estado, accion: Accion): Estado {
       const id = siguienteId('T', estado.sesion.tareas.map((t) => t.id))
       return {
         ...estado,
-        sesion: { ...estado.sesion, tareas: [...estado.sesion.tareas, { id, descripcion: '' }] },
+        sesion: { ...estado.sesion, tareas: [...estado.sesion.tareas, { id, descripcion: '', criterioExito: '' }] },
       }
     }
     case 'ACTUALIZAR_TAREA':
@@ -177,7 +177,13 @@ export function reducer(estado: Estado, accion: Accion): Estado {
         sesion: {
           ...estado.sesion,
           tareas: estado.sesion.tareas.map((t) =>
-            t.id === accion.id ? { ...t, descripcion: accion.descripcion } : t,
+            t.id === accion.id
+              ? {
+                  ...t,
+                  descripcion: accion.descripcion ?? t.descripcion,
+                  criterioExito: accion.criterioExito ?? t.criterioExito,
+                }
+              : t,
           ),
         },
       }
@@ -298,6 +304,8 @@ export function crearEjemplo(): Sesion {
   return {
     proyecto: {
       nombre: 'Dashboard Estudiantil UTA',
+      objetivo: 'Comprobar si el estudiante encuentra sus notas, su asistencia y sus tareas sin ayuda.',
+      alcance: 'Pantallas de inicio, notas y asistencia del dashboard estudiantil. No incluye el módulo de pagos.',
       productOwner: 'Adrián Mora',
       scrumMaster: 'Equipo HCI',
       fechaInicio: '2026-09-26',
@@ -308,9 +316,17 @@ export function crearEjemplo(): Sesion {
       { id: 'P3', perfil: 'Docente' },
     ],
     tareas: [
-      { id: 'T1', descripcion: 'Encontrar el promedio de notas del semestre' },
-      { id: 'T2', descripcion: 'Consultar el porcentaje de asistencia' },
-      { id: 'T3', descripcion: 'Ver las tareas pendientes' },
+      {
+        id: 'T1',
+        descripcion: 'Encontrar el promedio de notas del semestre',
+        criterioExito: 'Lo encuentra sin ayuda en menos de 30 segundos',
+      },
+      {
+        id: 'T2',
+        descripcion: 'Consultar el porcentaje de asistencia',
+        criterioExito: 'Lo encuentra sin ayuda en menos de 40 segundos',
+      },
+      { id: 'T3', descripcion: 'Ver las tareas pendientes', criterioExito: 'Ve la lista sin ayuda y sin errores' },
     ],
     observaciones: [
       {
@@ -530,7 +546,20 @@ export function cargarGuardado(): Estado | null {
       Array.isArray(valor.sesion?.tareas) &&
       typeof valor.sesion?.proyecto?.nombre === 'string'
     if (!valido) return null
-    const estado = valor as Estado
+    const crudoEstado = valor as Estado
+    // Sesiones guardadas antes de existir el objetivo, el alcance y el criterio de éxito.
+    const estado: Estado = {
+      ...crudoEstado,
+      sesion: {
+        ...crudoEstado.sesion,
+        proyecto: {
+          ...crudoEstado.sesion.proyecto,
+          objetivo: crudoEstado.sesion.proyecto.objetivo ?? '',
+          alcance: crudoEstado.sesion.proyecto.alcance ?? '',
+        },
+        tareas: crudoEstado.sesion.tareas.map((t) => ({ ...t, criterioExito: t.criterioExito ?? '' })),
+      },
+    }
     // Sesiones guardadas antes de existir la marca: se reconocen por los ids del ejemplo.
     const esEjemplo = estado.sesion.observaciones.some((o) => o.id.startsWith('obs-ejemplo'))
     return esEjemplo && estado.sesion.demo === undefined

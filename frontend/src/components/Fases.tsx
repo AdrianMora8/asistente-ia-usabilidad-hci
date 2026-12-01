@@ -14,7 +14,8 @@ export function Fases() {
     !participantes.general &&
     !hayErrores(participantes.porId) &&
     !tareas.general &&
-    !hayErrores(tareas.porId)
+    !hayErrores(tareas.porId) &&
+    !hayErrores(tareas.criterios)
 
   return (
     <nav className="fases" aria-label="Fase del proyecto">
