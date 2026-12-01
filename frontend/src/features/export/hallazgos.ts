@@ -71,3 +71,29 @@ export function calcularKpis(sesion: Sesion): Kpis {
     porSeveridad,
   }
 }
+
+export interface FilaBacklog {
+  id: string
+  historia: string
+  prioridad: Nivel
+  severidad: Nivel
+  tareasTecnicas: number
+  /** Hallazgo del que nace la historia, por ejemplo "H1 · P1-T1". */
+  origen: string
+}
+
+/** Sprint Backlog priorizado: una historia por hallazgo revisado, de mayor a menor prioridad. */
+export function filasBacklog(sesion: Sesion): FilaBacklog[] {
+  return obtenerHallazgos(sesion)
+    .map((h) => ({
+      id: `HU-${String(h.numero).padStart(2, '0')}`,
+      historia: h.analisis.historiaUsuario,
+      prioridad: h.analisis.prioridad,
+      severidad: h.analisis.severidad,
+      tareasTecnicas: (h.analisis.tareasTecnicas ?? []).length,
+      origen: `H${h.numero} · ${h.observacion.participanteId}-${h.observacion.tareaId}`,
+      numero: h.numero,
+    }))
+    .sort((a, b) => ORDEN_SEVERIDAD[a.prioridad] - ORDEN_SEVERIDAD[b.prioridad] || a.numero - b.numero)
+    .map(({ numero: _numero, ...fila }) => fila)
+}

@@ -45,7 +45,7 @@ describe('accesibilidad: diálogo de exportación', () => {
   async function abrirExportacion() {
     const user = userEvent.setup()
     montar(estadoDemo('refinadas')!)
-    const disparador = screen.getByRole('button', { name: 'Exportar hallazgos' })
+    const disparador = screen.getByRole('button', { name: 'Exportar Sprint Backlog' })
     await user.click(disparador)
     return { user, disparador }
   }

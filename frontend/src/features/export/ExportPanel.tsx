@@ -104,7 +104,7 @@ export function ExportPanel({ sesion, onCerrar }: Props) {
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-export">
       <div className="modal__caja" ref={cajaRef}>
         <header className="export__cabecera">
-          <h2 id="titulo-export">Exportar hallazgos</h2>
+          <h2 id="titulo-export">Exportar Sprint Backlog</h2>
           <Boton onClick={onCerrar}>Cerrar</Boton>
         </header>
 

@@ -1,6 +1,6 @@
 import { ETIQUETA_NIVEL, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import type { ResumenGuardado, Sesion } from '../../types/contrato'
-import { calcularKpis, obtenerHallazgos } from './hallazgos'
+import { calcularKpis, filasBacklog, obtenerHallazgos } from './hallazgos'
 import { formatearFechaHora, formatearFechaISO, textoDecisiones, textoErrores } from './formato'
 
 function lineasResumenIA(r: ResumenGuardado): string[] {
@@ -22,6 +22,24 @@ function lineasResumenIA(r: ResumenGuardado): string[] {
     ...r.recomendaciones.map((x) => `- ${x}`),
     '',
     `_Generado con ${r.observaciones} observaciones el ${formatearFechaHora(new Date(r.generadoEn))} · Análisis: ${r.origen === 'gemini' ? 'Gemini' : 'Simulado'}${r.editado ? ' · Texto editado por el investigador' : ''}._`,
+    '',
+  ]
+}
+
+function lineasBacklog(sesion: Sesion): string[] {
+  const filas = filasBacklog(sesion)
+  if (filas.length === 0) return []
+  return [
+    '## Sprint Backlog priorizado',
+    '',
+    'Cada hallazgo revisado origina una historia de usuario; el detalle de criterios y tareas técnicas está más abajo.',
+    '',
+    '| ID | Historia de usuario | Prioridad | Severidad | Tareas técnicas | Origen |',
+    '|---|---|---|---|---|---|',
+    ...filas.map(
+      (f) =>
+        `| ${f.id} | ${f.historia.replace(/\|/g, '\\|')} | ${ETIQUETA_NIVEL[f.prioridad]} | ${ETIQUETA_NIVEL[f.severidad]} | ${f.tareasTecnicas} | ${f.origen} |`,
+    ),
     '',
   ]
 }
@@ -48,7 +66,7 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
   const hallazgos = obtenerHallazgos(sesion)
 
   const lineas: string[] = [
-    `# Informe de hallazgos de usabilidad — ${proyecto.nombre}`,
+    `# Sprint Backlog (borrador asistido por IA) — ${proyecto.nombre}`,
     '',
     `- **Product Owner:** ${proyecto.productOwner}`,
     `- **Scrum Master:** ${proyecto.scrumMaster}`,
@@ -72,6 +90,7 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
     `| Severidad alta / media / baja | ${kpis.porSeveridad.alta} / ${kpis.porSeveridad.media} / ${kpis.porSeveridad.baja} |`,
     '',
     ...(sesion.resumenIA ? lineasResumenIA(sesion.resumenIA) : []),
+    ...lineasBacklog(sesion),
     '## Hallazgos',
     '',
   ]

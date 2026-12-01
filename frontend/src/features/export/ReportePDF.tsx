@@ -1,8 +1,8 @@
 import type { Ref } from 'react'
 import { ChipNivel } from '../../components/ui'
-import { ETIQUETA_RESULTADO } from '../../lib/etiquetas'
+import { ETIQUETA_NIVEL, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import type { Sesion } from '../../types/contrato'
-import { calcularKpis, obtenerHallazgos } from './hallazgos'
+import { calcularKpis, filasBacklog, obtenerHallazgos } from './hallazgos'
 import { formatearFechaHora, formatearFechaISO, textoErrores, textoDecisiones } from './formato'
 
 interface Props {
@@ -15,11 +15,12 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
   const { proyecto } = sesion
   const kpis = calcularKpis(sesion)
   const hallazgos = obtenerHallazgos(sesion)
+  const backlog = filasBacklog(sesion)
 
   return (
     <article className="reporte" ref={ref} aria-label="Vista previa del informe en PDF">
       <header className="reporte__cabecera">
-        <p className="reporte__eyebrow">Informe de hallazgos de usabilidad</p>
+        <p className="reporte__eyebrow">Sprint Backlog asistido por IA</p>
         <h1 className="reporte__titulo">{proyecto.nombre}</h1>
         <p className="reporte__meta">
           Product Owner: {proyecto.productOwner} · Scrum Master: {proyecto.scrumMaster} · Inicio:{' '}
@@ -116,6 +117,34 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
             {sesion.resumenIA.origen === 'gemini' ? 'Gemini' : 'Simulado'}
             {sesion.resumenIA.editado ? ' · Texto editado por el investigador' : ''}
           </p>
+        </section>
+      ) : null}
+
+      {backlog.length > 0 ? (
+        <section aria-label="Sprint Backlog priorizado">
+          <h2 className="reporte__seccion">Sprint Backlog priorizado</h2>
+          <table className="reporte__tabla">
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Historia de usuario</th>
+                <th scope="col">Prioridad</th>
+                <th scope="col">Tareas técnicas</th>
+                <th scope="col">Origen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {backlog.map((f) => (
+                <tr key={f.id}>
+                  <th scope="row">{f.id}</th>
+                  <td>{f.historia}</td>
+                  <td>{ETIQUETA_NIVEL[f.prioridad]}</td>
+                  <td>{f.tareasTecnicas}</td>
+                  <td>{f.origen}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       ) : null}
 

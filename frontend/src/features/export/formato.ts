@@ -29,8 +29,7 @@ export function crearSlug(texto: string): string {
 
 export function nombreArchivo(sesion: Sesion, extension: 'md' | 'pdf', ahora: Date): string {
   const slug = crearSlug(sesion.proyecto.nombre)
-  const prefijo = extension === 'md' ? 'hallazgos' : 'informe-usabilidad'
-  return `${prefijo}-${slug}-${fechaArchivo(ahora)}.${extension}`
+  return `sprint-backlog-${slug}-${fechaArchivo(ahora)}.${extension}`
 }
 
 export function textoErrores(n: number): string {
