@@ -2,6 +2,7 @@ import type {
   AnalisisEditable,
   AnalisisIA,
   Decision,
+  MiembroEquipo,
   Observacion,
   Proyecto,
   ResumenGuardado,
@@ -61,7 +62,7 @@ export const CLAVE_ALMACENAMIENTO = 'usabilidad.sesion.v1'
 
 export function sesionVacia(): Sesion {
   return {
-    proyecto: { nombre: '', objetivo: '', alcance: '', productOwner: '', scrumMaster: '', fechaInicio: '' },
+    proyecto: { nombre: '', objetivo: '', alcance: '', equipo: rolesIniciales(), fechaInicio: '' },
     participantes: [],
     tareas: [],
     observaciones: [],
@@ -306,8 +307,7 @@ export function crearEjemplo(): Sesion {
       nombre: 'Dashboard Estudiantil UTA',
       objetivo: 'Comprobar si el estudiante encuentra sus notas, su asistencia y sus tareas sin ayuda.',
       alcance: 'Pantallas de inicio, notas y asistencia del dashboard estudiantil. No incluye el módulo de pagos.',
-      productOwner: 'Adrián Mora',
-      scrumMaster: 'Equipo HCI',
+      equipo: [{ rol: 'QA / Tester', nombre: 'Equipo HCI' }],
       fechaInicio: '2026-09-26',
     },
     participantes: [
@@ -533,6 +533,25 @@ export function estadoDemo(nombre: string): Estado | null {
   }
 }
 
+/** Roles que se ofrecen al crear un plan; cada equipo los puede cambiar, agregar o quitar. */
+export function rolesIniciales(): MiembroEquipo[] {
+  return [
+    { rol: 'QA / Tester', nombre: '' },
+    { rol: 'Desarrollador Front', nombre: '' },
+    { rol: 'Desarrollador Back', nombre: '' },
+  ]
+}
+
+/** Sesiones guardadas antes de existir el equipo traían Product Owner y Scrum Master: se conservan como roles. */
+function equipoGuardado(proyecto: Proyecto): MiembroEquipo[] {
+  if (Array.isArray(proyecto.equipo)) return proyecto.equipo
+  const antiguo = proyecto as unknown as { productOwner?: string; scrumMaster?: string }
+  const heredados: MiembroEquipo[] = []
+  if (antiguo.productOwner?.trim()) heredados.push({ rol: 'Product Owner', nombre: antiguo.productOwner })
+  if (antiguo.scrumMaster?.trim()) heredados.push({ rol: 'Scrum Master', nombre: antiguo.scrumMaster })
+  return heredados.length > 0 ? heredados : rolesIniciales()
+}
+
 export function cargarGuardado(): Estado | null {
   try {
     const crudo = localStorage.getItem(CLAVE_ALMACENAMIENTO)
@@ -556,6 +575,7 @@ export function cargarGuardado(): Estado | null {
           ...crudoEstado.sesion.proyecto,
           objetivo: crudoEstado.sesion.proyecto.objetivo ?? '',
           alcance: crudoEstado.sesion.proyecto.alcance ?? '',
+          equipo: equipoGuardado(crudoEstado.sesion.proyecto),
         },
         tareas: crudoEstado.sesion.tareas.map((t) => ({ ...t, criterioExito: t.criterioExito ?? '' })),
       },

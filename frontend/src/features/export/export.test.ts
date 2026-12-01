@@ -99,7 +99,7 @@ describe('generarMarkdown', () => {
   it('genera el encabezado y el resumen', () => {
     const md = generarMarkdown(refinadas(), AHORA)
     expect(md).toContain('# Sprint Backlog (borrador asistido por IA) — Dashboard Estudiantil UTA')
-    expect(md).toContain('- **Product Owner:** Adrián Mora')
+    expect(md).toContain('- **QA / Tester:** Equipo HCI')
     expect(md).toContain('- **Fecha de inicio:** 26/09/2026')
     expect(md).toContain('- **Generado:** 30/09/2026 09:05')
     expect(md).toContain('| Observaciones registradas | 3 |')
@@ -169,8 +169,7 @@ describe('generarMarkdown', () => {
       [
         '# Sprint Backlog (borrador asistido por IA) — Dashboard Estudiantil UTA',
         '',
-        '- **Product Owner:** Adrián Mora',
-        '- **Scrum Master:** Equipo HCI',
+        '- **QA / Tester:** Equipo HCI',
         '- **Fecha de inicio:** 26/09/2026',
         '- **Generado:** 30/09/2026 09:05',
         '',

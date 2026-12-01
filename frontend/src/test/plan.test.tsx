@@ -23,8 +23,7 @@ describe('plan de la evaluación: asistente de configuración', () => {
     montar(estadoVacio())
     await user.type(screen.getByLabelText('Nombre del proyecto'), 'Proyecto de prueba')
     await user.type(screen.getByLabelText('Fecha de inicio'), '2026-09-26')
-    await user.type(screen.getByLabelText('Product Owner'), 'Ana')
-    await user.type(screen.getByLabelText('Scrum Master'), 'Luis')
+    await user.type(screen.getByLabelText('Nombre 1'), 'Ana')
     await user.click(screen.getByRole('button', { name: 'Siguiente' }))
 
     expect(screen.getByText('Describe el objetivo de la evaluación (entre 10 y 300 caracteres).')).toBeInTheDocument()
@@ -85,7 +84,7 @@ describe('plan de la evaluación: exportaciones', () => {
     const sesion = crearEjemplo()
     const antigua = {
       ...sesion,
-      proyecto: { nombre: 'X', productOwner: 'A', scrumMaster: 'B', fechaInicio: '2026-09-26' },
+      proyecto: { nombre: 'X', equipo: [{ rol: 'QA / Tester', nombre: 'A' }], fechaInicio: '2026-09-26' },
       tareas: [{ id: 'T1', descripcion: 'Buscar algo' }],
     } as never
     const md = generarMarkdown(antigua, AHORA)

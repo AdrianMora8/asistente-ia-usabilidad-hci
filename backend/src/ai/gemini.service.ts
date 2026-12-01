@@ -186,6 +186,10 @@ export class GeminiService {
   private construirCuerpoPropuesta(dto: PropuestaInterfazDto) {
     const lineas = [
       `Sistema evaluado: ${dto.sistema.nombre}${dto.sistema.url ? ` (${dto.sistema.url})` : ''}`,
+      ...(dto.pantalla ? [`PANTALLA A REDISEÑAR (la única): ${dto.pantalla}`] : []),
+      ...(dto.descripcionPantalla
+        ? [`Cómo es hoy esa pantalla (conserva esta estructura): ${dto.descripcionPantalla}`]
+        : []),
       '',
       'Hallazgos de la evaluación heurística:',
       ...(dto.hallazgos.length === 0
