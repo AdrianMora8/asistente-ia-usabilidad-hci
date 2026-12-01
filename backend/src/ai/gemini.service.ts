@@ -183,6 +183,20 @@ export class GeminiService {
     };
   }
 
+  /** Estructura de la pantalla tomada del análisis: menú, encabezados, campos, botones y tablas. */
+  private lineasEstructura(dto: PropuestaInterfazDto): string[] {
+    const e = dto.estructura;
+    if (!e) return [];
+    const partes = [
+      e.menu?.length ? `menú de navegación: ${e.menu.join(', ')}` : '',
+      e.encabezados?.length ? `encabezados: ${e.encabezados.join(' / ')}` : '',
+      e.campos?.length ? `campos: ${e.campos.join(', ')}` : '',
+      e.botones?.length ? `botones: ${e.botones.join(', ')}` : '',
+      ...(e.tablas ?? []).map((t) => `tabla con columnas: ${t.columnas.join(', ')}`),
+    ].filter(Boolean);
+    return partes.length ? [`Estructura detectada en la pantalla (conserva estos elementos): ${partes.join('; ')}`] : [];
+  }
+
   private construirCuerpoPropuesta(dto: PropuestaInterfazDto) {
     const lineas = [
       `Sistema evaluado: ${dto.sistema.nombre}${dto.sistema.url ? ` (${dto.sistema.url})` : ''}`,
@@ -190,6 +204,7 @@ export class GeminiService {
       ...(dto.descripcionPantalla
         ? [`Cómo es hoy esa pantalla (conserva esta estructura): ${dto.descripcionPantalla}`]
         : []),
+      ...this.lineasEstructura(dto),
       '',
       'Hallazgos de la evaluación heurística:',
       ...(dto.hallazgos.length === 0
