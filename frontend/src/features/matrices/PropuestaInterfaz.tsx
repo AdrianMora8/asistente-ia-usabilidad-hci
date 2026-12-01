@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Boton, Spinner } from '../../components/ui'
+import { Boton, Campo, Spinner } from '../../components/ui'
 import type { Observacion } from '../../types/contrato'
 import { ErrorApi, proponerInterfaz } from '../../services/api'
 import { useSesion } from '../../state/useSesion'
 import { descargarArchivo } from '../export/descargas'
 import { formatearFechaHora } from '../export/formato'
 import { PREGUNTAS_RECORRIDO } from './datos'
-import { construirPeticionPropuesta, hayAlgoQueProponer } from './estado'
+import { construirPeticionPropuesta, hayAlgoQueProponer, pantallasConProblemas } from './estado'
 import type { AccionMatrices, EstadoMatrices } from './estado'
 import { documentoPrototipo, nombreArchivoPrototipo } from './prototipo'
 
@@ -28,10 +28,20 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
   const [carga, setCarga] = useState<'reposo' | 'cargando' | 'error'>('reposo')
   const [mensaje, setMensaje] = useState('')
   const [vista, setVista] = useState<Vista>('escritorio')
+  const [pantallaElegida, setPantallaElegida] = useState('')
+  const [descripcion, setDescripcion] = useState('')
+
+  // La propuesta rediseña UNA pantalla: por defecto la que tiene los problemas más graves.
+  const pantallas = useMemo(() => pantallasConProblemas(estado), [estado])
+  const pantalla = pantallas.includes(pantallaElegida) ? pantallaElegida : (pantallas[0] ?? '')
 
   const peticion = useMemo(
-    () => construirPeticionPropuesta(estado, observaciones, tareas, PREGUNTAS_RECORRIDO),
-    [estado, observaciones, tareas],
+    () =>
+      construirPeticionPropuesta(estado, observaciones, tareas, PREGUNTAS_RECORRIDO, {
+        pantalla: pantalla || undefined,
+        descripcionPantalla: descripcion,
+      }),
+    [estado, observaciones, tareas, pantalla, descripcion],
   )
   const puedeGenerar = hayAlgoQueProponer(peticion)
   const propuesta = estado.propuesta
@@ -62,6 +72,36 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
           <p className="aviso" role="note">
             Las observaciones de ejemplo del asistente no se incluyen porque no son resultados reales.
           </p>
+        ) : null}
+        {pantallas.length > 0 ? (
+          <div className="rejilla rejilla--2">
+            <Campo
+              id="prop-pantalla"
+              etiqueta="Pantalla a rediseñar"
+              ayuda="Se rediseña una sola pantalla: los problemas de otras pantallas no se mezclan en el prototipo."
+            >
+              <select id="prop-pantalla" value={pantalla} onChange={(e) => setPantallaElegida(e.target.value)}>
+                {pantallas.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+            <Campo
+              id="prop-descripcion"
+              etiqueta="Cómo es hoy esa pantalla (opcional)"
+              ayuda="Por ejemplo: menú lateral oscuro, tabla de 13 columnas, filtros arriba y botones Editar y Eliminar por fila."
+            >
+              <textarea
+                id="prop-descripcion"
+                rows={3}
+                maxLength={600}
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+              />
+            </Campo>
+          </div>
         ) : null}
         <div className="modulo__acciones">
           <Boton variante="ia" onClick={generar} disabled={!puedeGenerar || carga === 'cargando'}>
