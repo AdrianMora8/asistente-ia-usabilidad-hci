@@ -88,11 +88,11 @@ describe('datos de demostración: interfaz', () => {
     expect(screen.getByRole('note')).toHaveTextContent(AVISO)
   })
 
-  it('el aviso no aparece en los módulos de SCRUM y de evaluación', async () => {
+  it('el aviso no aparece en el módulo de evaluación', async () => {
     const user = userEvent.setup()
     montar(estadoVacio())
     await user.click(screen.getByRole('button', { name: 'Cargar ejemplo' }))
-    await user.click(screen.getByRole('button', { name: 'Planificación SCRUM' }))
+    await user.click(screen.getByRole('button', { name: 'Evaluación SUS' }))
     expect(screen.queryByText(AVISO)).not.toBeInTheDocument()
   })
 

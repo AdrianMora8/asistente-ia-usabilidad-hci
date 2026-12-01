@@ -15,7 +15,7 @@ export function MatrizAccesibilidad({ estado, dispatch }: Props) {
   const revisados = CRITERIOS.length - cuenta.sin_revisar
 
   return (
-    <div className="scrum__bloque">
+    <div className="modulo__bloque">
       <section className="tarjeta" aria-labelledby="titulo-accesibilidad">
         <h2 id="titulo-accesibilidad">Accesibilidad e inspección por estándares (WCAG 2.2 AA)</h2>
         <p className="texto-suave">

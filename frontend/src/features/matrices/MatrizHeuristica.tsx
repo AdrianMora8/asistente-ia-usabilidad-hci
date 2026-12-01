@@ -85,7 +85,7 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
   }
 
   return (
-    <div className="scrum__bloque">
+    <div className="modulo__bloque">
       <section className="tarjeta" aria-labelledby="titulo-matriz-heuristica">
         <h2 id="titulo-matriz-heuristica">Matriz de evaluación heurística (Nielsen)</h2>
         <p className="texto-suave">
@@ -156,7 +156,7 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
                       <span className={`chip ${claseSeveridad(h.severidad)}`}>{ETIQUETA_SEVERIDAD[h.severidad]}</span>
                     </td>
                     <td>{h.mejora || '—'}</td>
-                    <td className="scrum__acciones-fila">
+                    <td className="modulo__acciones-fila">
                       <Boton onClick={() => editar(h)} aria-label={`Editar el problema de H${h.heuristica}: ${h.problema}`}>
                         Editar
                       </Boton>
@@ -231,7 +231,7 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
             onChange={(e) => cambiar('mejora', e.target.value)}
           />
         </Campo>
-        <div className="scrum__acciones">
+        <div className="modulo__acciones">
           <Boton variante="primario" onClick={guardar}>
             {editandoId ? 'Guardar cambios' : 'Agregar problema'}
           </Boton>

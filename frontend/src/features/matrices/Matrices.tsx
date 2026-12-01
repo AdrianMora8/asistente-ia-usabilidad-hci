@@ -41,7 +41,7 @@ export function Matrices({ persistir = true }: { persistir?: boolean }) {
   }
 
   return (
-    <div className="scrum">
+    <div className="modulo">
       <div className="ejecucion__barra">
         <div>
           <h2 className="ejecucion__proyecto">Matrices de evaluación y rediseño</h2>

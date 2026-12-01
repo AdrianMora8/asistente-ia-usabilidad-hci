@@ -1,0 +1,59 @@
+/* Estilos compartidos por los módulos de la aplicación (evaluación, matrices, exportaciones y avisos). */
+
+.modulo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modulo__bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modulo__acciones,
+.modulo__acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.modulo__acciones-fila {
+  min-width: 150px;
+}
+
+.rejilla--3 {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 640px) {
+  .rejilla--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aviso {
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  color: var(--warning);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin: 0 0 8px;
+}
+
+.aviso--demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.aviso--demo p {
+  margin: 0;
+  flex: 1 1 360px;
+}

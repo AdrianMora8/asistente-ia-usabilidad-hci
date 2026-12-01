@@ -59,7 +59,7 @@ export function RecorridoCognitivo({ estado, dispatch }: Props) {
   }
 
   return (
-    <div className="scrum__bloque">
+    <div className="modulo__bloque">
       <section className="tarjeta" aria-labelledby="titulo-recorrido">
         <h2 id="titulo-recorrido">Recorrido cognitivo</h2>
         <p className="texto-suave">
@@ -164,7 +164,7 @@ export function RecorridoCognitivo({ estado, dispatch }: Props) {
             onChange={(e) => setForm({ ...form, observacion: e.target.value })}
           />
         </Campo>
-        <div className="scrum__acciones">
+        <div className="modulo__acciones">
           <Boton variante="primario" onClick={guardar}>
             Agregar paso
           </Boton>

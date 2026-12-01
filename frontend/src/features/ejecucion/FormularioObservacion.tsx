@@ -233,7 +233,7 @@ export function FormularioObservacion({ observacion, onTerminar }: Props) {
         />
       </Campo>
 
-      <div className="scrum__acciones">
+      <div className="modulo__acciones">
         <Boton variante="primario" onClick={guardar}>
           {observacion ? 'Guardar cambios' : 'Guardar observación'}
         </Boton>

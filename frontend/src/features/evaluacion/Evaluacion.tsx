@@ -159,7 +159,7 @@ export function Evaluacion({ persistir = true }: { persistir?: boolean }) {
           )
         })}
 
-        <div className="scrum__acciones">
+        <div className="modulo__acciones">
           <Boton variante="primario" onClick={guardar}>
             Guardar cuestionario
           </Boton>
