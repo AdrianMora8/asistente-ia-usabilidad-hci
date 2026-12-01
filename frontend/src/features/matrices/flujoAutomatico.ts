@@ -1,89 +1,42 @@
-// Flujo de un solo paso: con la dirección de una página se analiza todo y se dejan llenos el proyecto,
-// las tareas, las matrices y la propuesta de interfaz, sin pasar por los formularios.
-import { analizarPagina, proponerInterfaz } from '../../services/api'
-import type { Accion } from '../../state/sesion'
-import type { Proyecto, Sesion } from '../../types/contrato'
-import type { PeticionAnalisis, ResultadoAnalisis } from '../../types/pagina'
+// Flujo de un solo paso: con la dirección de una página se analiza todo y se dejan listos las matrices,
+// la propuesta de interfaz y el backlog de historias de usuario, sin pasar por formularios.
+import { analizarPagina, generarBacklog, proponerInterfaz } from '../../services/api'
+import type { PeticionAnalisis } from '../../types/pagina'
 import { aplicarAnalisis, describirPantalla, nombrePantalla } from './analisis'
+import { construirPeticionBacklog, itemsDesdeRespuesta } from './backlog'
 import { PREGUNTAS_RECORRIDO } from './datos'
-import {
-  cargarMatrices,
-  construirPeticionPropuesta,
-  guardarMatrices,
-  hayAlgoQueProponer,
-  reducerMatrices,
-} from './estado'
-
-/** Clave de una sola lectura: indica a qué pestaña de las matrices abrir tras el análisis automático. */
-export const CLAVE_VISTA_INICIAL = 'usabilidad.matrices.vista-inicial'
+import { construirPeticionPropuesta, hayAlgoQueProponer, reducerMatrices } from './estado'
+import type { EstadoMatrices } from './estado'
 
 export interface ResumenFlujo {
   pantalla: string
   hallazgos: number
-  tareas: number
   propuesta: boolean
+  historias: number
   advertencias: string[]
 }
 
-const recortar = (texto: string, maximo: number) => (texto.length <= maximo ? texto : texto.slice(0, maximo - 1).trimEnd() + '…')
-
-const fechaLocal = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
-/** Datos del proyecto que se pueden deducir del análisis. Solo se rellena lo que está vacío. */
-export function proyectoDesdeAnalisis(resultado: ResultadoAnalisis, actual: Proyecto, hoy: Date): Partial<Proyecto> {
-  const pantalla = nombrePantalla(resultado)
-  let sitio = ''
-  try {
-    sitio = resultado.url ? new URL(resultado.url).hostname : ''
-  } catch {
-    /* sin dirección válida */
-  }
-  const cambios: Partial<Proyecto> = {}
-  if (actual.nombre.trim() === '') cambios.nombre = recortar(resultado.instantanea.titulo.trim() || sitio || pantalla, 80)
-  if (actual.objetivo.trim() === '') {
-    cambios.objetivo = recortar(
-      `Evaluar la usabilidad y accesibilidad de ${resultado.url ?? 'la página analizada'} y proponer mejoras priorizadas.`,
-      300,
-    )
-  }
-  if (actual.alcance.trim() === '') {
-    cambios.alcance = recortar(
-      `Pantalla analizada: ${pantalla}. Revisión de expertos con WCAG 2.2 y heurísticas de Nielsen; no incluye pruebas con personas.`,
-      300,
-    )
-  }
-  if (!actual.fechaInicio) cambios.fechaInicio = fechaLocal(hoy)
-  return cambios
-}
-
-interface Contexto {
-  sesion: Sesion
-  dispatchSesion: (accion: Accion) => void
-  alProgreso: (texto: string) => void
+export interface ResultadoFlujo {
+  matrices: EstadoMatrices
+  resumen: ResumenFlujo
 }
 
 /**
- * Analiza la página y deja todo preparado: proyecto, tareas sugeridas, matrices y propuesta de interfaz.
- * Si la propuesta falla, lo demás queda guardado igualmente.
+ * Analiza la página y devuelve las matrices ya llenas, con la propuesta y el backlog.
+ * Si la propuesta o el backlog fallan, el análisis queda igualmente y se pueden pedir después desde su pestaña.
  */
-export async function analizarYPreparar(peticion: PeticionAnalisis, contexto: Contexto): Promise<ResumenFlujo> {
-  const { sesion, dispatchSesion, alProgreso } = contexto
+export async function analizarYPreparar(
+  peticion: PeticionAnalisis,
+  matrices: EstadoMatrices,
+  alProgreso: (texto: string) => void,
+): Promise<ResultadoFlujo> {
   alProgreso('Analizando la página…')
   const resultado = await analizarPagina(peticion)
   const nombre = nombrePantalla(resultado)
-  let matrices = aplicarAnalisis(cargarMatrices(), resultado, nombre, new Date().toISOString())
-
-  // Los datos de ejemplo del asistente no se tocan: solo se completa una sesión propia.
-  if (sesion.demo !== true) {
-    const cambios = proyectoDesdeAnalisis(resultado, sesion.proyecto, new Date())
-    if (Object.keys(cambios).length > 0) dispatchSesion({ tipo: 'ACTUALIZAR_PROYECTO', cambios })
-    dispatchSesion({ tipo: 'TAREAS_SUGERIDAS_AGREGAR', tareas: resultado.tareasSugeridas })
-  }
+  let siguiente = aplicarAnalisis(matrices, resultado, nombre, new Date().toISOString())
 
   let propuesta = false
-  const observaciones = sesion.demo === true ? [] : sesion.observaciones
-  const pedido = construirPeticionPropuesta(matrices, observaciones, sesion.tareas, PREGUNTAS_RECORRIDO, {
+  const pedido = construirPeticionPropuesta(siguiente, [], [], PREGUNTAS_RECORRIDO, {
     pantalla: nombre,
     descripcionPantalla: describirPantalla(resultado.instantanea),
   })
@@ -91,38 +44,32 @@ export async function analizarYPreparar(peticion: PeticionAnalisis, contexto: Co
     alProgreso('Generando la propuesta de interfaz…')
     try {
       const r = await proponerInterfaz(pedido)
-      matrices = reducerMatrices(matrices, {
+      siguiente = reducerMatrices(siguiente, {
         tipo: 'PROPUESTA_GUARDAR',
         propuesta: { ...r, pantalla: nombre, generadaEn: new Date().toISOString() },
       })
       propuesta = true
     } catch {
-      /* la propuesta se puede pedir después desde su pestaña */
+      /* se puede pedir después desde su pestaña */
     }
   }
 
-  guardarMatrices(matrices)
-  try {
-    localStorage.setItem(CLAVE_VISTA_INICIAL, propuesta ? 'propuesta' : 'heuristica')
-  } catch {
-    /* sin almacenamiento: se abre en la pestaña por defecto */
+  let historias = 0
+  const pedidoBacklog = construirPeticionBacklog(siguiente)
+  if (pedidoBacklog) {
+    alProgreso('Redactando las historias de usuario…')
+    try {
+      const r = await generarBacklog(pedidoBacklog)
+      const items = itemsDesdeRespuesta(siguiente, r, new Date().toISOString())
+      siguiente = reducerMatrices(siguiente, { tipo: 'BACKLOG_GUARDAR', items })
+      historias = items.length
+    } catch {
+      /* se puede pedir después desde su pestaña */
+    }
   }
-  return {
-    pantalla: nombre,
-    hallazgos: resultado.hallazgos.length,
-    tareas: sesion.demo === true ? 0 : resultado.tareasSugeridas.length,
-    propuesta,
-    advertencias: resultado.advertencias,
-  }
-}
 
-/** Lee (y borra) la pestaña con la que debe abrirse Matrices tras el análisis automático. */
-export function leerVistaInicial(): string | null {
-  try {
-    const vista = localStorage.getItem(CLAVE_VISTA_INICIAL)
-    if (vista) localStorage.removeItem(CLAVE_VISTA_INICIAL)
-    return vista
-  } catch {
-    return null
+  return {
+    matrices: siguiente,
+    resumen: { pantalla: nombre, hallazgos: resultado.hallazgos.length, propuesta, historias, advertencias: resultado.advertencias },
   }
 }

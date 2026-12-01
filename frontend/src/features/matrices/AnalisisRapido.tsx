@@ -1,16 +1,22 @@
 import { useState } from 'react'
 import { Boton, Campo, Spinner } from '../../components/ui'
 import { ErrorApi } from '../../services/api'
-import { useSesion } from '../../state/useSesion'
 import { analizarYPreparar } from './flujoAutomatico'
 import type { ResumenFlujo } from './flujoAutomatico'
+import type { AccionMatrices, EstadoMatrices } from './estado'
+
+interface Props {
+  estado: EstadoMatrices
+  dispatch: (accion: AccionMatrices) => void
+  /** Se llama cuando el análisis terminó y los resultados ya están guardados. */
+  onListo?: () => void
+}
 
 /**
  * Entrada principal de la aplicación: se pega la dirección de una página y la aplicación hace el resto
- * (proyecto, tareas, matrices y propuesta de interfaz) sin pasar por los formularios.
+ * (matrices, propuesta de interfaz y backlog) sin formularios.
  */
-export function AnalisisRapido() {
-  const { estado, dispatch } = useSesion()
+export function AnalisisRapido({ estado, dispatch, onListo }: Props) {
   const [url, setUrl] = useState('')
   const [local, setLocal] = useState(false)
   const [medir, setMedir] = useState(false)
@@ -29,12 +35,10 @@ export function AnalisisRapido() {
       return
     }
     try {
-      const r = await analizarYPreparar(
-        { url: url.trim(), permitirLocal: local, renderizar: medir },
-        { sesion: estado.sesion, dispatchSesion: dispatch, alProgreso: setProgreso },
-      )
-      setResumen(r)
-      window.dispatchEvent(new CustomEvent('abrir-modulo', { detail: 'matrices' }))
+      const r = await analizarYPreparar({ url: url.trim(), permitirLocal: local, renderizar: medir }, estado, setProgreso)
+      dispatch({ tipo: 'REEMPLAZAR', estado: r.matrices })
+      setResumen(r.resumen)
+      onListo?.()
     } catch (e) {
       setError(e instanceof ErrorApi ? e.message : 'No se pudo analizar la página. Inténtalo de nuevo.')
       if (e instanceof ErrorApi && e.campos?.url) setCampoError(e.campos.url)
@@ -45,10 +49,10 @@ export function AnalisisRapido() {
 
   return (
     <section className="tarjeta analisis-rapido" aria-labelledby="titulo-analisis-rapido">
-      <h2 id="titulo-analisis-rapido">Empieza con la dirección de una página</h2>
+      <h2 id="titulo-analisis-rapido">Pega la dirección de una página</h2>
       <p className="texto-suave">
-        Pega la dirección y la aplicación la revisa con WCAG 2.2 y las heurísticas de Nielsen, y deja listos el proyecto,
-        las tareas, las matrices y una propuesta de interfaz. No tienes que llenar los formularios.
+        La aplicación la revisa con WCAG 2.2 y las heurísticas de Nielsen y te entrega los problemas encontrados, una
+        propuesta de interfaz y un backlog de historias de usuario. No hay formularios que llenar.
       </p>
       {error ? (
         <div className="alerta" role="alert">
@@ -89,13 +93,10 @@ export function AnalisisRapido() {
             <span>Permitir dirección local (localhost o red privada; solo en tu equipo).</span>
           </label>
         </div>
-        <p className="texto-suave">
-          Para páginas con inicio de sesión o HTML pegado usa Matrices y rediseño → Analizar página.
-        </p>
       </details>
       <div className="modulo__acciones">
         <Boton variante="ia" onClick={() => void empezar()} disabled={ocupado}>
-          Analizar y preparar todo
+          Analizar página
         </Boton>
       </div>
       {ocupado ? (
@@ -106,8 +107,9 @@ export function AnalisisRapido() {
       {resumen ? (
         <p role="status" className="texto-suave">
           Listo: {resumen.hallazgos} {resumen.hallazgos === 1 ? 'hallazgo' : 'hallazgos'} en {resumen.pantalla}
-          {resumen.tareas > 0 ? `, ${resumen.tareas} tareas en el plan` : ''}
-          {resumen.propuesta ? ' y la propuesta de interfaz' : ' (la propuesta se puede generar en su pestaña)'}.
+          {resumen.propuesta ? ', propuesta de interfaz' : ''}
+          {resumen.historias > 0 ? ` y ${resumen.historias} ${resumen.historias === 1 ? 'historia' : 'historias'} de usuario` : ''}.
+          {!resumen.propuesta || resumen.historias === 0 ? ' Lo que falte se puede generar desde su pestaña.' : ''}
         </p>
       ) : null}
     </section>

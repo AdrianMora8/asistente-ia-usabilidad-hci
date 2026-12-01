@@ -5,7 +5,6 @@ import { descargarArchivo } from '../export/descargas'
 import { crearSlug } from '../export/formato'
 import { AnalizarPagina } from './AnalizarPagina'
 import { descartarBorrador, leerBorrador } from './desdeObservacion'
-import { leerVistaInicial } from './flujoAutomatico'
 import { generarMarkdownInforme } from './informe'
 import { MatrizAccesibilidad } from './MatrizAccesibilidad'
 import { MatrizHeuristica } from './MatrizHeuristica'
@@ -28,11 +27,7 @@ const VISTAS: { id: Vista; etiqueta: string }[] = [
 
 export function Matrices({ persistir = true }: { persistir?: boolean }) {
   const [estado, dispatch] = useReducer(reducerMatrices, undefined, cargarMatrices)
-  // Tras «Analizar y preparar todo» se abre directamente en lo que se generó.
-  const [vista, setVista] = useState<Vista>(() => {
-    const pedida = leerVistaInicial()
-    return VISTAS.some((v) => v.id === pedida) ? (pedida as Vista) : 'heuristica'
-  })
+  const [vista, setVista] = useState<Vista>('heuristica')
   const { estado: sesionEstado } = useSesion()
   // Borrador que llega desde una observación: se lee al abrir y se limpia después para no repetirlo.
   const [borrador] = useState(leerBorrador)

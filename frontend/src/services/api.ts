@@ -157,3 +157,31 @@ export function capturarPantallas(opciones: {
 }): Promise<{ pantallas: ResultadoAnalisis[] }> {
   return llamar('POST', '/pagina/navegador/capturar', opciones)
 }
+
+export interface PeticionBacklog {
+  sistema: { nombre: string; url?: string }
+  hallazgos: {
+    codigo: string
+    heuristica: string
+    pantalla?: string
+    problema: string
+    severidad: number
+    evidencia?: string
+    mejora?: string
+  }[]
+}
+
+export interface RespuestaBacklog {
+  origen: 'gemini' | 'mock'
+  historias: {
+    codigo: string
+    historiaUsuario: string
+    criteriosAceptacion: string[]
+    tareasTecnicas: string[]
+    prioridad: 'alta' | 'media' | 'baja'
+  }[]
+}
+
+export function generarBacklog(req: PeticionBacklog): Promise<RespuestaBacklog> {
+  return enviar<RespuestaBacklog>('/ai/backlog-hallazgos', req)
+}

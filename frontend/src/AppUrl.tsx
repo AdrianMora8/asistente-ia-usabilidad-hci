@@ -1,0 +1,98 @@
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { Icono } from './components/Iconos'
+import { Boton } from './components/ui'
+import { AnalisisRapido } from './features/matrices/AnalisisRapido'
+import { AnalizarPagina } from './features/matrices/AnalizarPagina'
+import type { VistaDestino } from './features/matrices/AnalizarPagina'
+import { cargarMatrices, guardarMatrices, reducerMatrices } from './features/matrices/estado'
+import { Resultados } from './features/resultados/Resultados'
+import type { Pestana } from './features/resultados/Resultados'
+import './features/matrices/matrices.css'
+
+const PESTANA_DE: Record<VistaDestino, Pestana> = {
+  heuristica: 'problemas',
+  accesibilidad: 'accesibilidad',
+  propuesta: 'propuesta',
+  trazabilidad: 'trazabilidad',
+}
+
+/**
+ * Aplicación de una sola entrada: se pega la dirección de una página y se obtienen los problemas, la propuesta
+ * de interfaz y el backlog. No hay formularios de configuración ni de observaciones.
+ */
+export default function AppUrl() {
+  const [estado, dispatch] = useReducer(reducerMatrices, undefined, cargarMatrices)
+  const [pestana, setPestana] = useState<Pestana>('problemas')
+  const resultados = useRef<HTMLDivElement>(null)
+  const hayResultados = estado.heuristica.length > 0 || (estado.pantallas?.length ?? 0) > 0
+
+  useEffect(() => guardarMatrices(estado), [estado])
+
+  function irAResultados(destino: Pestana = 'problemas') {
+    setPestana(destino)
+    // Los resultados aparecen debajo de la caja: se lleva la vista y el foco hasta ellos.
+    requestAnimationFrame(() => {
+      resultados.current?.scrollIntoView?.({ block: 'start' })
+      resultados.current?.focus({ preventScroll: true })
+    })
+  }
+
+  return (
+    <div className="app">
+      <a className="saltar" href="#contenido">
+        Saltar al contenido
+      </a>
+
+      <header className="topbar">
+        <div className="topbar__interior">
+          <div className="marca">
+            <span className="marca__logo">
+              <Icono nombre="destellos" tamano={24} />
+            </span>
+            <div className="marca__texto">
+              <h1>Asistente IA para Pruebas de Usabilidad</h1>
+              <p>Pega la dirección de una página y obtén sus problemas, una propuesta y el backlog</p>
+            </div>
+          </div>
+          <div className="topbar__acciones">
+            {hayResultados ? (
+              <Boton
+                variante="fantasma"
+                onClick={() => {
+                  if (window.confirm('¿Empezar de nuevo? Se borrarán los resultados de este navegador.')) {
+                    dispatch({ tipo: 'RESTABLECER' })
+                    setPestana('problemas')
+                  }
+                }}
+              >
+                Empezar de nuevo
+              </Boton>
+            ) : null}
+          </div>
+        </div>
+      </header>
+
+      <div className="pagina">
+        <main id="contenido" tabIndex={-1}>
+          <AnalisisRapido estado={estado} dispatch={dispatch} onListo={() => irAResultados('problemas')} />
+
+          <details className="tarjeta analisis-rapido__avanzado">
+            <summary>Más formas de analizar: sitio con inicio de sesión, HTML pegado o el ejemplo de AutoSolución</summary>
+            <AnalizarPagina
+              estado={estado}
+              dispatch={dispatch}
+              sinPlan
+              onIr={(v) => irAResultados(PESTANA_DE[v])}
+            />
+          </details>
+
+          {hayResultados ? (
+            <div ref={resultados} tabIndex={-1} style={{ outline: 'none' }}>
+              <Resultados estado={estado} dispatch={dispatch} pestana={pestana} onPestana={setPestana} />
+            </div>
+          ) : null}
+        </main>
+      </div>
+    </div>
+  )
+}

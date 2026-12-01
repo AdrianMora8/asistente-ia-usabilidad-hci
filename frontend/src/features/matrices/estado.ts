@@ -1,4 +1,4 @@
-import type { Observacion, Origen, Tarea } from '../../types/contrato'
+import type { Nivel, Observacion, Origen, Tarea } from '../../types/contrato'
 import type { CriterioAuto, InstantaneaPantalla, ResultadoAnalisis, TipoPagina } from '../../types/pagina'
 import { aplicarAnalisis, criteriosIncumplidos, estructuraDe, quitarPantalla } from './analisis'
 import { CRITERIOS, HEURISTICAS } from './datos'
@@ -80,6 +80,28 @@ export interface PropuestaGuardada {
   generadaEn: string
 }
 
+export type DecisionBacklog = 'pendiente' | 'aceptada' | 'descartada'
+
+export const ETIQUETA_DECISION_BACKLOG: Record<DecisionBacklog, string> = {
+  pendiente: 'Pendiente de revisar',
+  aceptada: 'Aceptada',
+  descartada: 'Descartada',
+}
+
+/** Historia de usuario del backlog que sale de un hallazgo. La persona la acepta o la descarta. */
+export interface ItemBacklog {
+  /** Código del hallazgo en la matriz de trazabilidad (H-01…). */
+  codigo: string
+  hallazgoId: string
+  origen: Origen
+  historiaUsuario: string
+  criteriosAceptacion: string[]
+  tareasTecnicas: string[]
+  prioridad: Nivel
+  decision: DecisionBacklog
+  generadoEn: string
+}
+
 /** Una pantalla revisada con «Analizar página»: su estructura y lo que se midió en ella. */
 export interface PantallaAnalizada {
   nombre: string
@@ -104,6 +126,8 @@ export interface EstadoMatrices {
   propuestas?: Record<string, PropuestaGuardada>
   /** Pantallas revisadas con el análisis automático. */
   pantallas?: PantallaAnalizada[]
+  /** Historias de usuario generadas a partir de los hallazgos. */
+  backlog?: ItemBacklog[]
   /** true si se cargó el ejemplo de AutoSolución: los datos no son de una evaluación propia. */
   ejemplo?: boolean
 }
@@ -127,6 +151,9 @@ export type AccionMatrices =
   | { tipo: 'PANTALLA_QUITAR'; pantalla: string }
   | { tipo: 'SEGUIMIENTO_GUARDAR'; id: string; seguimiento: EstadoSeguimiento; referencia: string }
   | { tipo: 'EJEMPLO_CARGAR'; ejemplo: EstadoMatrices }
+  | { tipo: 'REEMPLAZAR'; estado: EstadoMatrices }
+  | { tipo: 'BACKLOG_GUARDAR'; items: ItemBacklog[] }
+  | { tipo: 'BACKLOG_DECIDIR'; codigo: string; decision: DecisionBacklog }
   | { tipo: 'RESTABLECER' }
 
 function upsert<T extends { id: string }>(lista: T[], item: T): T[] {
@@ -178,6 +205,15 @@ export function reducerMatrices(estado: EstadoMatrices, accion: AccionMatrices):
       }
     case 'EJEMPLO_CARGAR':
       return accion.ejemplo
+    case 'REEMPLAZAR':
+      return accion.estado
+    case 'BACKLOG_GUARDAR':
+      return { ...estado, backlog: accion.items.length > 0 ? accion.items : undefined }
+    case 'BACKLOG_DECIDIR':
+      return {
+        ...estado,
+        backlog: estado.backlog?.map((i) => (i.codigo === accion.codigo ? { ...i, decision: accion.decision } : i)),
+      }
     case 'RESTABLECER':
       return estadoInicialMatrices()
   }

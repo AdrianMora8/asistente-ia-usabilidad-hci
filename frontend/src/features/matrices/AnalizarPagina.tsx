@@ -13,6 +13,8 @@ interface Props {
   estado: EstadoMatrices
   dispatch: (accion: AccionMatrices) => void
   onIr?: (vista: VistaDestino) => void
+  /** true en la aplicación de una sola URL: no hay plan de pruebas y la dirección simple ya está en la caja principal. */
+  sinPlan?: boolean
 }
 
 type Modo = 'url' | 'navegador' | 'html'
@@ -34,9 +36,9 @@ const MODOS: { id: Modo; etiqueta: string }[] = [
 
 const textoPantallas = (n: number) => (n === 1 ? '1 pantalla' : `${n} pantallas`)
 
-export function AnalizarPagina({ estado, dispatch, onIr }: Props) {
+export function AnalizarPagina({ estado, dispatch, onIr, sinPlan = false }: Props) {
   const { dispatch: despacharSesion } = useSesion()
-  const [modo, setModo] = useState<Modo>('url')
+  const [modo, setModo] = useState<Modo>(sinPlan ? 'navegador' : 'url')
   const [url, setUrl] = useState('')
   const [html, setHtml] = useState('')
   const [renderizar, setRenderizar] = useState(false)
@@ -158,7 +160,7 @@ export function AnalizarPagina({ estado, dispatch, onIr }: Props) {
         </p>
 
         <div className="pestanas" role="group" aria-label="Origen del análisis">
-          {MODOS.map((m) => (
+          {MODOS.filter((m) => !sinPlan || m.id !== 'url').map((m) => (
             <button
               key={m.id}
               type="button"
@@ -331,7 +333,7 @@ export function AnalizarPagina({ estado, dispatch, onIr }: Props) {
             <Boton onClick={() => onIr?.('accesibilidad')}>Ver accesibilidad</Boton>
             <Boton onClick={() => onIr?.('propuesta')}>Proponer interfaz</Boton>
           </div>
-          {resumen.tareas.length > 0 ? (
+          {!sinPlan && resumen.tareas.length > 0 ? (
             <div className="importar">
               <p className="importar__texto">
                 <strong>Tareas para la prueba con personas:</strong> {resumen.tareas.map((t) => t.descripcion).join('; ')}.
@@ -408,9 +410,11 @@ export function AnalizarPagina({ estado, dispatch, onIr }: Props) {
           <Boton onClick={cargarEjemplo}>Cargar ejemplo de AutoSolución</Boton>
           {estado.ejemplo ? (
             <>
-              <Boton onClick={() => agregarTareas(TAREAS_AUTOSOLUCION)} disabled={tareasAgregadas !== null}>
-                Agregar sus tareas al plan
-              </Boton>
+              {sinPlan ? null : (
+                <Boton onClick={() => agregarTareas(TAREAS_AUTOSOLUCION)} disabled={tareasAgregadas !== null}>
+                  Agregar sus tareas al plan
+                </Boton>
+              )}
               <Boton onClick={() => dispatch({ tipo: 'RESTABLECER' })}>Quitar ejemplo</Boton>
             </>
           ) : null}

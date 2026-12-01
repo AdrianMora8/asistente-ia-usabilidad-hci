@@ -72,3 +72,9 @@
   font-weight: 600;
   color: var(--muted);
 }
+
+.analisis-rapido__avanzado > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+}

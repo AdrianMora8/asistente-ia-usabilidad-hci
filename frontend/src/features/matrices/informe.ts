@@ -1,4 +1,5 @@
 import { formatearFechaHora } from '../export/formato'
+import { ordenarBacklog } from './backlog'
 import { CRITERIOS, ETIQUETA_SEVERIDAD, HEURISTICAS, PREGUNTAS_RECORRIDO } from './datos'
 import type { Criterio, NivelSeveridad } from './datos'
 import { ETIQUETA_ESTADO_CRITERIO, pasoConProblemas, resumenAccesibilidad, resumenHeuristica, revisionDe } from './estado'
@@ -119,6 +120,24 @@ export function generarMarkdownInforme(estado: EstadoMatrices, ahora: Date, demo
       )
     }
     lineas.push('_Los prototipos son pantallas estáticas de referencia y se descargan aparte como archivos HTML._', '')
+  }
+  const historias = ordenarBacklog((estado.backlog ?? []).filter((i) => i.decision !== 'descartada'))
+  if (historias.length > 0) {
+    lineas.push('## 5. Backlog de historias de usuario', '')
+    for (const i of historias) {
+      lineas.push(
+        `### ${i.codigo} · Prioridad ${i.prioridad}${i.decision === 'aceptada' ? ' · Aceptada' : ''}`,
+        '',
+        i.historiaUsuario,
+        '',
+        '**Criterios de aceptación**',
+        ...i.criteriosAceptacion.map((c) => `- ${c}`),
+        '',
+        '**Tareas técnicas**',
+        ...i.tareasTecnicas.map((t) => `- ${t}`),
+        '',
+      )
+    }
   }
   return lineas.join('\n')
 }

@@ -89,18 +89,19 @@ Abre <http://localhost:5173>. Para ver un recorrido rápido pulsa **Cargar ejemp
 
 ## Analizar una página
 
-**Forma rápida:** en la pantalla de inicio del Asistente IA pega la dirección de la página y pulsa **Analizar y preparar todo**. La aplicación deja llenos el proyecto (nombre, objetivo, alcance y fecha, sin pisar lo que ya escribiste), las tareas, las matrices y la propuesta de interfaz, y te lleva a los resultados. No tienes que pasar por los formularios.
+**Pantalla principal.** Al abrir la aplicación solo hay una caja: pega la dirección de una página y pulsa **Analizar página**. La aplicación la revisa y muestra, en una sola pantalla de resultados, los **problemas** encontrados (con evidencia y mejora), la **accesibilidad** (WCAG 2.2), la **propuesta de interfaz**, el **backlog** de historias de usuario, la **trazabilidad** y la **exportación** (Markdown y PDF). No hay formularios de configuración ni de observaciones.
 
-**Con más control** (sitio con login, HTML pegado, varias pantallas):
+El backlog tiene una historia por problema, con criterios de aceptación y tareas técnicas; la IA las redacta y tú decides: **aceptas o descartas** cada una (las descartadas no se exportan). No inventa participantes ni resultados de pruebas: lo que sale es una revisión de expertos.
 
-1. Abre **Matrices y rediseño → Analizar página**.
-2. Elige cómo entregar la página:
-   - **Desde una dirección (URL):** páginas públicas. Marca *Renderizar con navegador* para ejecutar su JavaScript y medir contraste y tamaño de los controles, y *Permitir dirección local* para `localhost`.
-   - **Con inicio de sesión (navegador):** *Abrir navegador* muestra una ventana de Chrome o Edge; **inicias sesión tú** (la aplicación no escribe ni guarda contraseñas). *Capturar pantallas* recorre los enlaces del mismo sitio (solo navegación, sin pulsar botones ni enviar formularios) y analiza cada pantalla; los datos de las tablas se reemplazan por «[dato]». La opción *Solo la pantalla que tengo abierta* analiza una sola.
-   - **Pegar HTML:** respaldo para páginas con login (`copy(document.documentElement.outerHTML)` en la consola del navegador).
-3. Revisa lo que llenó en **Matriz heurística** y **Accesibilidad y estándares**, completa lo que no se mide solo (teclado, Gestalt) y genera la **Propuesta de interfaz**.
+El registro manual de pruebas con personas (asistente de configuración, observaciones, dashboard y cuestionario SUS) ya no aparece en la pantalla, pero sigue en el código: se abre con `http://localhost:5173/?modo=manual`.
 
-Volver a analizar una pantalla actualiza sus hallazgos automáticos; lo que editaste a mano nunca se pisa. El botón *Cargar ejemplo de AutoSolución* precarga los hallazgos de una pantalla de acceso real para recorrer el flujo sin analizar nada.
+**Con más control** (sitio con login, HTML pegado, varias pantallas): abre «Más formas de analizar» bajo la caja. En el modo manual (`?modo=manual`) está en **Matrices y rediseño → Analizar página**.
+
+- **Más opciones** (bajo la caja): *Renderizar con navegador* ejecuta el JavaScript de la página y mide contraste y tamaño de los controles; *Permitir dirección local* acepta `localhost`. Ambas solo funcionan en tu equipo.
+- **Con inicio de sesión (navegador):** *Abrir navegador* muestra una ventana de Chrome o Edge; **inicias sesión tú** (la aplicación no escribe ni guarda contraseñas). *Capturar pantallas* recorre los enlaces del mismo sitio (solo navegación, sin pulsar botones ni enviar formularios) y analiza cada pantalla; los datos de las tablas se reemplazan por «[dato]». La opción *Solo la pantalla que tengo abierta* analiza una sola.
+- **Pegar HTML:** respaldo para páginas con login (`copy(document.documentElement.outerHTML)` en la consola del navegador).
+
+Volver a analizar una pantalla actualiza sus hallazgos automáticos. El botón *Cargar ejemplo de AutoSolución* precarga los hallazgos de una pantalla de acceso real para recorrer el flujo sin analizar nada.
 
 **Seguridad.** La renderización, las direcciones locales y la ventana de navegador solo se aceptan desde el mismo equipo (conexión desde `localhost`, sin proxy y con `Host` local); en un servidor remoto se rechazan con 403 salvo `ALLOW_PRIVATE_URLS=true`. Las direcciones privadas, `localhost` y los metadatos de nube se rechazan siempre que no se pida expresamente lo contrario, y cada redirección se valida de nuevo.
 
