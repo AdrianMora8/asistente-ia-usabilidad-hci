@@ -270,7 +270,7 @@ describe('versión evaluada en las observaciones', () => {
   async function registrar(user: ReturnType<typeof userEvent.setup>, comentario: string) {
     await user.selectOptions(screen.getByLabelText('Participante'), 'P3')
     await user.selectOptions(screen.getByLabelText('Tarea'), 'T3')
-    await user.click(screen.getByLabelText('Sí'))
+    await user.click(screen.getByLabelText('Sí, sin ayuda'))
     await user.type(screen.getByLabelText('Tiempo (segundos)'), '20')
     await user.type(screen.getByLabelText('Errores'), '0')
     await user.click(screen.getByLabelText('4'))
@@ -278,17 +278,17 @@ describe('versión evaluada en las observaciones', () => {
     await user.click(screen.getByRole('button', { name: 'Guardar observación' }))
   }
 
-  it('la versión final es la predeterminada y la elegida se recuerda entre observaciones', async () => {
+  it('la versión inicial es la predeterminada y la elegida se recuerda entre observaciones', async () => {
     const user = userEvent.setup()
     montar(estadoDemo('obs')!)
-    expect(screen.getByLabelText('Versión del sistema evaluada')).toHaveValue('final')
+    expect(screen.getByLabelText('Versión del sistema evaluada')).toHaveValue('inicial')
 
-    await user.selectOptions(screen.getByLabelText('Versión del sistema evaluada'), 'inicial')
-    await registrar(user, 'Observación en la versión inicial')
-    expect(screen.getByText('Versión inicial')).toBeInTheDocument()
+    await user.selectOptions(screen.getByLabelText('Versión del sistema evaluada'), 'final')
+    await registrar(user, 'Observación en la versión final')
+    expect(screen.getByText('Versión final')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: '+ Nueva observación' }))
-    expect(screen.getByLabelText('Versión del sistema evaluada')).toHaveValue('inicial')
+    expect(screen.getByLabelText('Versión del sistema evaluada')).toHaveValue('final')
   })
 
   it('editar una observación antigua sin cambios no descarta su análisis', async () => {

@@ -2,11 +2,18 @@ import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import { Boton, Campo } from '../../components/ui'
 import { enfocarPrimerError, propsCampo } from '../../lib/campo'
-import { ESCALA_SATISFACCION, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
+import { ESCALA_SATISFACCION } from '../../lib/etiquetas'
 import { hayErrores, validarObservacion } from '../../lib/validacion'
 import type { FormularioObservacion as Formulario } from '../../lib/validacion'
 import type { DatosObservacion } from '../../state/sesion'
 import type { Observacion, Resultado, VersionEvaluada } from '../../types/contrato'
+
+/** Opciones del formulario: responden a la pregunta «¿completó la tarea?». Los valores guardados no cambian. */
+const OPCION_RESULTADO: Record<Resultado, string> = {
+  si: 'Sí, sin ayuda',
+  con_ayuda: 'Sí, con ayuda',
+  no: 'No la completó',
+}
 
 const VACIO: Formulario = {
   participanteId: '',
@@ -15,7 +22,7 @@ const VACIO: Formulario = {
   tiempoSegundos: '',
   numeroErrores: '',
   satisfaccion: '',
-  version: 'final',
+  version: 'inicial',
   comentario: '',
   problemaDetectado: '',
 }
@@ -61,7 +68,7 @@ export function FormularioObservacion({ observacion, onTerminar }: Props) {
   // Una observación nueva hereda la versión de la última registrada, para no cambiarla sin querer.
   const ultima = estado.sesion.observaciones[estado.sesion.observaciones.length - 1]
   const [form, setForm] = useState<Formulario>(() =>
-    observacion ? aFormulario(observacion) : { ...VACIO, version: ultima?.version ?? 'final' },
+    observacion ? aFormulario(observacion) : { ...VACIO, version: ultima?.version ?? 'inicial' },
   )
   const [intento, setIntento] = useState(false)
 
@@ -138,9 +145,9 @@ export function FormularioObservacion({ observacion, onTerminar }: Props) {
       </div>
 
       <fieldset className="grupo-radio">
-        <legend>Resultado de la tarea</legend>
+        <legend>¿El participante completó la tarea?</legend>
         <div className="grupo-radio__opciones">
-          {(Object.keys(ETIQUETA_RESULTADO) as Resultado[]).map((valor) => (
+          {(Object.keys(OPCION_RESULTADO) as Resultado[]).map((valor) => (
             <label key={valor} className="radio">
               <input
                 type="radio"
@@ -149,10 +156,11 @@ export function FormularioObservacion({ observacion, onTerminar }: Props) {
                 checked={form.resultado === valor}
                 onChange={() => cambiar('resultado', valor)}
               />
-              {ETIQUETA_RESULTADO[valor]}
+              {OPCION_RESULTADO[valor]}
             </label>
           ))}
         </div>
+        <p className="campo__ayuda">Elige «Sí, con ayuda» si necesitó una pista del observador.</p>
         {errores.resultado ? (
           <p className="campo__error" role="alert">
             {errores.resultado}

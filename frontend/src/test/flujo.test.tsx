@@ -68,7 +68,7 @@ describe('ejecución y análisis con IA', () => {
 
     await user.selectOptions(screen.getByLabelText('Participante'), 'P3')
     await user.selectOptions(screen.getByLabelText('Tarea'), 'T3')
-    await user.click(screen.getByLabelText('Sí'))
+    await user.click(screen.getByLabelText('Sí, sin ayuda'))
     await user.type(screen.getByLabelText('Tiempo (segundos)'), '20')
     await user.type(screen.getByLabelText('Errores'), '0')
     await user.click(screen.getByLabelText('4'))
