@@ -11,6 +11,7 @@ describe('PaginaController (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
+    process.env.GEMINI_API_KEY = '';
     const modulo = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -80,5 +81,40 @@ describe('PaginaController (e2e)', () => {
       .set('Host', 'localhost:3000')
       .expect(200);
     expect(res.body).toEqual({ abierta: false });
+  });
+
+  it('POST /ai/backlog-hallazgos devuelve una historia por hallazgo', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/ai/backlog-hallazgos')
+      .send({
+        sistema: { nombre: 'Taller' },
+        hallazgos: [
+          {
+            codigo: 'H-01',
+            heuristica: 'H3 · Control',
+            problema: 'No hay recuperación',
+            severidad: 3,
+          },
+          {
+            codigo: 'H-02',
+            heuristica: 'H10 · Ayuda',
+            problema: 'Sin ayuda',
+            severidad: 2,
+          },
+        ],
+      })
+      .expect(200);
+    expect(res.body.historias).toHaveLength(2);
+    expect(res.body.historias[0]).toMatchObject({
+      codigo: 'H-01',
+      prioridad: 'alta',
+    });
+  });
+
+  it('POST /ai/backlog-hallazgos rechaza una lista vacía', async () => {
+    await request(app.getHttpServer())
+      .post('/ai/backlog-hallazgos')
+      .send({ sistema: { nombre: 'Taller' }, hallazgos: [] })
+      .expect(400);
   });
 });

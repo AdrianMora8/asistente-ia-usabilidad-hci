@@ -52,3 +52,20 @@ export interface PropuestaParcial {
   cambios?: unknown;
   prototipo?: { titulo?: unknown; html?: unknown } | null;
 }
+
+export interface HistoriaBacklog {
+  codigo: string;
+  historiaUsuario: string;
+  criteriosAceptacion: string[];
+  tareasTecnicas: string[];
+  prioridad: Nivel;
+}
+
+export interface BacklogResultado {
+  origen: Origen;
+  historias: HistoriaBacklog[];
+}
+
+export interface BacklogParcial {
+  historias?: unknown;
+}
