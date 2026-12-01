@@ -38,6 +38,7 @@ flowchart LR
 | `GeminiService` | `gemini.service.ts` | Llama a la API de Gemini con tiempo límite y modelos de respaldo |
 | Prompt | `prompts/system-prompt.ts` | Instrucciones restrictivas: solo JSON, claves exactas, sin inventar datos |
 | Sintetizador | `mock-synthesizer.ts` | Respuesta determinista por palabras clave cuando no hay IA |
+| `PaginaModule` | `backend/src/pagina/` | Analiza una página (URL, HTML o navegador) sin IA: `POST /pagina/analizar` y `/pagina/navegador/*` |
 
 ### Contrato de la API
 
@@ -58,6 +59,19 @@ Salida (`AnalisisResultado`): `origen` (`gemini` · `mock`), `historiaUsuario`, 
 3. El frontend lo muestra en un `iframe` con `sandbox` vacío y una política CSP (`default-src 'none'`), por lo que no ejecuta scripts, no carga recursos y no envía formularios.
 
 El modo simulado (`propuesta-synthesizer.ts`) genera de forma determinista una pantalla de referencia (inicio de sesión o panel) que aplica los hallazgos: mensaje de estado, error claro, cancelar, ayuda, etiquetas, foco visible y contraste. El nombre del sistema se escapa antes de insertarlo.
+
+### Análisis de páginas (`PaginaModule`)
+
+| Pieza | Archivo | Responsabilidad |
+|---|---|---|
+| Analizador | `analizador.ts` | Lee el HTML con un analizador propio (sin dependencias) y comprueba etiquetas, `alt`, idioma, título, `viewport`, encabezados, nombres accesibles, `autocomplete`, recuperación de contraseña, regiones de estado y puntos de referencia. Cada hallazgo cita su evidencia, su heurística de Nielsen, su criterio WCAG 2.2 y su mejora. Lo que no puede medir queda «sin verificar» |
+| Descarga segura | `descarga.ts` | Solo `http`/`https`, sin credenciales en la URL, rechaza redes privadas, `localhost` y metadatos de nube, revalida cada redirección, limita a 2 MB y 12 s |
+| Navegador | `navegador.ts` | `playwright-core` con Chrome o Edge del equipo. Mide contraste y tamaño de controles dentro de la página. Con ventana visible la persona inicia sesión sola; la sesión vive en memoria y nunca se guardan contraseñas. Solo navega por enlaces `GET` del mismo sitio |
+| Servicio y controlador | `pagina.service.ts`, `pagina.controller.ts` | Mezcla los modos y exige que la petición venga del mismo equipo para renderizar, direcciones locales y navegador |
+
+`POST /pagina/analizar` recibe `url` o `html` (más `renderizar` y `permitirLocal`) y devuelve el tipo de página, la instantánea de la pantalla (menú, encabezados, campos, botones y tablas), los hallazgos, los 17 criterios WCAG con su estado, las tareas sugeridas y las advertencias. El frontend convierte el resultado en filas de las matrices (`features/matrices/analisis.ts`) sin pisar lo que la persona escribió a mano. La estructura de cada pantalla viaja en el campo opcional `estructura` de `POST /ai/propuesta-interfaz` para que el prototipo conserve su menú, tablas y botones.
+
+La vista previa de la propuesta es **navegable** cuando hay varias pantallas: el `iframe` usa `sandbox="allow-scripts"` (sin `allow-same-origin`) y una CSP que solo admite un guion por su huella SHA-256, que avisa a la página qué opción del menú se pulsó (`postMessage`, verificando el origen del mensaje). El archivo que se descarga nunca lleva ese guion.
 
 ### Flujo de una petición de análisis
 
@@ -113,7 +127,7 @@ frontend/src/
     dashboard/                 métricas, filtros y gráficos de barras (CSS)
     export/                    indicadores, Markdown, vista y descarga de PDF
     evaluacion/                cuestionario SUS y comparación entre la versión inicial y la final
-    matrices/                  matriz heurística, recorrido cognitivo, accesibilidad y propuesta de interfaz
+    matrices/                  analizar página, matriz heurística, recorrido cognitivo, accesibilidad, propuesta de interfaz y trazabilidad
   state/                       reducer de la sesión, contexto y persistencia
   services/api.ts              cliente de la API
   lib/                         validación, etiquetas y utilidades de formularios
@@ -143,7 +157,7 @@ No hay base de datos. Todo se guarda en el `localStorage` del navegador:
 | `usabilidad.sesion.v1` | Proyecto, participantes, tareas, observaciones, análisis y decisiones |
 | `usabilidad.sus.v1` | Cuestionarios SUS |
 | `usabilidad.comparacion.v1` | Contexto, limitaciones y correcciones validadas de la comparación |
-| `usabilidad.matrices.v1` | Sistema evaluado, matriz heurística, recorrido cognitivo, criterios de accesibilidad y propuesta |
+| `usabilidad.matrices.v1` | Sistema evaluado, matriz heurística, recorrido cognitivo, criterios de accesibilidad, pantallas analizadas y una propuesta por pantalla |
 
 Si los datos están dañados o el almacenamiento no está disponible, la aplicación vuelve a su estado inicial sin fallar. **Consecuencia:** borrar los datos del sitio o cambiar de navegador pierde la información, por lo que los resultados de las pruebas con usuarios deben anotarse o exportarse aparte.
 
@@ -151,5 +165,5 @@ Si los datos están dañados o el almacenamiento no está disponible, la aplicac
 
 - **Pruebas:** backend con Jest (unitarias y e2e con `supertest`) y frontend con Vitest y Testing Library (incluye accesibilidad y flujos completos). El script de contrato verifica el servidor real.
 - **Accesibilidad:** ver `docs/auditoria-accesibilidad.md`.
-- **Seguridad:** la clave de Gemini solo existe en el backend; el CORS admite solo `localhost:5173`; no hay autenticación ni límite de peticiones, por lo que **no está pensado para exponerse a internet** sin añadirlos.
+- **Seguridad:** el análisis de páginas rechaza redes privadas y solo abre el navegador desde el mismo equipo (ver `PaginaModule`); la clave de Gemini solo existe en el backend; el CORS admite solo `localhost:5173`; no hay autenticación ni límite de peticiones, por lo que **no está pensado para exponerse a internet** sin añadirlos.
 - **Fallos de servicios externos:** tiempo límite de 25 s por modelo, modelos de respaldo y respuesta simulada. En el peor caso la espera puede llegar a unos 75 s.
