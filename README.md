@@ -5,17 +5,14 @@ Parte del aplicativo *Usability Test Dashboard* y lo extiende con un asistente d
 
 ## Integrantes
 
-> Datos tomados del historial de Git. **El equipo debe confirmar los nombres completos y los usuarios de GitHub** antes de entregar.
-
 | Integrante | Usuario de GitHub | Aportes verificables en el repositorio |
 |---|---|---|
-| Adrián Mora | `AdrianMora8` (dueño del repositorio) | Convenciones de Git, backlog de producto, mapeo de la plantilla, wireframes Lo-Fi, modelos de respaldo de Gemini, corrección de móvil y verificación final |
-| Cristian | `CristianDDGA` (por confirmar) | Backend NestJS: endpoint de IA, prompt, servicio de Gemini, modo simulado y pruebas |
-| Matius Benja | (completar) | Frontend React: wizard, observaciones, edición del análisis, prototipos Mid-Fi y Hi-Fi |
-| Sebas | `Sebasjach21` (por confirmar) | Exportación a Markdown y PDF, indicadores, pruebas de integración y guion de la presentación |
-| Oscar Riofrio | (completar) | Integración de los pull requests de los sprints 2 a 4 |
+| Ango Andrango Cristian Alonso | `CristianDDGA` | Backend NestJS: endpoint de IA, prompt, servicio de Gemini, modo simulado y pruebas |
+| Jacho Ulcuango Julio Sebastian | `Sebasjach21` | Exportación a Markdown y PDF, indicadores, pruebas de integración y guion de la presentación |
+| Morales Aigaje Matias Benjamin | `MatiusJBG` | Frontend React: wizard, observaciones, edición del análisis, prototipos Mid-Fi y Hi-Fi |
+| Riofrio Mora Oscar Adrian | `AdrianMora8` (dueño del repositorio) | Convenciones de Git, backlog de producto, mapeo de la plantilla, wireframes Lo-Fi, modelos de respaldo de Gemini, corrección de móvil, integración de los pull requests de los sprints 2 a 4 y verificación final |
 
-**Docente:** Ing. José Caiza, Mg.
+**Docente:** Ing. José Rubén Caiza Caizabuano, Mg.
 
 ### Uso de asistencia de IA en el desarrollo
 
