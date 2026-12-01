@@ -1,3 +1,4 @@
+import type { EstadoNavegador, PeticionAnalisis, ResultadoAnalisis } from '../types/pagina'
 import type {
   AnalisisIA,
   AnalizarObservacionRequest,
@@ -11,7 +12,15 @@ import type {
 
 const URL_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3000'
 
-export class ErrorApi extends Error {}
+export class ErrorApi extends Error {
+  /** Campo del formulario que causó el error, si el backend lo indicó. */
+  campos?: Record<string, string>
+
+  constructor(mensaje: string, campos?: Record<string, string>) {
+    super(mensaje)
+    this.campos = campos
+  }
+}
 
 export function construirRequest(
   obs: Observacion,
@@ -95,3 +104,56 @@ export function proponerInterfaz(req: unknown): Promise<PropuestaInterfazIA> {
   return enviar<PropuestaInterfazIA>('/ai/propuesta-interfaz', req)
 }
 
+
+/** Llamadas del análisis de páginas: el backend explica en `message` qué salió mal, así que se muestra tal cual. */
+async function llamar<T>(metodo: 'GET' | 'POST', ruta: string, cuerpo?: unknown): Promise<T> {
+  let respuesta: Response
+  try {
+    respuesta = await fetch(`${URL_BASE}${ruta}`, {
+      method: metodo,
+      headers: cuerpo === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    })
+  } catch {
+    throw new ErrorApi(
+      'No se pudo conectar con el asistente. Revisa que el backend esté encendido e inténtalo de nuevo.',
+    )
+  }
+  if (!respuesta.ok) {
+    let mensaje = `El asistente respondió con un error (${respuesta.status}). Inténtalo de nuevo.`
+    let campos: Record<string, string> | undefined
+    try {
+      const datos = (await respuesta.json()) as { message?: unknown; campos?: Record<string, string> }
+      if (typeof datos.message === 'string') mensaje = datos.message
+      else if (respuesta.status === 400) mensaje = 'Los datos enviados no son válidos. Revisa los campos e inténtalo de nuevo.'
+      campos = datos.campos
+    } catch {
+      /* respuesta sin cuerpo JSON: se usa el mensaje general */
+    }
+    throw new ErrorApi(mensaje, campos)
+  }
+  return (await respuesta.json()) as T
+}
+
+export function analizarPagina(req: PeticionAnalisis): Promise<ResultadoAnalisis & { truncada: boolean }> {
+  return llamar('POST', '/pagina/analizar', req)
+}
+
+export function abrirNavegador(url: string): Promise<EstadoNavegador> {
+  return llamar('POST', '/pagina/navegador/abrir', { url })
+}
+
+export function estadoNavegador(): Promise<EstadoNavegador> {
+  return llamar('GET', '/pagina/navegador/estado')
+}
+
+export function cerrarNavegador(): Promise<EstadoNavegador> {
+  return llamar('POST', '/pagina/navegador/cerrar', {})
+}
+
+export function capturarPantallas(opciones: {
+  maxPantallas?: number
+  soloActual?: boolean
+}): Promise<{ pantallas: ResultadoAnalisis[] }> {
+  return llamar('POST', '/pagina/navegador/capturar', opciones)
+}

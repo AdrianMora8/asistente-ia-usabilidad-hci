@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Boton, Campo, Spinner } from '../../components/ui'
 import type { Observacion } from '../../types/contrato'
 import { ErrorApi, proponerInterfaz } from '../../services/api'
 import { useSesion } from '../../state/useSesion'
 import { descargarArchivo } from '../export/descargas'
 import { formatearFechaHora } from '../export/formato'
+import { describirPantalla, pantallaPorEtiqueta } from './analisis'
 import { PREGUNTAS_RECORRIDO } from './datos'
 import { construirPeticionPropuesta, hayAlgoQueProponer, pantallasConProblemas } from './estado'
-import type { AccionMatrices, EstadoMatrices } from './estado'
+import type { AccionMatrices, EstadoMatrices, PropuestaGuardada } from './estado'
 import { documentoPrototipo, nombreArchivoPrototipo } from './prototipo'
 
 interface Props {
@@ -27,36 +28,118 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
   const observaciones = esDemo ? SIN_OBSERVACIONES : sesionEstado.sesion.observaciones
   const [carga, setCarga] = useState<'reposo' | 'cargando' | 'error'>('reposo')
   const [mensaje, setMensaje] = useState('')
+  const [progreso, setProgreso] = useState('')
+  const [aviso, setAviso] = useState('')
   const [vista, setVista] = useState<Vista>('escritorio')
   const [pantallaElegida, setPantallaElegida] = useState('')
-  const [descripcion, setDescripcion] = useState('')
+  // Lo que la persona escribió en «Cómo es hoy esa pantalla»; mientras no escriba nada se usa lo que midió el análisis.
+  const [descripciones, setDescripciones] = useState<Record<string, string>>({})
+  const marco = useRef<HTMLIFrameElement>(null)
 
   // La propuesta rediseña UNA pantalla: por defecto la que tiene los problemas más graves.
   const pantallas = useMemo(() => pantallasConProblemas(estado), [estado])
   const pantalla = pantallas.includes(pantallaElegida) ? pantallaElegida : (pantallas[0] ?? '')
+  const analizadas = estado.pantallas ?? []
 
-  const peticion = useMemo(
-    () =>
-      construirPeticionPropuesta(estado, observaciones, tareas, PREGUNTAS_RECORRIDO, {
-        pantalla: pantalla || undefined,
-        descripcionPantalla: descripcion,
-      }),
-    [estado, observaciones, tareas, pantalla, descripcion],
-  )
+  const descripcionDe = (nombre: string) => {
+    const editada = descripciones[nombre]
+    if (editada !== undefined) return editada
+    const analizada = analizadas.find((p) => p.nombre === nombre)
+    return analizada ? describirPantalla(analizada.instantanea) : ''
+  }
+  const descripcion = descripcionDe(pantalla)
+
+  function peticionDe(nombre: string) {
+    return construirPeticionPropuesta(estado, observaciones, tareas, PREGUNTAS_RECORRIDO, {
+      pantalla: nombre || undefined,
+      descripcionPantalla: descripcionDe(nombre),
+    })
+  }
+
+  const peticion = peticionDe(pantalla)
   const puedeGenerar = hayAlgoQueProponer(peticion)
-  const propuesta = estado.propuesta
+  // Las propuestas guardadas antes de elegir pantalla (sin nombre) se siguen mostrando.
+  const propuesta: PropuestaGuardada | undefined =
+    (pantalla ? estado.propuestas?.[pantalla] : undefined) ?? (estado.propuesta && !estado.propuesta.pantalla ? estado.propuesta : undefined)
+  // La vista previa es navegable cuando hay varias pantallas analizadas: el menú de la propuesta lleva a la de cada pantalla.
+  const navegable = analizadas.length > 1
 
-  async function generar() {
+  async function pedir(nombre: string) {
+    const r = await proponerInterfaz(peticionDe(nombre))
+    dispatch({
+      tipo: 'PROPUESTA_GUARDAR',
+      propuesta: { ...r, pantalla: nombre || undefined, generadaEn: new Date().toISOString() },
+    })
+  }
+
+  async function generar(nombre = pantalla) {
     setCarga('cargando')
+    setAviso('')
+    setProgreso('')
     try {
-      const r = await proponerInterfaz(peticion)
-      dispatch({ tipo: 'PROPUESTA_GUARDAR', propuesta: { ...r, generadaEn: new Date().toISOString() } })
+      await pedir(nombre)
       setCarga('reposo')
     } catch (error) {
       setMensaje(error instanceof ErrorApi ? error.message : 'Ocurrió un error inesperado. Inténtalo de nuevo.')
       setCarga('error')
     }
   }
+
+  async function generarTodas() {
+    setCarga('cargando')
+    setAviso('')
+    const fallidas: string[] = []
+    for (const [i, nombre] of pantallas.entries()) {
+      setProgreso(`Generando la pantalla ${i + 1} de ${pantallas.length}: ${nombre}…`)
+      try {
+        await pedir(nombre)
+      } catch {
+        fallidas.push(nombre)
+      }
+    }
+    setProgreso('')
+    if (fallidas.length === pantallas.length) {
+      setMensaje('No se pudo generar ninguna propuesta. Revisa que el backend esté encendido e inténtalo de nuevo.')
+      setCarga('error')
+      return
+    }
+    setCarga('reposo')
+    setAviso(
+      fallidas.length === 0
+        ? `Se generaron las ${pantallas.length} propuestas. Elige la pantalla para verlas.`
+        : `Se generaron ${pantallas.length - fallidas.length} de ${pantallas.length} propuestas. Fallaron: ${fallidas.join(', ')}.`,
+    )
+  }
+
+  // El menú de la propuesta avisa qué opción se pulsó: se muestra la propuesta de esa pantalla (y se genera si falta).
+  const irA = useRef<(etiqueta: string) => void>(() => undefined)
+  function irAEtiqueta(etiqueta: string) {
+    const destino = pantallaPorEtiqueta(analizadas, etiqueta)
+    if (!destino) {
+      setAviso(`«${etiqueta}» no corresponde a ninguna pantalla analizada.`)
+      return
+    }
+    if (!pantallas.includes(destino)) {
+      setAviso(`La pantalla ${destino} no tiene problemas registrados: no hay nada que rediseñar en ella.`)
+      return
+    }
+    setAviso('')
+    setPantallaElegida(destino)
+    if (!estado.propuestas?.[destino]) void generar(destino)
+  }
+  // El oyente de mensajes se registra una sola vez y siempre llama a la versión más reciente de la función.
+  useEffect(() => {
+    irA.current = irAEtiqueta
+  })
+  useEffect(() => {
+    const alRecibir = (e: MessageEvent) => {
+      if (e.source !== marco.current?.contentWindow) return
+      const datos = e.data as { asistente?: unknown; etiqueta?: unknown } | null
+      if (datos?.asistente === 'navegar' && typeof datos.etiqueta === 'string') irA.current(datos.etiqueta.slice(0, 80))
+    }
+    window.addEventListener('message', alRecibir)
+    return () => window.removeEventListener('message', alRecibir)
+  }, [])
 
   return (
     <div className="modulo__bloque">
@@ -84,6 +167,7 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
                 {pantallas.map((p) => (
                   <option key={p} value={p}>
                     {p}
+                    {estado.propuestas?.[p] ? ' (con propuesta)' : ''}
                   </option>
                 ))}
               </select>
@@ -91,22 +175,29 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
             <Campo
               id="prop-descripcion"
               etiqueta="Cómo es hoy esa pantalla (opcional)"
-              ayuda="Por ejemplo: menú lateral oscuro, tabla de 13 columnas, filtros arriba y botones Editar y Eliminar por fila."
+              ayuda="Por ejemplo: menú lateral oscuro, tabla de 13 columnas, filtros arriba y botones Editar y Eliminar por fila. Si analizaste la página, se completa sola con lo que se encontró."
             >
               <textarea
                 id="prop-descripcion"
                 rows={3}
                 maxLength={600}
                 value={descripcion}
-                onChange={(e) => setDescripcion(e.target.value)}
+                onChange={(e) => setDescripciones((d) => ({ ...d, [pantalla]: e.target.value }))}
               />
             </Campo>
           </div>
         ) : null}
         <div className="modulo__acciones">
-          <Boton variante="ia" onClick={generar} disabled={!puedeGenerar || carga === 'cargando'}>
+          <Boton variante="ia" onClick={() => generar()} disabled={!puedeGenerar || carga === 'cargando'}>
             {propuesta ? 'Regenerar propuesta' : 'Generar propuesta con IA'}
           </Boton>
+          {pantallas.length > 1 ? (
+            <Boton onClick={generarTodas} disabled={carga === 'cargando'}>
+              {pantallas.some((p) => estado.propuestas?.[p])
+                ? `Regenerar las ${pantallas.length} pantallas`
+                : `Generar las ${pantallas.length} pantallas`}
+            </Boton>
+          ) : null}
           {!puedeGenerar ? (
             <span className="texto-suave">
               Registra al menos un problema, un criterio incumplido o una tarea con problemas.
@@ -116,15 +207,18 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
 
         {carga === 'cargando' && (
           <p className="cargando" role="status" aria-live="polite">
-            <Spinner /> Generando la propuesta…
+            <Spinner /> {progreso || 'Generando la propuesta…'}
           </p>
         )}
         {carga === 'error' && (
           <div className="alerta" role="alert">
             <p>{mensaje}</p>
-            <Boton onClick={generar}>Reintentar</Boton>
+            <Boton onClick={() => generar()}>Reintentar</Boton>
           </div>
         )}
+        <p className="texto-suave" role="status" aria-live="polite">
+          {aviso}
+        </p>
       </section>
 
       {propuesta ? (
@@ -177,15 +271,17 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
           </div>
           <div className={`prototipo__marco prototipo__marco--${vista}`}>
             <iframe
+              ref={marco}
               title={`Prototipo propuesto: ${propuesta.prototipo.titulo}`}
-              sandbox=""
-              srcDoc={documentoPrototipo(propuesta.prototipo.titulo, propuesta.prototipo.html)}
+              sandbox={navegable ? 'allow-scripts' : ''}
+              srcDoc={documentoPrototipo(propuesta.prototipo.titulo, propuesta.prototipo.html, { navegable })}
               className="prototipo__iframe"
             />
           </div>
           <p className="texto-suave">
-            La vista previa está aislada: no ejecuta scripts ni carga recursos externos, y sus enlaces y formularios no
-            funcionan.
+            {navegable
+              ? 'La vista previa está aislada: no carga recursos externos ni envía formularios. Al pulsar una opción de su menú se muestra la propuesta de esa pantalla (y se genera si falta); el resto de los enlaces no funciona.'
+              : 'La vista previa está aislada: no ejecuta scripts ni carga recursos externos, y sus enlaces y formularios no funcionan.'}
           </p>
 
           <div className="modulo__acciones">
@@ -201,7 +297,9 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
             >
               Descargar prototipo (.html)
             </Boton>
-            <Boton onClick={() => dispatch({ tipo: 'PROPUESTA_DESCARTAR' })}>Descartar propuesta</Boton>
+            <Boton onClick={() => dispatch({ tipo: 'PROPUESTA_DESCARTAR', pantalla: propuesta.pantalla })}>
+              Descartar propuesta
+            </Boton>
           </div>
         </section>
       ) : null}
