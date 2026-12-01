@@ -28,7 +28,7 @@ Backend (NestJS) + Frontend (React) + IA (Gemini o modo simulado). Todas las pru
 
 | # | Prueba | Resultado esperado | Estado |
 |---|---|---|---|
-| 13 | Abrir "Exportar hallazgos" sin hallazgos refinados | Aviso de que no hay hallazgos y acciones deshabilitadas | ✅ |
+| 13 | Abrir "Exportar Sprint Backlog" sin hallazgos refinados | Aviso de que no hay hallazgos y acciones deshabilitadas | ✅ |
 | 14 | Con 2 o más hallazgos, abrir la Vista PDF | KPIs correctos y hallazgos ordenados por severidad | ✅ |
 | 15 | "Descargar PDF" | Se descarga un PDF legible, sin hallazgos cortados entre páginas | ✅ |
 | 16 | "Imprimir" | El diálogo de impresión muestra solo el reporte | ✅ |
