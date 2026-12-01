@@ -12,6 +12,14 @@ export function validarProyecto(p: Proyecto): Errores<keyof Proyecto> {
   if (nombre.length < 3 || nombre.length > 80) {
     errores.nombre = 'Escribe el nombre del proyecto (entre 3 y 80 caracteres).'
   }
+  const objetivo = (p.objetivo ?? '').trim()
+  if (objetivo.length < 10 || objetivo.length > 300) {
+    errores.objetivo = 'Describe el objetivo de la evaluación (entre 10 y 300 caracteres).'
+  }
+  const alcance = (p.alcance ?? '').trim()
+  if (alcance.length < 10 || alcance.length > 300) {
+    errores.alcance = 'Indica el alcance: qué se evalúa y qué no (entre 10 y 300 caracteres).'
+  }
   if (!p.productOwner.trim()) errores.productOwner = 'Escribe el nombre del Product Owner.'
   if (!p.scrumMaster.trim()) errores.scrumMaster = 'Escribe el nombre del Scrum Master.'
   if (!p.fechaInicio) errores.fechaInicio = 'Selecciona la fecha de inicio.'
@@ -32,14 +40,24 @@ export function validarParticipantes(lista: Participante[]): ErroresLista {
   return { porId }
 }
 
-export function validarTareas(lista: Tarea[]): ErroresLista {
+export interface ErroresTareas extends ErroresLista {
+  /** Errores del criterio de éxito de cada tarea. */
+  criterios: Record<string, string>
+}
+
+export function validarTareas(lista: Tarea[]): ErroresTareas {
   const porId: Record<string, string> = {}
-  if (lista.length === 0) return { general: 'Agrega al menos una tarea.', porId }
+  const criterios: Record<string, string> = {}
+  if (lista.length === 0) return { general: 'Agrega al menos una tarea.', porId, criterios }
   for (const t of lista) {
     const largo = t.descripcion.trim().length
     if (largo < 5 || largo > 200) porId[t.id] = 'Describe la tarea (entre 5 y 200 caracteres).'
+    const exito = (t.criterioExito ?? '').trim().length
+    if (exito < 5 || exito > 200) {
+      criterios[t.id] = 'Define cuándo se considera lograda la tarea (entre 5 y 200 caracteres).'
+    }
   }
-  return { porId }
+  return { porId, criterios }
 }
 
 export interface FormularioObservacion {

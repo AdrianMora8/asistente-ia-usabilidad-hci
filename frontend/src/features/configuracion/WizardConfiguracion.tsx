@@ -26,7 +26,7 @@ export function WizardConfiguracion() {
       ? !hayErrores(errProyecto)
       : paso === 2
         ? !errParticipantes.general && !hayErrores(errParticipantes.porId)
-        : !errTareas.general && !hayErrores(errTareas.porId)
+        : !errTareas.general && !hayErrores(errTareas.porId) && !hayErrores(errTareas.criterios)
 
   function avanzar() {
     if (!pasoValido) {
@@ -66,15 +66,51 @@ export function WizardConfiguracion() {
         <div className="wizard__cuerpo">
           <h2 id="titulo-wizard">Datos del proyecto</h2>
           <div className="rejilla rejilla--2">
-            <Campo id="nombre" etiqueta="Nombre del proyecto" error={e.nombre}>
-              <input
-                {...propsCampo('nombre', e.nombre)}
-                value={p.nombre}
-                onChange={(ev) =>
-                  dispatch({ tipo: 'ACTUALIZAR_PROYECTO', cambios: { nombre: ev.target.value } })
-                }
-              />
-            </Campo>
+            <div className="rejilla--completa">
+              <Campo id="nombre" etiqueta="Nombre del proyecto" error={e.nombre}>
+                <input
+                  {...propsCampo('nombre', e.nombre)}
+                  value={p.nombre}
+                  onChange={(ev) =>
+                    dispatch({ tipo: 'ACTUALIZAR_PROYECTO', cambios: { nombre: ev.target.value } })
+                  }
+                />
+              </Campo>
+            </div>
+            <div className="rejilla--completa">
+              <Campo
+                id="objetivo"
+                etiqueta="Objetivo de la evaluación"
+                error={e.objetivo}
+                ayuda="La pregunta que la evaluación debe responder."
+              >
+                <textarea
+                  {...propsCampo('objetivo', e.objetivo)}
+                  rows={2}
+                  value={p.objetivo}
+                  onChange={(ev) =>
+                    dispatch({ tipo: 'ACTUALIZAR_PROYECTO', cambios: { objetivo: ev.target.value } })
+                  }
+                />
+              </Campo>
+            </div>
+            <div className="rejilla--completa">
+              <Campo
+                id="alcance"
+                etiqueta="Alcance"
+                error={e.alcance}
+                ayuda="Qué pantallas o funciones se evalúan y cuáles quedan fuera."
+              >
+                <textarea
+                  {...propsCampo('alcance', e.alcance)}
+                  rows={2}
+                  value={p.alcance}
+                  onChange={(ev) =>
+                    dispatch({ tipo: 'ACTUALIZAR_PROYECTO', cambios: { alcance: ev.target.value } })
+                  }
+                />
+              </Campo>
+            </div>
             <Campo id="fecha" etiqueta="Fecha de inicio" error={e.fechaInicio}>
               <input
                 {...propsCampo('fecha', e.fechaInicio)}
@@ -160,23 +196,40 @@ export function WizardConfiguracion() {
           <ul className="lista-editable">
             {sesion.tareas.map((tarea) => {
               const error = intento ? errTareas.porId[tarea.id] : undefined
+              const errorExito = intento ? errTareas.criterios[tarea.id] : undefined
               return (
                 <li key={tarea.id} className="fila-editable">
                   <span className="fila-editable__id">{tarea.id}</span>
-                  <Campo id={`tarea-${tarea.id}`} etiqueta={`Descripción de ${tarea.id}`} error={error}>
-                    <input
-                      {...propsCampo(`tarea-${tarea.id}`, error)}
-                      value={tarea.descripcion}
-                      placeholder="Ej. Encontrar el porcentaje de asistencia"
-                      onChange={(ev) =>
-                        dispatch({
-                          tipo: 'ACTUALIZAR_TAREA',
-                          id: tarea.id,
-                          descripcion: ev.target.value,
-                        })
-                      }
-                    />
-                  </Campo>
+                  <div className="fila-editable__campos">
+                    <Campo id={`tarea-${tarea.id}`} etiqueta={`Descripción de ${tarea.id}`} error={error}>
+                      <input
+                        {...propsCampo(`tarea-${tarea.id}`, error)}
+                        value={tarea.descripcion}
+                        placeholder="Ej. Encontrar el porcentaje de asistencia"
+                        onChange={(ev) =>
+                          dispatch({
+                            tipo: 'ACTUALIZAR_TAREA',
+                            id: tarea.id,
+                            descripcion: ev.target.value,
+                          })
+                        }
+                      />
+                    </Campo>
+                    <Campo id={`exito-${tarea.id}`} etiqueta={`Criterio de éxito de ${tarea.id}`} error={errorExito}>
+                      <input
+                        {...propsCampo(`exito-${tarea.id}`, errorExito)}
+                        value={tarea.criterioExito}
+                        placeholder="Ej. Lo encuentra sin ayuda en menos de 30 segundos"
+                        onChange={(ev) =>
+                          dispatch({
+                            tipo: 'ACTUALIZAR_TAREA',
+                            id: tarea.id,
+                            criterioExito: ev.target.value,
+                          })
+                        }
+                      />
+                    </Campo>
+                  </div>
                   <Boton
                     onClick={() => dispatch({ tipo: 'ELIMINAR_TAREA', id: tarea.id })}
                     aria-label={`Eliminar ${tarea.id}`}
