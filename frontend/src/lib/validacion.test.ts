@@ -14,19 +14,41 @@ const formValido: FormularioObservacion = {
 }
 
 describe('validación del proyecto', () => {
-  it('reporta los 4 campos cuando está vacío', () => {
-    const e = validarProyecto({ nombre: '', productOwner: '', scrumMaster: '', fechaInicio: '' })
-    expect(Object.keys(e).sort()).toEqual(['fechaInicio', 'nombre', 'productOwner', 'scrumMaster'])
+  const completo = {
+    nombre: 'Mi proyecto',
+    objetivo: 'Comprobar si se encuentra la asistencia',
+    alcance: 'Pantallas de inicio y asistencia',
+    productOwner: 'Ana',
+    scrumMaster: 'Luis',
+    fechaInicio: '2026-09-26',
+  }
+
+  it('reporta los 6 campos cuando está vacío', () => {
+    const e = validarProyecto({ nombre: '', objetivo: '', alcance: '', productOwner: '', scrumMaster: '', fechaInicio: '' })
+    expect(Object.keys(e).sort()).toEqual(['alcance', 'fechaInicio', 'nombre', 'objetivo', 'productOwner', 'scrumMaster'])
   })
 
   it('acepta un proyecto completo', () => {
-    const e = validarProyecto({ nombre: 'Mi proyecto', productOwner: 'Ana', scrumMaster: 'Luis', fechaInicio: '2026-09-26' })
-    expect(hayErrores(e)).toBe(false)
+    expect(hayErrores(validarProyecto(completo))).toBe(false)
   })
 
   it('rechaza un nombre demasiado corto', () => {
-    const e = validarProyecto({ nombre: 'ab', productOwner: 'Ana', scrumMaster: 'Luis', fechaInicio: '2026-09-26' })
+    const e = validarProyecto({ ...completo, nombre: 'ab' })
     expect(e.nombre).toBe('Escribe el nombre del proyecto (entre 3 y 80 caracteres).')
+  })
+
+  it('exige un objetivo y un alcance con suficiente detalle', () => {
+    const e = validarProyecto({ ...completo, objetivo: 'corto', alcance: '   ' })
+    expect(e.objetivo).toBe('Describe el objetivo de la evaluación (entre 10 y 300 caracteres).')
+    expect(e.alcance).toBe('Indica el alcance: qué se evalúa y qué no (entre 10 y 300 caracteres).')
+    expect(validarProyecto({ ...completo, objetivo: 'x'.repeat(301) }).objetivo).toBeDefined()
+  })
+
+  it('trata como vacíos el objetivo y el alcance de sesiones antiguas', () => {
+    const antiguo = { nombre: 'Mi proyecto', productOwner: 'Ana', scrumMaster: 'Luis', fechaInicio: '2026-09-26' } as never
+    const e = validarProyecto(antiguo)
+    expect(e.objetivo).toBeDefined()
+    expect(e.alcance).toBeDefined()
   })
 })
 
@@ -45,15 +67,25 @@ describe('validación de participantes y tareas', () => {
   })
 
   it('marca la tarea con descripción corta', () => {
-    expect(validarTareas([{ id: 'T1', descripcion: 'abc' }]).porId.T1).toBe(
+    expect(validarTareas([{ id: 'T1', descripcion: 'abc', criterioExito: 'Sin ayuda' }]).porId.T1).toBe(
       'Describe la tarea (entre 5 y 200 caracteres).',
     )
   })
 
+  it('exige el criterio de éxito de cada tarea', () => {
+    const r = validarTareas([
+      { id: 'T1', descripcion: 'Encontrar la asistencia', criterioExito: '' },
+      { id: 'T2', descripcion: 'Ver las tareas pendientes', criterioExito: 'Sin ayuda en 30 s' },
+    ])
+    expect(r.criterios.T1).toBe('Define cuándo se considera lograda la tarea (entre 5 y 200 caracteres).')
+    expect(r.criterios.T2).toBeUndefined()
+  })
+
   it('acepta tareas válidas', () => {
-    const r = validarTareas([{ id: 'T1', descripcion: 'Encontrar la asistencia' }])
+    const r = validarTareas([{ id: 'T1', descripcion: 'Encontrar la asistencia', criterioExito: 'Lo logra sin ayuda' }])
     expect(r.general).toBeUndefined()
     expect(hayErrores(r.porId)).toBe(false)
+    expect(hayErrores(r.criterios)).toBe(false)
   })
 })
 

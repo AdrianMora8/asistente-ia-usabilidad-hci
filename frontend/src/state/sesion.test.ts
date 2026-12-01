@@ -31,7 +31,12 @@ describe('reducer de la sesión', () => {
   it('agrega, actualiza y elimina tareas', () => {
     let e = reducer(estadoVacio(), { tipo: 'AGREGAR_TAREA' })
     e = reducer(e, { tipo: 'ACTUALIZAR_TAREA', id: 'T1', descripcion: 'Buscar la asistencia' })
-    expect(e.sesion.tareas[0]).toEqual({ id: 'T1', descripcion: 'Buscar la asistencia' })
+    e = reducer(e, { tipo: 'ACTUALIZAR_TAREA', id: 'T1', criterioExito: 'Lo logra sin ayuda' })
+    expect(e.sesion.tareas[0]).toEqual({
+      id: 'T1',
+      descripcion: 'Buscar la asistencia',
+      criterioExito: 'Lo logra sin ayuda',
+    })
     e = reducer(e, { tipo: 'ELIMINAR_TAREA', id: 'T1' })
     expect(e.sesion.tareas).toHaveLength(0)
   })

@@ -87,7 +87,7 @@ describe('pestaña Dashboard', () => {
     const user = userEvent.setup()
     montar()
     await user.click(screen.getByRole('button', { name: 'Dashboard' }))
-    const tabla = screen.getByRole('table')
+    const tabla = within(screen.getByRole('region', { name: 'Dashboard de resultados' })).getByRole('table')
     expect(within(tabla).getAllByRole('row')).toHaveLength(3)
   })
 

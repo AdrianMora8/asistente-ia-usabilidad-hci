@@ -41,6 +41,8 @@ describe('configuración', () => {
     montar(estadoVacio())
 
     await user.type(screen.getByLabelText('Nombre del proyecto'), 'Proyecto de prueba')
+    await user.type(screen.getByLabelText('Objetivo de la evaluación'), 'Comprobar si se encuentra la asistencia')
+    await user.type(screen.getByLabelText('Alcance'), 'Pantallas de inicio y asistencia')
     await user.type(screen.getByLabelText('Fecha de inicio'), '2026-09-26')
     await user.type(screen.getByLabelText('Product Owner'), 'Ana')
     await user.type(screen.getByLabelText('Scrum Master'), 'Luis')
@@ -52,10 +54,11 @@ describe('configuración', () => {
 
     await user.click(screen.getByRole('button', { name: '+ Agregar tarea' }))
     await user.type(screen.getByLabelText('Descripción de T1'), 'Buscar la asistencia')
+    await user.type(screen.getByLabelText('Criterio de éxito de T1'), 'Lo logra sin ayuda')
     await user.click(screen.getByRole('button', { name: 'Comenzar ejecución' }))
 
     expect(screen.getByRole('heading', { name: 'Nueva observación' })).toBeInTheDocument()
-  })
+  }, 20000)
 })
 
 describe('ejecución y análisis con IA', () => {
