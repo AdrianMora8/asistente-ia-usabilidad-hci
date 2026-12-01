@@ -1,10 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { GeminiService } from './gemini.service';
 import { sintetizarMock } from './mock-synthesizer';
 import type { AnalizarObservacionDto } from './dto/analizar-observacion.dto';
+import { sintetizarPropuesta } from './propuesta-synthesizer';
 import { sintetizarResumen } from './resumen-synthesizer';
+import { sanitizarHtml } from './sanitizar-html';
+import type { PropuestaInterfazDto } from './dto/propuesta-interfaz.dto';
 import type { ResumirEvaluacionDto } from './dto/resumir-evaluacion.dto';
-import type { AnalisisResultado, CategoriaResumen, Nivel, ResumenResultado } from './ai.types';
+import type {
+  AnalisisResultado,
+  CambioPropuesto,
+  CategoriaResumen,
+  Nivel,
+  PropuestaResultado,
+  ResumenResultado,
+} from './ai.types';
 
 const NIVELES: Nivel[] = ['alta', 'media', 'baja'];
 
@@ -39,6 +49,26 @@ function categoriasValidas(valor: unknown): CategoriaResumen[] | undefined {
     )
     .map((c) => ({ nombre: c.nombre.trim(), cantidad: c.cantidad }))
     .slice(0, 8);
+  return items.length > 0 ? items : undefined;
+}
+
+function cambiosValidos(valor: unknown): CambioPropuesto[] | undefined {
+  if (!Array.isArray(valor)) return undefined;
+  const items = valor
+    .filter(
+      (c): c is CambioPropuesto =>
+        typeof c === 'object' &&
+        c !== null &&
+        textoValido((c as CambioPropuesto).problema) !== undefined &&
+        textoValido((c as CambioPropuesto).cambio) !== undefined &&
+        textoValido((c as CambioPropuesto).principio) !== undefined,
+    )
+    .map((c) => ({
+      problema: c.problema.trim().slice(0, 300),
+      cambio: c.cambio.trim().slice(0, 400),
+      principio: c.principio.trim().slice(0, 120),
+    }))
+    .slice(0, 10);
   return items.length > 0 ? items : undefined;
 }
 
@@ -91,6 +121,35 @@ export class AiService {
       categorias: categorias ?? base.categorias,
       prioridades: prioridades ?? base.prioridades,
       recomendaciones: recomendaciones ?? base.recomendaciones,
+    };
+  }
+
+  async proponerInterfaz(dto: PropuestaInterfazDto): Promise<PropuestaResultado> {
+    const tareasConProblema = dto.tareas.filter((t) => t.resultado !== 'si');
+    if (dto.hallazgos.length === 0 && dto.criterios.length === 0 && tareasConProblema.length === 0) {
+      throw new BadRequestException('Registra al menos un hallazgo, un criterio incumplido o una tarea con problemas.');
+    }
+
+    const base = sintetizarPropuesta(dto);
+    const parcial = await this.gemini.proponer(dto);
+    if (!parcial) return base;
+
+    const resumen = textoValido(parcial.resumen);
+    const cambios = cambiosValidos(parcial.cambios);
+    const titulo = textoValido(parcial.prototipo?.titulo);
+    const htmlBruto = typeof parcial.prototipo?.html === 'string' ? parcial.prototipo.html : '';
+    const html = sanitizarHtml(htmlBruto);
+    const htmlUtil = html.length >= 200 && html.includes('<');
+    if (!resumen && !cambios && !htmlUtil) return base;
+
+    return {
+      origen: 'gemini',
+      resumen: resumen ?? base.resumen,
+      cambios: cambios ?? base.cambios,
+      prototipo: {
+        titulo: titulo ?? base.prototipo.titulo,
+        html: htmlUtil ? html : base.prototipo.html,
+      },
     };
   }
 }
