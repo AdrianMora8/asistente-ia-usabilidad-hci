@@ -38,3 +38,43 @@
   max-width: 100%;
   margin-inline: auto;
 }
+
+/* Casillas de verificación del análisis de páginas */
+.casillas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.casilla input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: var(--primary, #1f3a8a);
+}
+
+/* Entrada de un paso: la dirección de la página */
+.analisis-rapido__opciones {
+  margin: 8px 0;
+}
+
+.analisis-rapido__opciones summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.analisis-rapido__avanzado > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--muted);
+}

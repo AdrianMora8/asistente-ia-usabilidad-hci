@@ -2,14 +2,18 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { GeminiService } from './gemini.service';
 import { sintetizarMock } from './mock-synthesizer';
 import type { AnalizarObservacionDto } from './dto/analizar-observacion.dto';
+import { prioridadDe, sintetizarBacklog } from './backlog-synthesizer';
 import { sintetizarPropuesta } from './propuesta-synthesizer';
 import { sintetizarResumen } from './resumen-synthesizer';
 import { sanitizarHtml } from './sanitizar-html';
+import type { BacklogHallazgosDto } from './dto/backlog-hallazgos.dto';
 import type { PropuestaInterfazDto } from './dto/propuesta-interfaz.dto';
 import type { ResumirEvaluacionDto } from './dto/resumir-evaluacion.dto';
 import type {
   AnalisisResultado,
+  BacklogResultado,
   CambioPropuesto,
+  HistoriaBacklog,
   CategoriaResumen,
   Nivel,
   PropuestaResultado,
@@ -122,6 +126,33 @@ export class AiService {
       prioridades: prioridades ?? base.prioridades,
       recomendaciones: recomendaciones ?? base.recomendaciones,
     };
+  }
+
+  /** Una historia de usuario por hallazgo: Gemini redacta; lo que falte o llegue mal se completa con la plantilla. */
+  async generarBacklog(dto: BacklogHallazgosDto): Promise<BacklogResultado> {
+    const base = sintetizarBacklog(dto);
+    const parcial = await this.gemini.backlog(dto);
+    if (!parcial || !Array.isArray(parcial.historias)) return base;
+
+    let aportes = 0;
+    const historias: HistoriaBacklog[] = base.historias.map((h) => {
+      const de = parcial.historias as Partial<HistoriaBacklog>[];
+      const propia = de.find((x) => typeof x === 'object' && x !== null && x.codigo === h.codigo);
+      const historiaUsuario = textoValido(propia?.historiaUsuario);
+      const criteriosAceptacion = listaValida(propia?.criteriosAceptacion);
+      const tareasTecnicas = listaValida(propia?.tareasTecnicas);
+      if (!historiaUsuario && !criteriosAceptacion && !tareasTecnicas) return h;
+      aportes += 1;
+      return {
+        codigo: h.codigo,
+        historiaUsuario: historiaUsuario ?? h.historiaUsuario,
+        criteriosAceptacion: criteriosAceptacion ?? h.criteriosAceptacion,
+        tareasTecnicas: tareasTecnicas ?? h.tareasTecnicas,
+        // La prioridad sale de la severidad revisada por la persona, no de lo que diga el modelo.
+        prioridad: prioridadDe(dto.hallazgos.find((x) => x.codigo === h.codigo)?.severidad ?? 1),
+      };
+    });
+    return aportes === 0 ? base : { origen: 'gemini', historias };
   }
 
   async proponerInterfaz(dto: PropuestaInterfazDto): Promise<PropuestaResultado> {

@@ -77,6 +77,52 @@ export class TareaPropuestaDto {
   comentario!: string;
 }
 
+export class TablaEstructuraDto {
+  @IsArray()
+  @ArrayMaxSize(8)
+  @IsString({ each: true })
+  @MaxLength(60, { each: true })
+  columnas!: string[];
+}
+
+/** Cómo es hoy la pantalla (sale del análisis de la página): la propuesta conserva su menú, tablas y botones. */
+export class EstructuraPantallaDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @IsString({ each: true })
+  @MaxLength(60, { each: true })
+  menu?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8)
+  @IsString({ each: true })
+  @MaxLength(100, { each: true })
+  encabezados?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @IsString({ each: true })
+  @MaxLength(60, { each: true })
+  campos?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8)
+  @IsString({ each: true })
+  @MaxLength(60, { each: true })
+  botones?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(3)
+  @ValidateNested({ each: true })
+  @Type(() => TablaEstructuraDto)
+  tablas?: TablaEstructuraDto[];
+}
+
 export class PropuestaInterfazDto {
   @ValidateNested()
   @Type(() => SistemaDto)
@@ -93,6 +139,12 @@ export class PropuestaInterfazDto {
   @IsString()
   @MaxLength(600)
   descripcionPantalla?: string;
+
+  /** Menú, encabezados, campos, botones y tablas de la pantalla, tomados del análisis de la página. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => EstructuraPantallaDto)
+  estructura?: EstructuraPantallaDto;
 
   @IsArray()
   @ArrayMaxSize(40)

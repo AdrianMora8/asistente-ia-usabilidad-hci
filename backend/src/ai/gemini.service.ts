@@ -1,12 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SYSTEM_PROMPT } from './prompts/system-prompt';
+import { SYSTEM_PROMPT_BACKLOG } from './prompts/system-prompt-backlog';
 import { SYSTEM_PROMPT_PROPUESTA } from './prompts/system-prompt-propuesta';
 import { SYSTEM_PROMPT_RESUMEN } from './prompts/system-prompt-resumen';
 import type { AnalizarObservacionDto } from './dto/analizar-observacion.dto';
+import type { BacklogHallazgosDto } from './dto/backlog-hallazgos.dto';
 import type { PropuestaInterfazDto } from './dto/propuesta-interfaz.dto';
 import type { ResumirEvaluacionDto } from './dto/resumir-evaluacion.dto';
-import type { AnalisisParcial, PropuestaParcial, ResumenParcial } from './ai.types';
+import type { AnalisisParcial, BacklogParcial, PropuestaParcial, ResumenParcial } from './ai.types';
 
 const TIMEOUT_MS = 25000;
 const NIVELES = ['alta', 'media', 'baja'];
@@ -24,6 +26,10 @@ export class GeminiService {
 
   async resumir(dto: ResumirEvaluacionDto): Promise<ResumenParcial | null> {
     return (await this.ejecutar(this.construirCuerpoResumen(dto))) as ResumenParcial | null;
+  }
+
+  async backlog(dto: BacklogHallazgosDto): Promise<BacklogParcial | null> {
+    return (await this.ejecutar(this.construirCuerpoBacklog(dto))) as BacklogParcial | null;
   }
 
   async proponer(dto: PropuestaInterfazDto): Promise<PropuestaParcial | null> {
@@ -183,6 +189,59 @@ export class GeminiService {
     };
   }
 
+  /** Estructura de la pantalla tomada del análisis: menú, encabezados, campos, botones y tablas. */
+  private lineasEstructura(dto: PropuestaInterfazDto): string[] {
+    const e = dto.estructura;
+    if (!e) return [];
+    const partes = [
+      e.menu?.length ? `menú de navegación: ${e.menu.join(', ')}` : '',
+      e.encabezados?.length ? `encabezados: ${e.encabezados.join(' / ')}` : '',
+      e.campos?.length ? `campos: ${e.campos.join(', ')}` : '',
+      e.botones?.length ? `botones: ${e.botones.join(', ')}` : '',
+      ...(e.tablas ?? []).map((t) => `tabla con columnas: ${t.columnas.join(', ')}`),
+    ].filter(Boolean);
+    return partes.length ? [`Estructura detectada en la pantalla (conserva estos elementos): ${partes.join('; ')}`] : [];
+  }
+
+  private construirCuerpoBacklog(dto: BacklogHallazgosDto) {
+    const lineas = [
+      `Sistema evaluado: ${dto.sistema.nombre}${dto.sistema.url ? ` (${dto.sistema.url})` : ''}`,
+      '',
+      'Problemas encontrados:',
+      ...dto.hallazgos.map(
+        (h) =>
+          `${h.codigo} | ${h.heuristica} | pantalla: ${h.pantalla || 'sin indicar'} | severidad ${h.severidad}/4 | problema: ${h.problema}${h.evidencia ? ` | evidencia: ${h.evidencia}` : ''}${h.mejora ? ` | mejora sugerida: ${h.mejora}` : ''}`,
+      ),
+    ];
+    return {
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT_BACKLOG }] },
+      contents: [{ role: 'user', parts: [{ text: lineas.join('\n') }] }],
+      generationConfig: {
+        temperature: 0.2,
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            historias: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  codigo: { type: 'STRING' },
+                  historiaUsuario: { type: 'STRING' },
+                  criteriosAceptacion: { type: 'ARRAY', items: { type: 'STRING' } },
+                  tareasTecnicas: { type: 'ARRAY', items: { type: 'STRING' } },
+                },
+                required: ['codigo', 'historiaUsuario', 'criteriosAceptacion', 'tareasTecnicas'],
+              },
+            },
+          },
+          required: ['historias'],
+        },
+      },
+    };
+  }
+
   private construirCuerpoPropuesta(dto: PropuestaInterfazDto) {
     const lineas = [
       `Sistema evaluado: ${dto.sistema.nombre}${dto.sistema.url ? ` (${dto.sistema.url})` : ''}`,
@@ -190,6 +249,7 @@ export class GeminiService {
       ...(dto.descripcionPantalla
         ? [`Cómo es hoy esa pantalla (conserva esta estructura): ${dto.descripcionPantalla}`]
         : []),
+      ...this.lineasEstructura(dto),
       '',
       'Hallazgos de la evaluación heurística:',
       ...(dto.hallazgos.length === 0

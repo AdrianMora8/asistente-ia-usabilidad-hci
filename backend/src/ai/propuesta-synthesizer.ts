@@ -1,4 +1,4 @@
-import type { PropuestaInterfazDto } from './dto/propuesta-interfaz.dto';
+import type { EstructuraPantallaDto, PropuestaInterfazDto } from './dto/propuesta-interfaz.dto';
 import type { CambioPropuesto, PropuestaResultado } from './ai.types';
 
 export const HEURISTICAS: Record<number, { nombre: string; cambio: string }> = {
@@ -110,6 +110,9 @@ const ESTILOS = [
   '.error{background:#fdecea;border-left:4px solid var(--e);color:#7a1610;padding:10px 12px;border-radius:8px;margin:16px 0}',
   '.acciones{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}',
   '.rejilla{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:16px}',
+  'nav a[aria-current=page]{text-decoration:underline;font-weight:700}',
+  '.tabla{overflow-x:auto;margin-top:16px}table{width:100%;border-collapse:collapse;background:#fff}',
+  'th,td{border:1px solid #d5dae3;padding:10px 12px;text-align:left}th{background:#e8edf7}',
   '@media (max-width:480px){main{margin:12px auto}.tarjeta{padding:18px}.primario{width:100%}}',
 ].join('');
 
@@ -150,26 +153,73 @@ function htmlLogin(nombre: string, r: Rasgos): string {
   ].join('');
 }
 
-function htmlPanel(nombre: string, r: Rasgos): string {
+const MENU_POR_DEFECTO = ['Inicio', 'Servicios', 'Mi cuenta'];
+const sinTildes = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
+function htmlMenu(menu: string[], actual: string): string {
+  const objetivo = sinTildes(actual);
+  const enlaces = menu.map((etiqueta) => {
+    const clave = sinTildes(etiqueta);
+    const esActual = objetivo !== '' && (objetivo.includes(clave) || clave.includes(objetivo));
+    return `<a href="#"${esActual ? ' aria-current="page"' : ''}>${escaparHtml(etiqueta)}</a>`;
+  });
+  return `<nav aria-label="Principal">${enlaces.join('')}</nav>`;
+}
+
+function htmlTabla(columnas: string[]): string {
+  const encabezado = columnas.map((c) => `<th scope="col">${escaparHtml(c)}</th>`).join('');
+  const fila = `<tr>${columnas.map(() => '<td>[dato]</td>').join('')}</tr>`;
+  return `<div class="tabla"><table><caption class="ayuda">Los datos se muestran como ejemplo.</caption><thead><tr>${encabezado}</tr></thead><tbody>${fila}${fila}</tbody></table></div>`;
+}
+
+function htmlCampos(campos: string[]): string {
+  return [
+    '<form class="tarjeta" novalidate>',
+    ...campos.map((c, i) => {
+      const etiqueta = escaparHtml(c);
+      return `<div class="campo"><label for="c${i}">${etiqueta}</label><input id="c${i}" type="text"></div>`;
+    }),
+    '</form>',
+  ].join('');
+}
+
+function htmlPanel(nombre: string, r: Rasgos, estructura?: EstructuraPantallaDto, pantalla = ''): string {
+  const menu = estructura?.menu?.length ? estructura.menu : MENU_POR_DEFECTO;
+  const titulo = escaparHtml(estructura?.encabezados?.[0] ?? 'Panel principal');
+  const botones = estructura?.botones?.length ? estructura.botones : ['Acción principal'];
+  const tablas = (estructura?.tablas ?? []).filter((t) => t.columnas.length > 0);
+  const campos = (estructura?.campos ?? []).filter((c) => c.trim() !== '');
+  const contenido = tablas.length === 0 && campos.length === 0;
   return [
     `<style>${ESTILOS}</style>`,
     '<a class="saltar" href="#principal">Saltar al contenido</a>',
-    `<header>${nombre}<nav aria-label="Principal"><a href="#">Inicio</a><a href="#">Servicios</a><a href="#">Mi cuenta</a></nav></header>`,
+    `<header>${nombre}${htmlMenu(menu, pantalla || estructura?.encabezados?.[0] || '')}</header>`,
     '<main id="principal" class="ancho">',
-    '<h1>Panel principal</h1>',
+    `<h1>${titulo}</h1>`,
     '<p class="ayuda">Elige lo que necesitas; la acción principal está destacada.</p>',
     r.estado ? '<p class="estado" role="status">Aquí se muestra el estado de la última acción realizada.</p>' : '',
     '<form role="search" class="campo"><label for="buscar">Buscar</label>',
     '<input id="buscar" type="search" aria-describedby="buscar-ayuda">',
     '<p id="buscar-ayuda" class="ayuda">Escribe una palabra clave, por ejemplo el nombre del servicio.</p></form>',
-    '<div class="acciones"><a class="boton primario" href="#">Acción principal</a>',
+    '<div class="acciones">',
+    ...botones.map((b, i) => `<a class="boton ${i === 0 ? 'primario' : 'secundario'}" href="#">${escaparHtml(b)}</a>`),
     r.control ? '<a class="boton secundario" href="#">Volver</a>' : '',
     '</div>',
-    '<div class="rejilla">',
-    '<section class="tarjeta"><h2>Elemento de ejemplo 1</h2><p class="ayuda">Descripción breve y clara.</p></section>',
-    '<section class="tarjeta"><h2>Elemento de ejemplo 2</h2><p class="ayuda">Descripción breve y clara.</p></section>',
-    '<section class="tarjeta"><h2>Elemento de ejemplo 3</h2><p class="ayuda">Descripción breve y clara.</p></section>',
-    '</div>',
+    ...tablas.map((t) => htmlTabla(t.columnas)),
+    campos.length > 0 ? htmlCampos(campos) : '',
+    contenido
+      ? [
+          '<div class="rejilla">',
+          '<section class="tarjeta"><h2>Elemento de ejemplo 1</h2><p class="ayuda">Descripción breve y clara.</p></section>',
+          '<section class="tarjeta"><h2>Elemento de ejemplo 2</h2><p class="ayuda">Descripción breve y clara.</p></section>',
+          '<section class="tarjeta"><h2>Elemento de ejemplo 3</h2><p class="ayuda">Descripción breve y clara.</p></section>',
+          '</div>',
+        ].join('')
+      : '',
     r.ayuda ? '<p class="ayuda"><a href="#">¿Necesitas ayuda?</a> Contáctanos desde cualquier pantalla.</p>' : '',
     '</main>',
   ].join('');
@@ -223,6 +273,11 @@ export function sintetizarPropuesta(dto: PropuestaInterfazDto): PropuestaResulta
     origen: 'mock',
     resumen,
     cambios: cambios.slice(0, 10),
-    prototipo: { titulo, html: rasgos.login ? htmlLogin(nombre, rasgos) : htmlPanel(nombre, rasgos) },
+    prototipo: {
+      titulo,
+      html: rasgos.login
+        ? htmlLogin(nombre, rasgos)
+        : htmlPanel(nombre, rasgos, dto.estructura, dto.pantalla),
+    },
   };
 }

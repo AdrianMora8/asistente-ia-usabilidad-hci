@@ -1,4 +1,5 @@
 import { formatearFechaHora } from '../export/formato'
+import { ordenarBacklog } from './backlog'
 import { CRITERIOS, ETIQUETA_SEVERIDAD, HEURISTICAS, PREGUNTAS_RECORRIDO } from './datos'
 import type { Criterio, NivelSeveridad } from './datos'
 import { ETIQUETA_ESTADO_CRITERIO, pasoConProblemas, resumenAccesibilidad, resumenHeuristica, revisionDe } from './estado'
@@ -18,6 +19,22 @@ export function generarMarkdownInforme(estado: EstadoMatrices, ahora: Date, demo
   ]
   if (demo) {
     lineas.push('> **Datos de demostración:** la sesión del asistente contiene datos de ejemplo.', '')
+  }
+  if (estado.ejemplo) {
+    lineas.push('> **Ejemplo:** las matrices son el ejemplo precargado de AutoSolución, no una evaluación propia.', '')
+  }
+  if (estado.pantallas && estado.pantallas.length > 0) {
+    lineas.push(
+      '## Pantallas analizadas',
+      '',
+      '| Pantalla | Tipo | Medidas |',
+      '|---|---|---|',
+      ...estado.pantallas.map(
+        (p) =>
+          `| ${celda(p.nombre)} | ${{ login: 'Inicio de sesión', formulario: 'Formulario', generica: 'Página' }[p.tipoPagina]} | ${p.medido ? 'Contraste y tamaño de controles' : 'Solo HTML'} |`,
+      ),
+      '',
+    )
   }
 
   lineas.push(
@@ -85,22 +102,42 @@ export function generarMarkdownInforme(estado: EstadoMatrices, ahora: Date, demo
   )
 
   lineas.push('## 4. Propuesta de rediseño', '')
-  if (!estado.propuesta) {
+  const propuestas = Object.values(estado.propuestas ?? {})
+  if (propuestas.length === 0 && estado.propuesta) propuestas.push(estado.propuesta)
+  if (propuestas.length === 0) {
     lineas.push('_Aún no se generó una propuesta de interfaz._', '')
   } else {
-    const p = estado.propuesta
-    lineas.push(
-      `**${p.prototipo.titulo}** · Análisis: ${p.origen === 'gemini' ? 'Gemini' : 'Simulado'} · ${formatearFechaHora(new Date(p.generadaEn))}`,
-      '',
-      p.resumen,
-      '',
-      '| Problema detectado | Cambio en la interfaz | Principio |',
-      '|---|---|---|',
-      ...p.cambios.map((c) => `| ${celda(c.problema)} | ${celda(c.cambio)} | ${celda(c.principio)} |`),
-      '',
-      '_El prototipo es una pantalla estática de referencia y se descarga aparte como archivo HTML._',
-      '',
-    )
+    for (const p of propuestas) {
+      lineas.push(
+        `**${p.prototipo.titulo}**${p.pantalla ? ` (${p.pantalla})` : ''} · Análisis: ${p.origen === 'gemini' ? 'Gemini' : 'Simulado'} · ${formatearFechaHora(new Date(p.generadaEn))}`,
+        '',
+        p.resumen,
+        '',
+        '| Problema detectado | Cambio en la interfaz | Principio |',
+        '|---|---|---|',
+        ...p.cambios.map((c) => `| ${celda(c.problema)} | ${celda(c.cambio)} | ${celda(c.principio)} |`),
+        '',
+      )
+    }
+    lineas.push('_Los prototipos son pantallas estáticas de referencia y se descargan aparte como archivos HTML._', '')
+  }
+  const historias = ordenarBacklog((estado.backlog ?? []).filter((i) => i.decision !== 'descartada'))
+  if (historias.length > 0) {
+    lineas.push('## 5. Backlog de historias de usuario', '')
+    for (const i of historias) {
+      lineas.push(
+        `### ${i.codigo} · Prioridad ${i.prioridad}${i.decision === 'aceptada' ? ' · Aceptada' : ''}`,
+        '',
+        i.historiaUsuario,
+        '',
+        '**Criterios de aceptación**',
+        ...i.criteriosAceptacion.map((c) => `- ${c}`),
+        '',
+        '**Tareas técnicas**',
+        ...i.tareasTecnicas.map((t) => `- ${t}`),
+        '',
+      )
+    }
   }
   return lineas.join('\n')
 }

@@ -3,22 +3,26 @@ import { Boton, Campo } from '../../components/ui'
 import { useSesion } from '../../state/useSesion'
 import { descargarArchivo } from '../export/descargas'
 import { crearSlug } from '../export/formato'
+import { AnalizarPagina } from './AnalizarPagina'
 import { descartarBorrador, leerBorrador } from './desdeObservacion'
 import { generarMarkdownInforme } from './informe'
 import { MatrizAccesibilidad } from './MatrizAccesibilidad'
 import { MatrizHeuristica } from './MatrizHeuristica'
 import { PropuestaInterfaz } from './PropuestaInterfaz'
 import { RecorridoCognitivo } from './RecorridoCognitivo'
+import { Trazabilidad } from './Trazabilidad'
 import { cargarMatrices, guardarMatrices, reducerMatrices } from './estado'
 import './matrices.css'
 
-type Vista = 'heuristica' | 'recorrido' | 'accesibilidad' | 'propuesta'
+type Vista = 'analizar' | 'heuristica' | 'recorrido' | 'accesibilidad' | 'propuesta' | 'trazabilidad'
 
 const VISTAS: { id: Vista; etiqueta: string }[] = [
+  { id: 'analizar', etiqueta: 'Analizar página' },
   { id: 'heuristica', etiqueta: 'Matriz heurística' },
   { id: 'recorrido', etiqueta: 'Recorrido cognitivo' },
   { id: 'accesibilidad', etiqueta: 'Accesibilidad y estándares' },
   { id: 'propuesta', etiqueta: 'Propuesta de interfaz' },
+  { id: 'trazabilidad', etiqueta: 'Trazabilidad' },
 ]
 
 export function Matrices({ persistir = true }: { persistir?: boolean }) {
@@ -94,6 +98,10 @@ export function Matrices({ persistir = true }: { persistir?: boolean }) {
           </Campo>
         </div>
         <p className="texto-suave">No escribas aquí contraseñas ni datos personales: se guardan en este navegador y se envían a la IA.</p>
+        <p className="texto-suave">
+          ¿Quieres que la aplicación revise una página por ti? Usa la pestaña «Analizar página»: llena estas matrices con
+          lo que encuentre.
+        </p>
       </section>
 
       <div className="pestanas" role="group" aria-label="Métodos de evaluación">
@@ -110,6 +118,7 @@ export function Matrices({ persistir = true }: { persistir?: boolean }) {
         ))}
       </div>
 
+      {vista === 'analizar' && <AnalizarPagina estado={estado} dispatch={dispatch} onIr={setVista} />}
       {vista === 'heuristica' && <MatrizHeuristica
           estado={estado}
           dispatch={dispatch}
@@ -120,6 +129,7 @@ export function Matrices({ persistir = true }: { persistir?: boolean }) {
       {vista === 'recorrido' && <RecorridoCognitivo estado={estado} dispatch={dispatch} />}
       {vista === 'accesibilidad' && <MatrizAccesibilidad estado={estado} dispatch={dispatch} />}
       {vista === 'propuesta' && <PropuestaInterfaz estado={estado} dispatch={dispatch} />}
+      {vista === 'trazabilidad' && <Trazabilidad estado={estado} dispatch={dispatch} />}
     </div>
   )
 }

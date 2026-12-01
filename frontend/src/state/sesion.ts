@@ -45,6 +45,7 @@ export type Accion =
   | { tipo: 'AGREGAR_TAREA' }
   | { tipo: 'ACTUALIZAR_TAREA'; id: string; descripcion?: string; criterioExito?: string }
   | { tipo: 'ELIMINAR_TAREA'; id: string }
+  | { tipo: 'TAREAS_SUGERIDAS_AGREGAR'; tareas: { descripcion: string; criterioExito: string }[] }
   | { tipo: 'AGREGAR_OBSERVACION'; observacion: Observacion }
   | { tipo: 'SELECCIONAR'; id: string | null }
   | { tipo: 'ANALISIS_INICIO'; id: string }
@@ -171,6 +172,23 @@ export function reducer(estado: Estado, accion: Accion): Estado {
         ...estado,
         sesion: { ...estado.sesion, tareas: [...estado.sesion.tareas, { id, descripcion: '', criterioExito: '' }] },
       }
+    }
+    case 'TAREAS_SUGERIDAS_AGREGAR': {
+      // Las tareas sugeridas por el análisis de una página se suman al plan sin repetir las que ya existen.
+      const existentes = estado.sesion.tareas
+      const ids = existentes.map((t) => t.id)
+      const textos = new Set(existentes.map((t) => t.descripcion.trim().toLowerCase()))
+      const nuevas = accion.tareas.flatMap((t) => {
+        const clave = t.descripcion.trim().toLowerCase()
+        if (clave === '' || textos.has(clave)) return []
+        textos.add(clave)
+        const id = siguienteId('T', ids)
+        ids.push(id)
+        return [{ id, descripcion: t.descripcion.trim(), criterioExito: t.criterioExito.trim() }]
+      })
+      return nuevas.length === 0
+        ? estado
+        : { ...estado, sesion: { ...estado.sesion, tareas: [...existentes, ...nuevas] } }
     }
     case 'ACTUALIZAR_TAREA':
       return {

@@ -28,6 +28,9 @@ La rama `feature/sprint-5-satisfaccion-scrum` se desarrolló con asistencia de C
 | **Dashboard** | Efectividad, eficiencia, errores y satisfacción, con filtros por participante y tarea, gráficos, problemas frecuentes y decisiones sobre la IA. Incluye un **resumen global con IA** (resumen, categorías, prioridades y recomendaciones) que se puede editar o descartar |
 | **Exportación del Sprint Backlog** | Sprint Backlog priorizado (historias, tareas técnicas, prioridades y criterios de aceptación) en **Markdown** (casillas para GitHub Issues) y **PDF** con indicadores |
 | **Matrices y rediseño** | Para evaluar una interfaz externa: **matriz heurística de Nielsen**, **recorrido cognitivo**, **accesibilidad y estándares (WCAG 2.2)** y una **propuesta de interfaz con IA** (cambios justificados y prototipo de pantalla en una vista aislada). El sistema evaluado no entra en la aplicación: el equipo lo recorre y registra lo encontrado. Exporta un informe en Markdown |
+| **Analizar página** | En la pestaña «Analizar página» de Matrices y rediseño: pega una URL (o el HTML de la página, o recorre un sitio con inicio de sesión en una ventana de Chrome o Edge) y la aplicación la revisa con WCAG 2.2 y las heurísticas de Nielsen. Llena sola la matriz heurística y la de accesibilidad con la evidencia de cada problema, guarda la estructura de cada pantalla (menú, tablas, botones) y sugiere tareas para la prueba con personas. Es una revisión de expertos: no inventa participantes ni resultados |
+| **Propuesta por pantalla** | Una propuesta de interfaz por cada pantalla analizada, que conserva su menú, tablas y botones. «Generar las N pantallas» las crea todas y, con varias pantallas, el menú de la vista previa lleva a la propuesta de cada una |
+| **Trazabilidad** | Hallazgo → historia de usuario → mejora → validación. Cada mejora tiene estado y referencia (issue o commit); solo puede quedar «validada» si hay observaciones reales de la versión final |
 | **Evaluación SUS y comparación** | Cuestionario SUS (0–100) y **comparación entre la versión inicial y la final** (éxito, tiempo promedio y mediano, errores, satisfacción y SUS), con contexto, limitaciones y correcciones validadas; descargable en Markdown |
 
 **Metodología.** El equipo desarrolló el proyecto con SCRUM. Su evidencia (Product Backlog, Sprint Backlog de cada sprint, revisiones y retrospectivas) está en [docs/scrum/evidencia-scrum.md](docs/scrum/evidencia-scrum.md); no es una función de la aplicación.
@@ -62,6 +65,7 @@ copy .env.example .env
 | `backend/.env` | `GEMINI_API_KEY` | Clave de Gemini. **Vacía = modo simulado** |
 | `backend/.env` | `GEMINI_MODEL` | Modelo principal (por defecto `gemini-flash-latest`) |
 | `frontend/.env` | `VITE_API_URL` | URL del backend (por defecto `http://localhost:3000`) |
+| `backend/.env` | `ALLOW_PRIVATE_URLS` | Opcional. Con `true` el análisis de páginas acepta direcciones locales y el modo navegador desde otros equipos. Déjalo sin definir salvo que sepas lo que haces |
 
 > Los archivos `.env` están en `.gitignore`. **Nunca subas una clave real al repositorio**; los `.env.example` no la contienen.
 
@@ -83,6 +87,26 @@ npm run dev
 
 Abre <http://localhost:5173>. Para ver un recorrido rápido pulsa **Cargar ejemplo**: carga **datos de demostración**, marcados con un aviso y señalados en las exportaciones. Antes de registrar pruebas reales pulsa **Empezar con datos reales**.
 
+## Analizar una página
+
+**Pantalla principal.** Al abrir la aplicación solo hay una caja: pega la dirección de una página y pulsa **Analizar página**. La aplicación la revisa y muestra, en una sola pantalla de resultados, los **problemas** encontrados (con evidencia y mejora), la **accesibilidad** (WCAG 2.2), la **propuesta de interfaz**, el **backlog** de historias de usuario, la **trazabilidad** y la **exportación** (Markdown y PDF). No hay formularios de configuración ni de observaciones.
+
+El backlog tiene una historia por problema, con criterios de aceptación y tareas técnicas; la IA las redacta y tú decides: **aceptas o descartas** cada una (las descartadas no se exportan). No inventa participantes ni resultados de pruebas: lo que sale es una revisión de expertos.
+
+El registro manual de pruebas con personas (asistente de configuración, observaciones, dashboard y cuestionario SUS) ya no aparece en la pantalla, pero sigue en el código: se abre con `http://localhost:5173/?modo=manual`.
+
+**Con más control** (sitio con login, HTML pegado, varias pantallas): abre «Más formas de analizar» bajo la caja. En el modo manual (`?modo=manual`) está en **Matrices y rediseño → Analizar página**.
+
+- **Más opciones** (bajo la caja): *Renderizar con navegador* ejecuta el JavaScript de la página y mide contraste y tamaño de los controles; *Permitir dirección local* acepta `localhost`. Ambas solo funcionan en tu equipo.
+- **Con inicio de sesión (navegador):** *Abrir navegador* muestra una ventana de Chrome o Edge; **inicias sesión tú** (la aplicación no escribe ni guarda contraseñas). *Capturar pantallas* recorre los enlaces del mismo sitio (solo navegación, sin pulsar botones ni enviar formularios) y analiza cada pantalla; los datos de las tablas se reemplazan por «[dato]». La opción *Solo la pantalla que tengo abierta* analiza una sola.
+- **Pegar HTML:** respaldo para páginas con login (`copy(document.documentElement.outerHTML)` en la consola del navegador).
+
+Volver a analizar una pantalla actualiza sus hallazgos automáticos. El botón *Cargar ejemplo de AutoSolución* precarga los hallazgos de una pantalla de acceso real para recorrer el flujo sin analizar nada.
+
+**Seguridad.** La renderización, las direcciones locales y la ventana de navegador solo se aceptan desde el mismo equipo (conexión desde `localhost`, sin proxy y con `Host` local); en un servidor remoto se rechazan con 403 salvo `ALLOW_PRIVATE_URLS=true`. Las direcciones privadas, `localhost` y los metadatos de nube se rechazan siempre que no se pida expresamente lo contrario, y cada redirección se valida de nuevo.
+
+**Límites.** Sin navegador el análisis es estático: no mide contraste ni tamaño de controles. Requiere Google Chrome o Microsoft Edge instalados para los modos con navegador (se usa `playwright-core`, que no descarga otro navegador). Las pantallas sin problemas registrados no se rediseñan.
+
 ## Pruebas y verificación
 
 ```powershell
@@ -101,7 +125,7 @@ npm run verificar:contrato   # con el backend encendido: comprueba el contrato d
 ## Estructura del repositorio
 
 ```text
-backend/            API NestJS (AiModule: controlador, servicios, prompt, DTO)
+backend/            API NestJS (AiModule: controlador, servicios, prompt, DTO · PaginaModule: análisis de páginas y navegador)
 frontend/           Aplicación React + TypeScript (Vite)
   src/features/     configuracion, ejecucion, dashboard, export, evaluacion, matrices
   src/state/        estado de la sesión y persistencia local
@@ -128,11 +152,16 @@ docs/
 - [Guía de la exposición](docs/guia-exposicion.md): qué se hizo, relación con los temas del curso, guion de la demo y preguntas probables.
 - [Prototipos Lo-Fi / Mid-Fi / Hi-Fi](docs/diseno-fidelidades.md).
 
+## Créditos
+
+El análisis automático de páginas, la captura con navegador, la propuesta por pantalla con vista previa navegable, la trazabilidad y el ejemplo de AutoSolución se adaptaron de las ideas de [usability-test-dashboard-2](https://github.com/juANO2202/usability-test-dashboard-2) (Express + React) a esta arquitectura (NestJS + React/TypeScript) y a su diseño.
+
 ## Privacidad
 
 - Los participantes se identifican solo con un código (P1, P2…) y un perfil general; no se registran nombres.
+- Al analizar una página, la dirección y el HTML se envían solo al backend local; a Gemini solo llega, al pedir una propuesta, la estructura de la pantalla (menú, encabezados, nombres de campos y botones, columnas de tablas) y los hallazgos. Las tablas capturadas con el navegador llevan «[dato]» en lugar de datos reales.
 - A Gemini solo se envían los datos de la observación (código del participante, perfil, tarea, resultado, tiempo, errores, satisfacción y comentario). La clave vive solo en el backend.
-- Los datos de la sesión, el SUS y las matrices se guardan en el **navegador** (`localStorage`); no hay base de datos ni cuentas de usuario.
+- Los datos de la sesión, el SUS, las matrices y las pantallas analizadas se guardan en el **navegador** (`localStorage`); no hay base de datos ni cuentas de usuario.
 
 ## Limitaciones conocidas
 
