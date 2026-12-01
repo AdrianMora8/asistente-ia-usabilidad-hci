@@ -9,7 +9,7 @@ Aplicación de dos capas con **TypeScript en ambas** y un contrato de tipos que 
 ```mermaid
 flowchart LR
   subgraph Navegador["Navegador (React + Vite)"]
-    UI["Pantallas<br/>configuración · ejecución · dashboard<br/>exportación · SCRUM · SUS"]
+    UI["Pantallas<br/>configuración · ejecución · dashboard<br/>exportación · SUS · matrices"]
     Estado["Estado de la sesión<br/>(reducer + localStorage)"]
     UI <--> Estado
   end
@@ -106,13 +106,12 @@ No se realizó una comparación formal con otros proveedores; si el equipo la hi
 
 ```text
 frontend/src/
-  App.tsx                      módulos: Asistente IA · Planificación SCRUM · Evaluación SUS
+  App.tsx                      módulos: Asistente IA · Evaluación SUS · Matrices y rediseño
   features/
     configuracion/             wizard de 3 pasos
     ejecucion/                 lista, formulario, detalle, bloque y editor del análisis
     dashboard/                 métricas, filtros y gráficos de barras (CSS)
     export/                    indicadores, Markdown, vista y descarga de PDF
-    scrum/                     backlog, tablero Kanban y retrospectiva
     evaluacion/                cuestionario SUS y comparación entre la versión inicial y la final
     matrices/                  matriz heurística, recorrido cognitivo, accesibilidad y propuesta de interfaz
   state/                       reducer de la sesión, contexto y persistencia
@@ -133,7 +132,7 @@ frontend/src/
 
 - **Estado con `useReducer` y contexto**, sin librería de estado global: el dominio es pequeño y el reducer facilita las pruebas.
 - **Gráficos con CSS**, sin librería de gráficos, para no aumentar el tamaño del paquete; los valores siempre se muestran también como texto.
-- **SCRUM y SUS tienen su propio almacenamiento**, separado de la sesión del asistente, para no mezclar datos de la prueba con la gestión del proyecto.
+- **SUS y las matrices tienen su propio almacenamiento**, separado de la sesión del asistente, para no mezclar datos de las pruebas con los de la evaluación de otra interfaz.
 
 ## 6. Persistencia
 
@@ -142,7 +141,6 @@ No hay base de datos. Todo se guarda en el `localStorage` del navegador:
 | Clave | Contenido |
 |---|---|
 | `usabilidad.sesion.v1` | Proyecto, participantes, tareas, observaciones, análisis y decisiones |
-| `usabilidad.scrum.v1` | Historias, sprints, tareas del tablero y retrospectivas |
 | `usabilidad.sus.v1` | Cuestionarios SUS |
 | `usabilidad.comparacion.v1` | Contexto, limitaciones y correcciones validadas de la comparación |
 | `usabilidad.matrices.v1` | Sistema evaluado, matriz heurística, recorrido cognitivo, criterios de accesibilidad y propuesta |

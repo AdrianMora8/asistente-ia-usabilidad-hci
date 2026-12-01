@@ -81,6 +81,19 @@ const TRAZOS: Record<string, ReactNode> = {
       <rect x="13" y="13" width="7" height="7" rx="1.4" />
     </>
   ),
+  editar: (
+    <>
+      <path d="M4 20l4-1 11-11-3-3L5 16l-1 4z" />
+      <path d="M14 6l3 3" />
+    </>
+  ),
+  papelera: (
+    <>
+      <path d="M4 7h16M10 11v6M14 11v6" />
+      <path d="M6 7l1 12a1 1 0 001 1h8a1 1 0 001-1l1-12" />
+      <path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2" />
+    </>
+  ),
   cerrar: <path d="M6 6l12 12M18 6L6 18" />,
   flecha: <path d="M5 12h14M13 6l6 6-6 6" />,
 }

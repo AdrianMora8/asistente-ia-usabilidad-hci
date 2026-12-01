@@ -5,7 +5,7 @@ Documento base para la **APE 6 (Evaluación y validación)** y para el módulo d
 
 ## 1. Contexto y objetivo
 
-- **Sistema evaluado:** Asistente IA para Pruebas de Usabilidad (módulos Asistente, Dashboard, Planificación SCRUM y Evaluación SUS).
+- **Sistema evaluado:** Asistente IA para Pruebas de Usabilidad (módulos Asistente, Dashboard, Evaluación SUS y Matrices y rediseño).
 - **Objetivo:** comprobar si una persona nueva puede configurar un plan de prueba, registrar observaciones, refinar la sugerencia de la IA y exportar hallazgos sin ayuda excesiva.
 - **Criterios de la ISO 9241-11 que se miden:** efectividad, eficiencia y satisfacción.
 
@@ -26,7 +26,7 @@ Entrega las tareas una por una, sin explicar cómo se hacen. El sistema se abre 
 | T3 | Analizar la observación con la IA, editar la historia de usuario y guardarla. | La observación queda en estado "Editada". | 3 min |
 | T4 | Abrir el Dashboard e indicar la tasa de éxito y el problema más frecuente de un solo participante. | Responde con los valores correctos aplicando el filtro. | 3 min |
 | T5 | Exportar los hallazgos a Markdown y descargar el archivo. | El archivo `.md` se descarga. | 2 min |
-| T6 | En Planificación SCRUM, mover una tarea del Sprint 5 a "Terminado" e indicar el porcentaje de avance. | La tarea cambia de columna y se lee el porcentaje correcto. | 3 min |
+| T6 | En Matrices y rediseño, registrar un problema en la matriz heurística e indicar la severidad máxima de esa heurística. | El problema aparece en la tabla y la fila de la heurística muestra el valor correcto. | 3 min |
 
 Resultado de cada tarea: **Sí** (sin ayuda), **Con ayuda** (necesitó una pista) o **No** (no la completó o superó el tiempo límite).
 

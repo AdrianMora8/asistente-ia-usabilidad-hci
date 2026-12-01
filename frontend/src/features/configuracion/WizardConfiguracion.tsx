@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import type { Paso } from '../../state/sesion'
-import { Boton, Campo } from '../../components/ui'
+import { Boton, BotonIcono, Campo } from '../../components/ui'
 import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import {
   hayErrores,
@@ -171,12 +171,13 @@ export function WizardConfiguracion() {
                       }
                     />
                   </Campo>
-                  <Boton
+                  <BotonIcono
+                    icono="papelera"
+                    ayuda="Eliminar"
+                    peligro
                     onClick={() => dispatch({ tipo: 'ELIMINAR_PARTICIPANTE', id: part.id })}
-                    aria-label={`Eliminar ${part.id}`}
-                  >
-                    Eliminar
-                  </Boton>
+                    etiqueta={`Eliminar ${part.id}`}
+                  />
                 </li>
               )
             })}
@@ -230,12 +231,13 @@ export function WizardConfiguracion() {
                       />
                     </Campo>
                   </div>
-                  <Boton
+                  <BotonIcono
+                    icono="papelera"
+                    ayuda="Eliminar"
+                    peligro
                     onClick={() => dispatch({ tipo: 'ELIMINAR_TAREA', id: tarea.id })}
-                    aria-label={`Eliminar ${tarea.id}`}
-                  >
-                    Eliminar
-                  </Boton>
+                    etiqueta={`Eliminar ${tarea.id}`}
+                  />
                 </li>
               )
             })}

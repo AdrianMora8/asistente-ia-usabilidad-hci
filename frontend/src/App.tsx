@@ -10,13 +10,11 @@ import { WizardConfiguracion } from './features/configuracion/WizardConfiguracio
 import { Ejecucion } from './features/ejecucion/Ejecucion'
 import { Evaluacion } from './features/evaluacion/Evaluacion'
 import { Matrices } from './features/matrices/Matrices'
-import { Scrum } from './features/scrum/Scrum'
 
-type Modulo = 'asistente' | 'scrum' | 'evaluacion' | 'matrices'
+type Modulo = 'asistente' | 'evaluacion' | 'matrices'
 
 const MODULOS: { id: Modulo; etiqueta: string; icono: NombreIcono }[] = [
   { id: 'asistente', etiqueta: 'Asistente IA', icono: 'destellos' },
-  { id: 'scrum', etiqueta: 'Planificación SCRUM', icono: 'tablero' },
   { id: 'evaluacion', etiqueta: 'Evaluación SUS', icono: 'evaluacion' },
   { id: 'matrices', etiqueta: 'Matrices y rediseño', icono: 'matriz' },
 ]
@@ -140,9 +138,7 @@ export default function App() {
         ) : null}
 
         <main id="contenido" tabIndex={-1}>
-          {modulo === 'scrum' ? (
-            <Scrum />
-          ) : modulo === 'evaluacion' ? (
+          {modulo === 'evaluacion' ? (
             <Evaluacion />
           ) : modulo === 'matrices' ? (
             <Matrices />

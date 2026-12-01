@@ -216,7 +216,7 @@ export function Comparacion({ respuestasSus, persistir = true }: Props) {
             />
           </Campo>
         </div>
-        <div className="scrum__acciones">
+        <div className="modulo__acciones">
           <Boton variante="primario" onClick={agregar}>
             Agregar corrección
           </Boton>
@@ -228,7 +228,7 @@ export function Comparacion({ respuestasSus, persistir = true }: Props) {
         </div>
       </section>
 
-      <div className="scrum__acciones">
+      <div className="modulo__acciones">
         <Boton variante="primario" onClick={descargar}>
           Descargar comparación (.md)
         </Boton>

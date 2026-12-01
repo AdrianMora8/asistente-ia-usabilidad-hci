@@ -38,7 +38,7 @@ Hallazgos heurísticos **abiertos** y sin mejora implementada: H1 (espera de la 
 | T-19 | Evaluación con heurísticas, recorrido cognitivo y estándares; propuesta de interfaz | Módulo "Matrices y rediseño" con propuesta de IA en vista aislada | `71679a7`, `ffbd215`, `2748603`, `c7ccac3`, `cf9efb2`, `1750ccc` | Pruebas del módulo y del sanitizador |
 | T-20 | Plan de evaluación con objetivo, alcance y criterio de éxito | Campos nuevos, consulta en la ejecución y presencia en las exportaciones | `6f08ac1`, `24c5076`, `d19ddab`, `9a0c546` | Pruebas del plan |
 | T-21 | Exportar el **Sprint Backlog** en Markdown y PDF | Título, tabla de Sprint Backlog priorizado y archivos `sprint-backlog-*` | `dc104d3`, `1157c19` | Pruebas de exportación |
-| T-22 | Evidencia de SCRUM: Product Backlog y Sprint Backlog | Descarga de la evidencia desde la pestaña Planificación SCRUM | `fd3e2f1` | Pruebas de la exportación SCRUM |
+| T-22 | Evidencia de SCRUM: Product Backlog y Sprint Backlog | Documento `docs/scrum/evidencia-scrum.md` en el repositorio (el módulo se retiró de la aplicación porque SCRUM es la metodología del equipo y no una función del producto) | `fd3e2f1` | Revisión del documento |
 
 ## 3. Cómo se completa
 
