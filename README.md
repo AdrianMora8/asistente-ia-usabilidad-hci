@@ -30,9 +30,10 @@ La rama `feature/sprint-5-satisfaccion-scrum` se desarrolló con asistencia de C
 | **Asistente IA** | Por observación genera historia de usuario, criterios de aceptación, **tareas técnicas**, severidad, prioridad y recomendación. Se **acepta, edita o descarta**, y cada decisión queda registrada |
 | **Dashboard** | Efectividad, eficiencia, errores y satisfacción, con filtros por participante y tarea, gráficos, problemas frecuentes y decisiones sobre la IA. Incluye un **resumen global con IA** (resumen, categorías, prioridades y recomendaciones) que se puede editar o descartar |
 | **Exportación del Sprint Backlog** | Sprint Backlog priorizado (historias, tareas técnicas, prioridades y criterios de aceptación) en **Markdown** (casillas para GitHub Issues) y **PDF** con indicadores |
-| **Planificación SCRUM** | Product Backlog priorizado, tablero Kanban por sprint (Sprint Backlog), exportación de la evidencia en Markdown, **revisión del sprint** (entregado y pendiente), retrospectiva y comparación del cronograma de la guía con el trabajo realizado |
 | **Matrices y rediseño** | Para evaluar una interfaz externa: **matriz heurística de Nielsen**, **recorrido cognitivo**, **accesibilidad y estándares (WCAG 2.2)** y una **propuesta de interfaz con IA** (cambios justificados y prototipo de pantalla en una vista aislada). El sistema evaluado no entra en la aplicación: el equipo lo recorre y registra lo encontrado. Exporta un informe en Markdown |
 | **Evaluación SUS y comparación** | Cuestionario SUS (0–100) y **comparación entre la versión inicial y la final** (éxito, tiempo promedio y mediano, errores, satisfacción y SUS), con contexto, limitaciones y correcciones validadas; descargable en Markdown |
+
+**Metodología.** El equipo desarrolló el proyecto con SCRUM. Su evidencia (Product Backlog, Sprint Backlog de cada sprint, revisiones y retrospectivas) está en [docs/scrum/evidencia-scrum.md](docs/scrum/evidencia-scrum.md); no es una función de la aplicación.
 
 Si la IA falla o no hay clave, el sistema **sigue funcionando** con una respuesta simulada por palabras clave (se rotula "Simulado").
 
@@ -105,7 +106,7 @@ npm run verificar:contrato   # con el backend encendido: comprueba el contrato d
 ```text
 backend/            API NestJS (AiModule: controlador, servicios, prompt, DTO)
 frontend/           Aplicación React + TypeScript (Vite)
-  src/features/     configuracion, ejecucion, dashboard, export, scrum, evaluacion
+  src/features/     configuracion, ejecucion, dashboard, export, evaluacion, matrices
   src/state/        estado de la sesión y persistencia local
   scripts/          verificación del contrato frontend ↔ backend
 docs/
@@ -134,7 +135,7 @@ docs/
 
 - Los participantes se identifican solo con un código (P1, P2…) y un perfil general; no se registran nombres.
 - A Gemini solo se envían los datos de la observación (código del participante, perfil, tarea, resultado, tiempo, errores, satisfacción y comentario). La clave vive solo en el backend.
-- Los datos de la sesión, el SCRUM y el SUS se guardan en el **navegador** (`localStorage`); no hay base de datos ni cuentas de usuario.
+- Los datos de la sesión, el SUS y las matrices se guardan en el **navegador** (`localStorage`); no hay base de datos ni cuentas de usuario.
 
 ## Limitaciones conocidas
 

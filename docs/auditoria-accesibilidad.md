@@ -1,6 +1,6 @@
 # Auditoría de accesibilidad y diseño adaptativo
 
-Fecha de la revisión: 25/11/2026 · Alcance: frontend completo (asistente IA, dashboard, exportación y módulo SCRUM).
+Fecha de la revisión: 25/11/2026 · Alcance: frontend completo (asistente IA, dashboard, exportación y evaluación).
 Marco de referencia: pautas WCAG 2.2 nivel AA y los principios perceptible, operable, comprensible y robusto vistos en la unidad de accesibilidad (APE 5).
 
 ## Método
