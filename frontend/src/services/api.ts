@@ -83,3 +83,15 @@ export function construirResumenRequest(sesion: Sesion): ResumirEvaluacionReques
 export function resumirEvaluacion(req: ResumirEvaluacionRequest): Promise<ResumenIA> {
   return enviar<ResumenIA>('/ai/resumen-evaluacion', req)
 }
+
+export interface PropuestaInterfazIA {
+  origen: 'gemini' | 'mock'
+  resumen: string
+  cambios: { problema: string; cambio: string; principio: string }[]
+  prototipo: { titulo: string; html: string }
+}
+
+export function proponerInterfaz(req: unknown): Promise<PropuestaInterfazIA> {
+  return enviar<PropuestaInterfazIA>('/ai/propuesta-interfaz', req)
+}
+
