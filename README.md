@@ -143,7 +143,7 @@ docs/
 
 ## Versión evaluable
 
-- **Rama:** _(completar al integrar en la rama principal)_
-- **Etiqueta o hash del commit:** _(completar)_
+- **Rama:** `main`
+- **Etiqueta:** `v1.0.0-entrega`. Para ver su hash: `git rev-parse v1.0.0-entrega^{commit}`.
 - **Aplicativo desplegado:** no aplica; se ejecuta con las instrucciones de este documento.
 - **Prototipo:** capturas en `docs/img/` y descripción en `docs/diseno-fidelidades.md`.
