@@ -68,8 +68,7 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
   const lineas: string[] = [
     `# Sprint Backlog (borrador asistido por IA) — ${proyecto.nombre}`,
     '',
-    `- **Product Owner:** ${proyecto.productOwner}`,
-    `- **Scrum Master:** ${proyecto.scrumMaster}`,
+    ...(proyecto.equipo ?? []).filter((m) => m.rol.trim() && m.nombre.trim()).map((m) => `- **${m.rol}:** ${m.nombre}`),
     `- **Fecha de inicio:** ${formatearFechaISO(proyecto.fechaInicio)}`,
     `- **Generado:** ${formatearFechaHora(ahora)}`,
     '',

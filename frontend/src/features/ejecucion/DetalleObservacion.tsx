@@ -5,6 +5,7 @@ import { ETIQUETA_DECISION, ETIQUETA_RESULTADO } from '../../lib/etiquetas'
 import { analizarObservacion, construirRequest, ErrorApi } from '../../services/api'
 import { copiarEditable } from '../../state/sesion'
 import { formatearFechaHora } from '../export/formato'
+import { construirBorrador, guardarBorrador } from '../matrices/desdeObservacion'
 import { BloqueAnalisis } from './BloqueAnalisis'
 import { EditorAnalisis } from './EditorAnalisis'
 import { FormularioObservacion } from './FormularioObservacion'
@@ -17,7 +18,13 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
   const [editandoDatos, setEditandoDatos] = useState(false)
 
   const participante = participantes.find((p) => p.id === observacion.participanteId)
-  const tarea = tareas.find((t) => t.id === observacion.tareaId)
+  const tarea = tareas.find((t) => t.id === observacion.tareaId)
+
+  /** Lleva el problema de esta observación a la matriz heurística como borrador para confirmar. */
+  function pasarAMatriz() {
+    guardarBorrador(construirBorrador(observacion, tarea))
+    window.dispatchEvent(new CustomEvent('abrir-modulo', { detail: 'matrices' }))
+  }
 
   async function analizar() {
     dispatch({ tipo: 'ANALISIS_INICIO', id: observacion.id })
@@ -129,6 +136,7 @@ export function DetalleObservacion({ observacion }: { observacion: Observacion }
         <div className="modulo__acciones">
           <Boton onClick={() => setEditandoDatos(true)}>Editar observación</Boton>
           <Boton onClick={eliminar}>Eliminar observación</Boton>
+          <Boton onClick={pasarAMatriz}>Pasar a la matriz heurística</Boton>
         </div>
       )}
 

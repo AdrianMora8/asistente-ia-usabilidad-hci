@@ -82,6 +82,18 @@ export class PropuestaInterfazDto {
   @Type(() => SistemaDto)
   sistema!: SistemaDto;
 
+  /** Pantalla que se debe rediseñar: los hallazgos recibidos son solo de esa pantalla. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  pantalla?: string;
+
+  /** Cómo es hoy esa pantalla (estructura, menús, tablas, botones) para conservarla en el rediseño. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(600)
+  descripcionPantalla?: string;
+
   @IsArray()
   @ArrayMaxSize(40)
   @ValidateNested({ each: true })

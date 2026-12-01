@@ -18,14 +18,20 @@ describe('validación del proyecto', () => {
     nombre: 'Mi proyecto',
     objetivo: 'Comprobar si se encuentra la asistencia',
     alcance: 'Pantallas de inicio y asistencia',
-    productOwner: 'Ana',
-    scrumMaster: 'Luis',
+    equipo: [{ rol: 'QA / Tester', nombre: 'Ana' }],
     fechaInicio: '2026-09-26',
   }
 
-  it('reporta los 6 campos cuando está vacío', () => {
-    const e = validarProyecto({ nombre: '', objetivo: '', alcance: '', productOwner: '', scrumMaster: '', fechaInicio: '' })
-    expect(Object.keys(e).sort()).toEqual(['alcance', 'fechaInicio', 'nombre', 'objetivo', 'productOwner', 'scrumMaster'])
+  it('reporta los 5 campos cuando está vacío', () => {
+    const e = validarProyecto({ nombre: '', objetivo: '', alcance: '', equipo: [{ rol: '', nombre: '' }], fechaInicio: '' })
+    expect(Object.keys(e).sort()).toEqual(['alcance', 'equipo', 'fechaInicio', 'nombre', 'objetivo'])
+  })
+
+  it('ignora las filas sin nombre y exige rol a quien tiene nombre', () => {
+    expect(validarProyecto({ ...completo, equipo: [...completo.equipo, { rol: 'Desarrollador Front', nombre: '' }] }).equipo).toBeUndefined()
+    const sinRol = validarProyecto({ ...completo, equipo: [...completo.equipo, { rol: '', nombre: 'Luis' }] })
+    expect(sinRol.equipo).toBe('Escribe el rol de cada persona que agregaste.')
+    expect(validarProyecto({ ...completo, equipo: [] }).equipo).toBe('Agrega al menos un integrante con su rol y su nombre.')
   })
 
   it('acepta un proyecto completo', () => {
@@ -45,7 +51,7 @@ describe('validación del proyecto', () => {
   })
 
   it('trata como vacíos el objetivo y el alcance de sesiones antiguas', () => {
-    const antiguo = { nombre: 'Mi proyecto', productOwner: 'Ana', scrumMaster: 'Luis', fechaInicio: '2026-09-26' } as never
+    const antiguo = { nombre: 'Mi proyecto', equipo: [{ rol: 'QA / Tester', nombre: 'Ana' }], fechaInicio: '2026-09-26' } as never
     const e = validarProyecto(antiguo)
     expect(e.objetivo).toBeDefined()
     expect(e.alcance).toBeDefined()

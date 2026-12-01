@@ -130,6 +130,12 @@ describe('AiController (e2e)', () => {
       expect(res.body.cambios[0].principio).toContain('Nielsen H1');
     });
 
+    it('acepta la pantalla a rediseñar y su descripción, y rechaza textos demasiado largos', async () => {
+      await post({ ...valida, pantalla: 'Vehículos', descripcionPantalla: 'Menú lateral y tabla de vehículos' }).expect(200);
+      await post({ ...valida, pantalla: 'x'.repeat(101) }).expect(400);
+      await post({ ...valida, descripcionPantalla: 'x'.repeat(601) }).expect(400);
+    });
+
     it('rechaza una petición sin nada que atender', () => post({ ...valida, hallazgos: [] }).expect(400));
 
     it('valida el sistema y cada hallazgo', async () => {

@@ -35,14 +35,20 @@ export interface AnalisisEditable {
   recomendacion: string
 }
 
+/** Una persona del equipo con su rol (por ejemplo «QA / Tester» o «Desarrollador Front»). */
+export interface MiembroEquipo {
+  rol: string
+  nombre: string
+}
+
 export interface Proyecto {
   nombre: string
   /** Para qué se evalúa: la pregunta que la evaluación debe responder. */
   objetivo: string
   /** Qué pantallas o funciones se evalúan y cuáles quedan fuera. */
   alcance: string
-  productOwner: string
-  scrumMaster: string
+  /** Integrantes del equipo con su rol. */
+  equipo: MiembroEquipo[]
   fechaInicio: string
 }
 

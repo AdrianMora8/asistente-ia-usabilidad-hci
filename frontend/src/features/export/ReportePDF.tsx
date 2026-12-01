@@ -23,8 +23,11 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
         <p className="reporte__eyebrow">Sprint Backlog asistido por IA</p>
         <h1 className="reporte__titulo">{proyecto.nombre}</h1>
         <p className="reporte__meta">
-          Product Owner: {proyecto.productOwner} · Scrum Master: {proyecto.scrumMaster} · Inicio:{' '}
-          {formatearFechaISO(proyecto.fechaInicio)} · Generado: {formatearFechaHora(ahora)}
+          {(proyecto.equipo ?? [])
+            .filter((m) => m.rol.trim() && m.nombre.trim())
+            .map((m) => `${m.rol}: ${m.nombre}`)
+            .join(' · ')}
+          {' · '}Inicio: {formatearFechaISO(proyecto.fechaInicio)} · Generado: {formatearFechaHora(ahora)}
         </p>
       </header>
 

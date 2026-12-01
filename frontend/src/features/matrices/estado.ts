@@ -150,6 +150,10 @@ export function pasoConProblemas(p: PasoRecorrido): boolean {
 
 export interface PeticionPropuesta {
   sistema: { nombre: string; url?: string }
+  /** Pantalla que se rediseña: la propuesta solo atiende lo evaluado en ella. */
+  pantalla?: string
+  /** Cómo es hoy esa pantalla, para conservar su estructura. */
+  descripcionPantalla?: string
   hallazgos: { heuristica: string; pantalla?: string; problema: string; severidad: number; mejora?: string }[]
   criterios: { criterio: string; estado: 'parcial' | 'no_cumple'; mejora?: string }[]
   tareas: { tarea: string; resultado: Observacion['resultado']; comentario: string }[]
@@ -161,9 +165,12 @@ export function construirPeticionPropuesta(
   observaciones: Observacion[],
   tareas: Tarea[],
   preguntas: string[],
+  opciones: { pantalla?: string; descripcionPantalla?: string } = {},
 ): PeticionPropuesta {
+  const { pantalla, descripcionPantalla } = opciones
   const hallazgos = estado.heuristica
     .filter((h) => h.severidad > 0)
+    .filter((h) => !pantalla || h.pantalla === pantalla)
     .map((h) => {
       const info = HEURISTICAS.find((x) => x.id === h.heuristica)
       return {
@@ -175,7 +182,10 @@ export function construirPeticionPropuesta(
       }
     })
 
-  const delRecorrido = estado.recorrido.filter(pasoConProblemas).map((p) => {
+  const delRecorrido = estado.recorrido
+    .filter(pasoConProblemas)
+    .filter((p) => !pantalla || p.tarea === pantalla)
+    .map((p) => {
     const fallos = p.respuestas.flatMap((r, i) => (r ? [] : [preguntas[i]]))
     return {
       heuristica: 'Recorrido cognitivo',
@@ -195,6 +205,11 @@ export function construirPeticionPropuesta(
 
   const delasTareas = observaciones
     .filter((o) => o.resultado !== 'si')
+    .filter((o) => {
+      if (!pantalla) return true
+      const descripcion = tareas.find((t) => t.id === o.tareaId)?.descripcion ?? o.tareaId
+      return pantalla.includes(descripcion) || pantalla.startsWith(`${o.tareaId}:`)
+    })
     .map((o) => ({
       tarea: tareas.find((t) => t.id === o.tareaId)?.descripcion || o.tareaId,
       resultado: o.resultado,
@@ -203,10 +218,24 @@ export function construirPeticionPropuesta(
 
   return {
     sistema: { nombre: estado.sistema.nombre.trim() || 'Sistema evaluado', url: estado.sistema.url.trim() || undefined },
+    pantalla: pantalla || undefined,
+    descripcionPantalla: descripcionPantalla?.trim() || undefined,
     hallazgos: [...hallazgos, ...delRecorrido].slice(0, 40),
     criterios: criterios.slice(0, 30),
     tareas: delasTareas.slice(0, 30),
   }
+}
+
+/** Pantallas con problemas registrados, de la más grave a la menos grave: son las que se pueden rediseñar. */
+export function pantallasConProblemas(estado: EstadoMatrices): string[] {
+  const peso = new Map<string, number>()
+  for (const h of estado.heuristica) {
+    if (h.severidad > 0 && h.pantalla.trim()) peso.set(h.pantalla, (peso.get(h.pantalla) ?? 0) + h.severidad)
+  }
+  for (const p of estado.recorrido) {
+    if (pasoConProblemas(p) && p.tarea.trim()) peso.set(p.tarea, (peso.get(p.tarea) ?? 0) + 2)
+  }
+  return [...peso.entries()].sort((a, b) => b[1] - a[1]).map(([nombre]) => nombre)
 }
 
 export function hayAlgoQueProponer(p: PeticionPropuesta): boolean {

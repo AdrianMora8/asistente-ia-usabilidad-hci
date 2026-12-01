@@ -1,14 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Boton, BotonIcono, Campo } from '../../components/ui'
 import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import { claseSeveridad, ETIQUETA_SEVERIDAD, HEURISTICAS } from './datos'
 import type { NivelSeveridad } from './datos'
 import { resumenHeuristica } from './estado'
 import type { AccionMatrices, EstadoMatrices, HallazgoHeuristico } from './estado'
+import { idHallazgoDe, importables } from './desdeObservacion'
+import type { BorradorHallazgo } from './desdeObservacion'
+import type { Observacion, Tarea } from '../../types/contrato'
 
 interface Props {
   estado: EstadoMatrices
   dispatch: (accion: AccionMatrices) => void
+  /** Problema de una observación que se pasó a la matriz: llega como borrador para confirmar. */
+  borrador?: BorradorHallazgo | null
+  /** Observaciones y tareas de la sesión, para traer sus problemas a la matriz. */
+  observaciones?: Observacion[]
+  tareas?: Tarea[]
 }
 
 interface Formulario {
@@ -32,12 +40,57 @@ function validar(f: Formulario): Partial<Record<keyof Formulario, string>> {
   return e
 }
 
-export function MatrizHeuristica({ estado, dispatch }: Props) {
+function formularioDesde(b: BorradorHallazgo): Formulario {
+  return {
+    heuristica: String(b.heuristica),
+    pantalla: b.pantalla,
+    problema: b.problema,
+    severidad: String(b.severidad),
+    evidencia: b.evidencia,
+    mejora: b.mejora,
+  }
+}
+
+export function MatrizHeuristica({ estado, dispatch, borrador = null, observaciones = [], tareas = [] }: Props) {
   const [editandoId, setEditandoId] = useState<string | null>(null)
-  const [form, setForm] = useState<Formulario>(VACIO)
+  const [form, setForm] = useState<Formulario>(() => (borrador ? formularioDesde(borrador) : VACIO))
+  const [avisoBorrador, setAvisoBorrador] = useState<BorradorHallazgo | null>(borrador)
+  const seccionForm = useRef<HTMLElement>(null)
+
+  // Si llegó un borrador desde una observación, se lleva el foco al formulario para revisarlo.
+  useEffect(() => {
+    if (borrador) {
+      seccionForm.current?.scrollIntoView?.({ block: 'start' })
+      document.getElementById('mh-heuristica')?.focus()
+    }
+  }, [borrador])
   const [intento, setIntento] = useState(false)
   const errores = intento ? validar(form) : {}
   const resumen = resumenHeuristica(estado.heuristica)
+  const pendientes = importables(
+    observaciones,
+    tareas,
+    estado.heuristica.map((h) => h.id),
+  )
+  const [traidos, setTraidos] = useState<number | null>(null)
+
+  function traerDeObservaciones() {
+    for (const { observacionId, borrador: b } of pendientes.listas) {
+      dispatch({
+        tipo: 'HALLAZGO_GUARDAR',
+        hallazgo: {
+          id: idHallazgoDe(observacionId),
+          heuristica: b.heuristica,
+          pantalla: b.pantalla,
+          problema: b.problema,
+          severidad: b.severidad,
+          evidencia: b.evidencia,
+          mejora: b.mejora,
+        },
+      })
+    }
+    setTraidos(pendientes.listas.length)
+  }
   const ordenados = [...estado.heuristica].sort((a, b) => b.severidad - a.severidad)
 
   function cambiar<K extends keyof Formulario>(campo: K, valor: Formulario[K]) {
@@ -48,6 +101,7 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
     setForm(VACIO)
     setEditandoId(null)
     setIntento(false)
+    setAvisoBorrador(null)
   }
 
   function editar(h: HallazgoHeuristico) {
@@ -92,6 +146,34 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
           Recorre el sistema y registra cada problema bajo la heurística que viola. Severidad de 0 a 4: 1 cosmético, 2
           menor, 3 mayor, 4 catastrófico.
         </p>
+
+        <div className="importar">
+          <p className="importar__texto">
+            <strong>Atajo:</strong> los problemas que salieron de las observaciones se pueden traer a la matriz con su
+            heurística sugerida (por palabras del comentario). Revísalos después en la tabla.
+          </p>
+          {pendientes.listas.length > 0 ? (
+            <Boton variante="ia" onClick={traerDeObservaciones}>
+              Traer {pendientes.listas.length} {pendientes.listas.length === 1 ? 'problema' : 'problemas'} de las observaciones
+            </Boton>
+          ) : (
+            <p className="texto-suave">
+              {observaciones.length === 0
+                ? 'Aún no hay observaciones: regístralas en el módulo Asistente IA.'
+                : 'No hay problemas pendientes por traer.'}
+            </p>
+          )}
+          {pendientes.sinHeuristica > 0 ? (
+            <p className="texto-suave">
+              {pendientes.sinHeuristica}{' '}
+              {pendientes.sinHeuristica === 1 ? 'observación no permite' : 'observaciones no permiten'} sugerir una
+              heurística: pásalas una por una con el botón «Pasar a la matriz heurística» de cada observación.
+            </p>
+          ) : null}
+          <p className="texto-suave" role="status" aria-live="polite">
+            {traidos === null ? '' : `Se trajeron ${traidos} ${traidos === 1 ? 'problema' : 'problemas'} a la matriz.`}
+          </p>
+        </div>
         <div className="dashboard__tabla">
           <table>
             <thead>
@@ -184,8 +266,17 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
         )}
       </section>
 
-      <section className="tarjeta" aria-labelledby="titulo-form-heuristica">
+      <section className="tarjeta" aria-labelledby="titulo-form-heuristica" ref={seccionForm}>
         <h2 id="titulo-form-heuristica">{editandoId ? 'Editar problema' : 'Registrar un problema'}</h2>
+        {avisoBorrador ? (
+          <p className="aviso" role="note">
+            Borrador tomado de la observación <strong>{avisoBorrador.origen}</strong>.{' '}
+            {avisoBorrador.heuristicaSugerida
+              ? 'La heurística se sugirió por las palabras del comentario: confírmala o cámbiala. '
+              : 'No se pudo sugerir una heurística: elige la que corresponda. '}
+            Revisa la severidad y la mejora antes de agregar.
+          </p>
+        ) : null}
         <div className="rejilla rejilla--2">
           <Campo id="mh-heuristica" etiqueta="Heurística violada">
             <select id="mh-heuristica" value={form.heuristica} onChange={(e) => cambiar('heuristica', e.target.value)}>

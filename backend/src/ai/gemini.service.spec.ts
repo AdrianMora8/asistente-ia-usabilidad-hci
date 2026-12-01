@@ -67,6 +67,24 @@ describe('GeminiService', () => {
     expect(cuerpo.systemInstruction.parts[0].text).toContain('"tareasTecnicas"');
   });
 
+  it('pide rediseñar una sola pantalla y conservar su estructura en la propuesta de interfaz', async () => {
+    const respuesta = { resumen: 'r', cambios: [], prototipo: { titulo: 't', html: '<p>x</p>' } };
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(respuestaExitosa(JSON.stringify(respuesta)));
+    await crearServicio({ GEMINI_API_KEY: 'clave-de-prueba' }).proponer({
+      sistema: { nombre: 'Sistema' },
+      pantalla: 'Vehículos',
+      descripcionPantalla: 'Menú lateral oscuro y una tabla de 13 columnas',
+      hallazgos: [{ heuristica: 'H2', problema: 'El ícono no se entiende', severidad: 2 }],
+      criterios: [],
+      tareas: [],
+    });
+    const cuerpo = JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string);
+    const texto = cuerpo.contents[0].parts[0].text as string;
+    expect(texto).toContain('PANTALLA A REDISEÑAR (la única): Vehículos');
+    expect(texto).toContain('conserva esta estructura): Menú lateral oscuro y una tabla de 13 columnas');
+    expect(cuerpo.systemInstruction.parts[0].text).toContain('UNA SOLA PANTALLA');
+  });
+
   it('usa el modelo por defecto y el configurado', async () => {
     const fetchSpy = jest
       .spyOn(global, 'fetch')

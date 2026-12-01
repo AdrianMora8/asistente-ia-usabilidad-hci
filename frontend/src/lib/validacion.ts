@@ -20,8 +20,13 @@ export function validarProyecto(p: Proyecto): Errores<keyof Proyecto> {
   if (alcance.length < 10 || alcance.length > 300) {
     errores.alcance = 'Indica el alcance: qué se evalúa y qué no (entre 10 y 300 caracteres).'
   }
-  if (!p.productOwner.trim()) errores.productOwner = 'Escribe el nombre del Product Owner.'
-  if (!p.scrumMaster.trim()) errores.scrumMaster = 'Escribe el nombre del Scrum Master.'
+  const equipo = p.equipo ?? []
+  const completos = equipo.filter((m) => m.rol.trim() && m.nombre.trim())
+  if (equipo.some((m) => m.nombre.trim() !== '' && m.rol.trim() === '')) {
+    errores.equipo = 'Escribe el rol de cada persona que agregaste.'
+  } else if (completos.length === 0) {
+    errores.equipo = 'Agrega al menos un integrante con su rol y su nombre.'
+  }
   if (!p.fechaInicio) errores.fechaInicio = 'Selecciona la fecha de inicio.'
   return errores
 }
