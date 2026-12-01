@@ -695,3 +695,50 @@ fieldset {
 .saltar:focus {
   top: 8px;
 }
+
+/* Plan de la evaluación */
+.rejilla--completa {
+  grid-column: 1 / -1;
+}
+
+.fila-editable__campos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.plan {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+}
+
+.plan summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.plan__cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.plan dl {
+  margin: 0;
+  display: grid;
+  gap: 4px 16px;
+}
+
+.plan dt {
+  font-weight: 600;
+}
+
+.plan dd {
+  margin: 0 0 6px;
+  color: var(--muted);
+}

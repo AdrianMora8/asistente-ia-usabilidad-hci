@@ -26,6 +26,22 @@ function lineasResumenIA(r: ResumenGuardado): string[] {
   ]
 }
 
+function lineasPlan(sesion: Sesion): string[] {
+  const { proyecto } = sesion
+  const lineas: string[] = ['## Plan de la evaluación', '']
+  if (proyecto.objetivo?.trim()) lineas.push(`- **Objetivo:** ${proyecto.objetivo.trim()}`)
+  if (proyecto.alcance?.trim()) lineas.push(`- **Alcance:** ${proyecto.alcance.trim()}`)
+  lineas.push(
+    `- **Participantes:** ${sesion.participantes.map((p) => `${p.id}${p.perfil ? ` (${p.perfil})` : ''}`).join(', ') || 'sin indicar'}`,
+    '',
+    '| Tarea | Criterio de éxito |',
+    '|---|---|',
+    ...sesion.tareas.map((t) => `| ${t.id} — ${t.descripcion} | ${t.criterioExito?.trim() || '—'} |`),
+    '',
+  )
+  return lineas
+}
+
 export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): string {
   const { proyecto } = sesion
   const kpis = calcularKpis(sesion)
@@ -42,6 +58,7 @@ export function generarMarkdown(sesion: Sesion, ahora: Date = new Date()): strin
     ...(sesion.demo
       ? ['> **Datos de demostración:** este informe se generó con datos de ejemplo, no con resultados reales.', '']
       : []),
+    ...lineasPlan(sesion),
     '## Resumen',
     '',
     '| Indicador | Valor |',

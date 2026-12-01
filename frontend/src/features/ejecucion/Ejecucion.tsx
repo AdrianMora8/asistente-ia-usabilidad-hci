@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSesion } from '../../state/useSesion'
 import { Boton } from '../../components/ui'
 import { Dashboard } from '../dashboard/Dashboard'
+import { PlanEvaluacion } from './PlanEvaluacion'
 import { ExportPanel } from '../export/ExportPanel'
 import { DetalleObservacion } from './DetalleObservacion'
 import { FormularioObservacion } from './FormularioObservacion'
@@ -35,6 +36,8 @@ export function Ejecucion() {
           </Boton>
         </div>
       </div>
+
+      <PlanEvaluacion sesion={sesion} />
 
       <div className="pestanas" role="group" aria-label="Vista de ejecución">
         <button

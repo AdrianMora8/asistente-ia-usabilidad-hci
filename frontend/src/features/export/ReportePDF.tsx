@@ -27,6 +27,28 @@ export function ReportePDF({ sesion, ahora, ref }: Props) {
         </p>
       </header>
 
+      <section className="reporte__plan" aria-label="Plan de la evaluación">
+        <h2 className="reporte__seccion">Plan de la evaluación</h2>
+        {proyecto.objetivo?.trim() ? (
+          <p>
+            <strong>Objetivo:</strong> {proyecto.objetivo}
+          </p>
+        ) : null}
+        {proyecto.alcance?.trim() ? (
+          <p>
+            <strong>Alcance:</strong> {proyecto.alcance}
+          </p>
+        ) : null}
+        <ul>
+          {sesion.tareas.map((t) => (
+            <li key={t.id}>
+              {t.id} — {t.descripcion}
+              {t.criterioExito?.trim() ? ` · Éxito: ${t.criterioExito}` : ''}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {sesion.demo ? (
         <p className="reporte__demo" role="note">
           <strong>Datos de demostración:</strong> este informe se generó con datos de ejemplo, no con resultados
