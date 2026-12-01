@@ -25,7 +25,7 @@ La rama `feature/sprint-5-satisfaccion-scrum` se desarrolló con asistencia de C
 
 | Módulo | Qué hace |
 |---|---|
-| **Plan de evaluación** | Wizard de 3 pasos: proyecto, participantes codificados (P1, P2…) y guion de tareas |
+| **Plan de evaluación** | Wizard de 3 pasos: proyecto, participantes codificados (P1, P2…) y guion de tareas. Cada evaluación define su **objetivo y alcance** y el **criterio de éxito** de cada tarea; el plan se consulta durante la ejecución y se incluye en las exportaciones |
 | **Registro** | Por participante y tarea: versión evaluada, resultado, tiempo, errores, satisfacción (1–5) y comentario. Se puede editar y eliminar |
 | **Asistente IA** | Por observación genera historia de usuario, criterios de aceptación, **tareas técnicas**, severidad, prioridad y recomendación. Se **acepta, edita o descarta**, y cada decisión queda registrada |
 | **Dashboard** | Efectividad, eficiencia, errores y satisfacción, con filtros por participante y tarea, gráficos, problemas frecuentes y decisiones sobre la IA. Incluye un **resumen global con IA** (resumen, categorías, prioridades y recomendaciones) que se puede editar o descartar |
@@ -137,7 +137,7 @@ docs/
 ## Limitaciones conocidas
 
 - Los datos se guardan solo en el navegador de esa computadora: no hay copia de respaldo ni sincronización.
-- Una sola evaluación a la vez; no hay una lista de evaluaciones.
+- Una sola evaluación a la vez: la guía pide crear y consultar varias y esta versión solo maneja una (se reinicia la sesión para empezar otra).
 - No hay autenticación, límite de peticiones ni despliegue en producción; el CORS del backend está fijo a `localhost:5173`.
 - El resumen global usa como máximo las primeras 50 observaciones.
 
