@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Boton, Campo } from '../../components/ui'
+import { Boton, BotonIcono, Campo } from '../../components/ui'
 import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import { PREGUNTAS_RECORRIDO } from './datos'
 import { pasoConProblemas } from './estado'
@@ -100,14 +100,15 @@ export function RecorridoCognitivo({ estado, dispatch }: Props) {
                     ))}
                     <td>{p.observacion || '—'}</td>
                     <td>
-                      <Boton
-                        aria-label={`Eliminar el paso «${p.paso}»`}
+                      <BotonIcono
+                        icono="papelera"
+                        ayuda="Eliminar"
+                        peligro
+                        etiqueta={`Eliminar el paso «${p.paso}»`}
                         onClick={() => {
                           if (window.confirm('¿Eliminar este paso?')) dispatch({ tipo: 'PASO_ELIMINAR', id: p.id })
                         }}
-                      >
-                        Eliminar
-                      </Boton>
+                      />
                     </td>
                   </tr>
                 ))}

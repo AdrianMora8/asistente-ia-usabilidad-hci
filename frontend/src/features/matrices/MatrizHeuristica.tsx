@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Boton, Campo } from '../../components/ui'
+import { Boton, BotonIcono, Campo } from '../../components/ui'
 import { enfocarPrimerError, propsCampo } from '../../lib/campo'
 import { claseSeveridad, ETIQUETA_SEVERIDAD, HEURISTICAS } from './datos'
 import type { NivelSeveridad } from './datos'
@@ -156,19 +156,25 @@ export function MatrizHeuristica({ estado, dispatch }: Props) {
                       <span className={`chip ${claseSeveridad(h.severidad)}`}>{ETIQUETA_SEVERIDAD[h.severidad]}</span>
                     </td>
                     <td>{h.mejora || '—'}</td>
-                    <td className="modulo__acciones-fila">
-                      <Boton onClick={() => editar(h)} aria-label={`Editar el problema de H${h.heuristica}: ${h.problema}`}>
-                        Editar
-                      </Boton>
-                      <Boton
-                        aria-label={`Eliminar el problema de H${h.heuristica}: ${h.problema}`}
+                    <td>
+                      <div className="modulo__acciones-fila">
+                      <BotonIcono
+                        icono="editar"
+                        ayuda="Editar"
+                        etiqueta={`Editar el problema de H${h.heuristica}: ${h.problema}`}
+                        onClick={() => editar(h)}
+                      />
+                      <BotonIcono
+                        icono="papelera"
+                        ayuda="Eliminar"
+                        peligro
+                        etiqueta={`Eliminar el problema de H${h.heuristica}: ${h.problema}`}
                         onClick={() => {
                           if (window.confirm('¿Eliminar este problema?')) dispatch({ tipo: 'HALLAZGO_ELIMINAR', id: h.id })
                           if (editandoId === h.id) limpiar()
                         }}
-                      >
-                        Eliminar
-                      </Boton>
+                      />
+                      </div>
                     </td>
                   </tr>
                 ))}

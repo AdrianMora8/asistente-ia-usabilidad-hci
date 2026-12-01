@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Boton, Campo } from '../../components/ui'
+import { Boton, BotonIcono, Campo } from '../../components/ui'
 import { enfocarPrimerError } from '../../lib/campo'
 import {
   cargarSus,
@@ -215,16 +215,17 @@ export function Evaluacion({ persistir = true }: { persistir?: boolean }) {
                       <td>{puntaje}</td>
                       <td>{interpretarSus(puntaje)}</td>
                       <td>
-                        <Boton
-                          aria-label={`Eliminar el cuestionario de ${r.participante}`}
+                        <BotonIcono
+                          icono="papelera"
+                          ayuda="Eliminar"
+                          peligro
+                          etiqueta={`Eliminar el cuestionario de ${r.participante}`}
                           onClick={() => {
                             if (window.confirm('¿Eliminar este cuestionario?')) {
                               setLista((actual) => actual.filter((x) => x.id !== r.id))
                             }
                           }}
-                        >
-                          Eliminar
-                        </Boton>
+                        />
                       </td>
                     </tr>
                   )

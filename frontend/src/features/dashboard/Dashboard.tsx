@@ -12,6 +12,7 @@ import {
   SIN_FILTRO,
 } from './metricas'
 import type { Filtro } from './metricas'
+import { ColumnasPorTarea, DonutResultados, SatisfaccionPorTarea } from './Graficos'
 import { ResumenIA } from './ResumenIA'
 import './dashboard.css'
 
@@ -143,9 +144,29 @@ export function Dashboard({ sesion }: { sesion: Sesion }) {
             </div>
           </dl>
 
+          <h3>Vista gráfica</h3>
+          <div className="graficos">
+            <DonutResultados resultados={resultados} total={total} tasaExito={kpis.tasaExito} />
+            <ColumnasPorTarea
+              filas={filas}
+              titulo="Tiempo promedio por tarea"
+              unidad="s"
+              valor={(f) => f.tiempoPromedio}
+              color="linear-gradient(180deg, #6366f1, #3730a3)"
+            />
+            <ColumnasPorTarea
+              filas={filas}
+              titulo="Errores por tarea"
+              unidad="err."
+              valor={(f) => f.errores}
+              color="linear-gradient(180deg, #f87171, #b3261e)"
+            />
+            <SatisfaccionPorTarea filas={filas} />
+          </div>
+
           <div className="dashboard__rejilla">
             <div>
-              <h3>Resultado de las tareas</h3>
+              <h3>Detalle de los resultados</h3>
               <ul className="barras">
                 {(Object.keys(ETIQUETA_RESULTADO) as Resultado[]).map((r) => (
                   <Barra key={r} etiqueta={ETIQUETA_RESULTADO[r]} valor={resultados[r]} total={total} clase={r} />

@@ -404,3 +404,54 @@ html:not(.midfi) .estado-vacio {
     font-size: 1.6rem;
   }
 }
+
+/* Botones de icono para las acciones de las tablas */
+.btn-icono {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 12px;
+  border: 1px solid rgba(124, 119, 220, 0.4);
+  background: #ffffff;
+  color: #3730a3;
+  cursor: pointer;
+  transition: transform 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.btn-icono:hover {
+  background: #eeedff;
+  border-color: #4f46e5;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(55, 48, 163, 0.18);
+}
+
+.btn-icono--peligro {
+  color: #b3261e;
+  border-color: rgba(179, 38, 30, 0.35);
+}
+
+.btn-icono--peligro:hover {
+  background: #fdeceb;
+  border-color: #b3261e;
+  box-shadow: 0 4px 10px rgba(179, 38, 30, 0.2);
+}
+
+.btn-icono:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+.modulo__acciones-fila {
+  flex-wrap: nowrap;
+  min-width: 96px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-icono {
+    transition: none;
+  }
+}
