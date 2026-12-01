@@ -9,6 +9,7 @@ import { Boton } from './components/ui'
 import { WizardConfiguracion } from './features/configuracion/WizardConfiguracion'
 import { Ejecucion } from './features/ejecucion/Ejecucion'
 import { Evaluacion } from './features/evaluacion/Evaluacion'
+import { AnalisisRapido } from './features/matrices/AnalisisRapido'
 import { Matrices } from './features/matrices/Matrices'
 
 type Modulo = 'asistente' | 'evaluacion' | 'matrices'
@@ -153,7 +154,10 @@ export default function App() {
           ) : modulo === 'matrices' ? (
             <Matrices />
           ) : estado.fase === 'configuracion' ? (
-            <WizardConfiguracion />
+            <>
+              {estado.paso === 1 ? <AnalisisRapido /> : null}
+              <WizardConfiguracion />
+            </>
           ) : (
             <Ejecucion />
           )}

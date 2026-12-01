@@ -89,6 +89,10 @@ Abre <http://localhost:5173>. Para ver un recorrido rápido pulsa **Cargar ejemp
 
 ## Analizar una página
 
+**Forma rápida:** en la pantalla de inicio del Asistente IA pega la dirección de la página y pulsa **Analizar y preparar todo**. La aplicación deja llenos el proyecto (nombre, objetivo, alcance y fecha, sin pisar lo que ya escribiste), las tareas, las matrices y la propuesta de interfaz, y te lleva a los resultados. No tienes que pasar por los formularios.
+
+**Con más control** (sitio con login, HTML pegado, varias pantallas):
+
 1. Abre **Matrices y rediseño → Analizar página**.
 2. Elige cómo entregar la página:
    - **Desde una dirección (URL):** páginas públicas. Marca *Renderizar con navegador* para ejecutar su JavaScript y medir contraste y tamaño de los controles, y *Permitir dirección local* para `localhost`.
