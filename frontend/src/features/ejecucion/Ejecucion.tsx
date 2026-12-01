@@ -32,7 +32,7 @@ export function Ejecucion() {
             Volver a configuración
           </Boton>
           <Boton variante="primario" onClick={() => setExportAbierto(true)}>
-            Exportar hallazgos
+            Exportar Sprint Backlog
           </Boton>
         </div>
       </div>
