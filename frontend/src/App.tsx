@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSesion } from './state/useSesion'
 import { Ayuda } from './components/Ayuda'
 import { Bienvenida } from './components/Bienvenida'
@@ -33,6 +33,16 @@ export default function App() {
   const { estado, dispatch } = useSesion()
   const [modulo, setModulo] = useState<Modulo>('asistente')
   const [ayudaAbierta, setAyudaAbierta] = useState(false)
+
+  // Otras pantallas piden cambiar de módulo con este evento (por ejemplo, pasar una observación a las matrices).
+  useEffect(() => {
+    const abrir = (e: Event) => {
+      const destino = (e as CustomEvent<string>).detail
+      if (MODULOS.some((m) => m.id === destino)) setModulo(destino as Modulo)
+    }
+    window.addEventListener('abrir-modulo', abrir)
+    return () => window.removeEventListener('abrir-modulo', abrir)
+  }, [])
   // La guía de bienvenida se ofrece solo a quien llega con la sesión vacía y no la ocultó antes.
   const [guiaVisible, setGuiaVisible] = useState(
     () => estado.sesion.observaciones.length === 0 && estado.sesion.proyecto.nombre.trim() === '' && !guiaOculta(),

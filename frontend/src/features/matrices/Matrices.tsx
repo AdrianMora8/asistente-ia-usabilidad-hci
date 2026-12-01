@@ -3,6 +3,7 @@ import { Boton, Campo } from '../../components/ui'
 import { useSesion } from '../../state/useSesion'
 import { descargarArchivo } from '../export/descargas'
 import { crearSlug } from '../export/formato'
+import { descartarBorrador, leerBorrador } from './desdeObservacion'
 import { generarMarkdownInforme } from './informe'
 import { MatrizAccesibilidad } from './MatrizAccesibilidad'
 import { MatrizHeuristica } from './MatrizHeuristica'
@@ -24,6 +25,12 @@ export function Matrices({ persistir = true }: { persistir?: boolean }) {
   const [estado, dispatch] = useReducer(reducerMatrices, undefined, cargarMatrices)
   const [vista, setVista] = useState<Vista>('heuristica')
   const { estado: sesionEstado } = useSesion()
+  // Borrador que llega desde una observación: se lee al abrir y se limpia después para no repetirlo.
+  const [borrador] = useState(leerBorrador)
+
+  useEffect(() => {
+    if (borrador) descartarBorrador()
+  }, [borrador])
 
   useEffect(() => {
     if (persistir) guardarMatrices(estado)
@@ -103,7 +110,13 @@ export function Matrices({ persistir = true }: { persistir?: boolean }) {
         ))}
       </div>
 
-      {vista === 'heuristica' && <MatrizHeuristica estado={estado} dispatch={dispatch} />}
+      {vista === 'heuristica' && <MatrizHeuristica
+          estado={estado}
+          dispatch={dispatch}
+          borrador={borrador}
+          observaciones={sesionEstado.sesion.observaciones}
+          tareas={sesionEstado.sesion.tareas}
+        />}
       {vista === 'recorrido' && <RecorridoCognitivo estado={estado} dispatch={dispatch} />}
       {vista === 'accesibilidad' && <MatrizAccesibilidad estado={estado} dispatch={dispatch} />}
       {vista === 'propuesta' && <PropuestaInterfaz estado={estado} dispatch={dispatch} />}

@@ -470,3 +470,20 @@ html:not(.midfi) .estado-vacio {
   color: #25235a;
   padding: 0;
 }
+
+/* Atajo para traer problemas de las observaciones a la matriz */
+.importar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px dashed #8f7af0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f4f1ff 0%, #ffffff 80%);
+}
+
+.importar__texto {
+  margin: 0;
+  color: var(--text);
+}
