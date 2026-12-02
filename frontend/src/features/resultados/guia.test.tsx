@@ -5,7 +5,7 @@ import { SesionProvider } from '../../state/SesionContext'
 import { estadoVacio } from '../../state/sesion'
 import { estadoInicialMatrices } from '../matrices/estado'
 import type { EstadoMatrices } from '../matrices/estado'
-import { guiaDelPaso } from './PasoSiguiente'
+import { guiaDelPaso, ORDEN } from './PasoSiguiente'
 
 beforeEach(() => localStorage.clear())
 
@@ -29,14 +29,26 @@ describe('qué hacer en cada paso', () => {
 
   it('cada pestaña dice qué hacer y la mayoría lleva a la siguiente', () => {
     expect(guiaDelPaso(vacio, 'resumen').boton?.destino).toBe('problemas')
-    expect(guiaDelPaso(vacio, 'problemas').boton?.destino).toBe('propuesta')
+    expect(guiaDelPaso(vacio, 'problemas').boton?.destino).toBe('accesibilidad')
     expect(guiaDelPaso(vacio, 'accesibilidad').boton?.destino).toBe('propuesta')
     expect(guiaDelPaso(vacio, 'trazabilidad').boton?.destino).toBe('exportar')
     expect(guiaDelPaso(vacio, 'exportar').boton).toBeUndefined()
   })
 
+  it('el botón Siguiente nunca se salta una pestaña: sigue el orden del recorrido', () => {
+    const conPropuesta: EstadoMatrices = {
+      ...vacio,
+      propuestas: { '/login': { origen: 'gemini', resumen: 'r', cambios: [], prototipo: { titulo: 't', html: '<p>x</p>' }, generadaEn: 'x' } },
+      backlog: [{ codigo: 'H-01', hallazgoId: 'a', origen: 'gemini', historiaUsuario: 'Como…', criteriosAceptacion: [], tareasTecnicas: [], prioridad: 'alta', decision: 'aceptada', generadoEn: 'x' }],
+    }
+    ORDEN.slice(0, -1).forEach((pestana, i) => {
+      expect(guiaDelPaso(conPropuesta, pestana).boton?.destino).toBe(ORDEN[i + 1])
+    })
+  })
+
   it('en la propuesta pide generarla y después lleva al backlog', () => {
     expect(guiaDelPaso(vacio, 'propuesta').texto).toContain('Generar propuesta con IA')
+    expect(guiaDelPaso(vacio, 'propuesta').boton?.destino).toBe('backlog')
     const conPropuesta: EstadoMatrices = {
       ...vacio,
       propuestas: { '/login': { origen: 'gemini', resumen: 'r', cambios: [], prototipo: { titulo: 't', html: '<p>x</p>' }, generadaEn: '2026-12-02T10:00:00Z' } },
@@ -50,7 +62,7 @@ describe('qué hacer en cada paso', () => {
       codigo: 'H-01', hallazgoId: 'a', origen: 'gemini' as const, historiaUsuario: 'Como…', criteriosAceptacion: [], tareasTecnicas: [], prioridad: 'alta' as const, decision, generadoEn: 'x',
     })
     expect(guiaDelPaso({ ...vacio, backlog: [item('pendiente')] }, 'backlog').texto).toContain('faltan 1')
-    expect(guiaDelPaso({ ...vacio, backlog: [item('aceptada')] }, 'backlog').boton?.destino).toBe('exportar')
+    expect(guiaDelPaso({ ...vacio, backlog: [item('aceptada')] }, 'backlog').boton?.destino).toBe('trazabilidad')
   })
 })
 
@@ -65,9 +77,10 @@ describe('pantalla por dirección guiada', () => {
     const siguiente = screen.getByRole('complementary', { name: 'Siguiente paso' })
     expect(siguiente).toHaveTextContent('Qué hacer ahora')
 
-    await user.click(within(siguiente).getByRole('button', { name: 'Ver los problemas' }))
+    await user.click(within(siguiente).getByRole('button', { name: 'Siguiente: Problemas' }))
     expect(await screen.findByRole('heading', { name: /Problemas encontrados/ })).toBeInTheDocument()
-    expect(screen.getByRole('complementary', { name: 'Siguiente paso' })).toHaveTextContent('Propuesta de interfaz')
+    expect(screen.getByRole('complementary', { name: 'Siguiente paso' })).toHaveTextContent('Siguiente: Accesibilidad')
+    expect(screen.getByRole('complementary', { name: 'Siguiente paso' })).toHaveTextContent('Paso 2 de 7')
   })
 
   it('el botón Ayuda abre la guía paso a paso y Escape la cierra', async () => {

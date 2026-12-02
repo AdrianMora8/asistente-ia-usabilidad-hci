@@ -828,3 +828,19 @@ a.btn {
 .modal {
   z-index: 1000;
 }
+
+.siguiente__paso {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4338ca;
+  margin-bottom: 2px;
+}
+
+.siguiente__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
