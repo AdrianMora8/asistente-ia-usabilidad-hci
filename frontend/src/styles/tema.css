@@ -602,3 +602,49 @@ html:not(.midfi) .estado-vacio {
 .resultados__intro {
   margin: 0;
 }
+
+/* ---- Capturas de la pantalla actual en la propuesta de interfaz ---- */
+.capturas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px dashed #8f7af0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f4f1ff 0%, #ffffff 80%);
+}
+
+.capturas__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.capturas__item {
+  position: relative;
+  width: 160px;
+  border: 1px solid rgba(124, 119, 220, 0.4);
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.capturas__item img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  object-position: top;
+}
+
+.capturas__item .btn-icono {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.95);
+}

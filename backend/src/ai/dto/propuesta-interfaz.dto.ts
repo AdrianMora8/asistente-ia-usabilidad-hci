@@ -7,6 +7,7 @@ import {
   IsOptional,
   IsString,
   Length,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -123,10 +124,30 @@ export class EstructuraPantallaDto {
   tablas?: TablaEstructuraDto[];
 }
 
+/** Captura de la pantalla actual: la IA la ve para que el prototipo se parezca a la pantalla real. */
+export class CapturaPantallaDto {
+  @IsIn(['image/png', 'image/jpeg', 'image/webp'])
+  mime!: 'image/png' | 'image/jpeg' | 'image/webp';
+
+  /** Imagen en base64, sin el prefijo data:. El frontend la reduce antes de enviarla. */
+  @IsString()
+  @Matches(/^[A-Za-z0-9+/]+={0,2}$/, { message: 'La captura debe estar en base64.' })
+  @MaxLength(1_800_000)
+  datos!: string;
+}
+
 export class PropuestaInterfazDto {
   @ValidateNested()
   @Type(() => SistemaDto)
   sistema!: SistemaDto;
+
+  /** Hasta 3 capturas de la pantalla que se rediseña. */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(3)
+  @ValidateNested({ each: true })
+  @Type(() => CapturaPantallaDto)
+  capturas?: CapturaPantallaDto[];
 
   /** Pantalla que se debe rediseñar: los hallazgos recibidos son solo de esa pantalla. */
   @IsOptional()

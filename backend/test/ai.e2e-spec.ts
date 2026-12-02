@@ -136,6 +136,14 @@ describe('AiController (e2e)', () => {
       await post({ ...valida, descripcionPantalla: 'x'.repeat(601) }).expect(400);
     });
 
+    it('acepta hasta 3 capturas en base64 y rechaza formatos, textos y cantidades inválidos', async () => {
+      const captura = { mime: 'image/jpeg', datos: 'AAAA' };
+      await post({ ...valida, capturas: [captura, captura, captura] }).expect(200);
+      await post({ ...valida, capturas: [captura, captura, captura, captura] }).expect(400);
+      await post({ ...valida, capturas: [{ mime: 'image/gif', datos: 'AAAA' }] }).expect(400);
+      await post({ ...valida, capturas: [{ mime: 'image/png', datos: 'no es base64 <script>' }] }).expect(400);
+    });
+
     it('rechaza una petición sin nada que atender', () => post({ ...valida, hallazgos: [] }).expect(400));
 
     it('valida el sistema y cada hallazgo', async () => {

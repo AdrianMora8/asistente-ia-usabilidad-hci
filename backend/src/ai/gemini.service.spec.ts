@@ -85,6 +85,43 @@ describe('GeminiService', () => {
     expect(cuerpo.systemInstruction.parts[0].text).toContain('UNA SOLA PANTALLA');
   });
 
+  it('adjunta las capturas de la pantalla como imágenes para que la IA las vea', async () => {
+    const respuesta = { resumen: 'r', cambios: [], prototipo: { titulo: 't', html: '<p>x</p>' } };
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(respuestaExitosa(JSON.stringify(respuesta)));
+    await crearServicio({ GEMINI_API_KEY: 'clave-de-prueba' }).proponer({
+      sistema: { nombre: 'Sistema' },
+      pantalla: 'Vehículos',
+      capturas: [
+        { mime: 'image/jpeg', datos: 'AAAA' },
+        { mime: 'image/png', datos: 'BBBB' },
+      ],
+      hallazgos: [{ heuristica: 'H2', problema: 'El ícono no se entiende', severidad: 2 }],
+      criterios: [],
+      tareas: [],
+    });
+    const cuerpo = JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string);
+    const partes = cuerpo.contents[0].parts as { text?: string; inlineData?: { mimeType: string; data: string } }[];
+    expect(partes[0].text).toContain('Se adjuntan 2 capturas');
+    expect(partes.slice(1)).toEqual([
+      { inlineData: { mimeType: 'image/jpeg', data: 'AAAA' } },
+      { inlineData: { mimeType: 'image/png', data: 'BBBB' } },
+    ]);
+    expect(cuerpo.systemInstruction.parts[0].text).toContain('CAPTURAS');
+  });
+
+  it('sin capturas envía solo texto', async () => {
+    const respuesta = { resumen: 'r', cambios: [], prototipo: { titulo: 't', html: '<p>x</p>' } };
+    const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(respuestaExitosa(JSON.stringify(respuesta)));
+    await crearServicio({ GEMINI_API_KEY: 'clave-de-prueba' }).proponer({
+      sistema: { nombre: 'Sistema' },
+      hallazgos: [{ heuristica: 'H2', problema: 'El ícono no se entiende', severidad: 2 }],
+      criterios: [],
+      tareas: [],
+    });
+    const cuerpo = JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string);
+    expect(cuerpo.contents[0].parts).toHaveLength(1);
+  });
+
   it('usa el modelo por defecto y el configurado', async () => {
     const fetchSpy = jest
       .spyOn(global, 'fetch')
