@@ -9,6 +9,8 @@ import { Resultados } from './features/resultados/Resultados'
 import type { Pestana } from './features/resultados/Resultados'
 import './features/matrices/matrices.css'
 
+const PASOS = ['Pega la dirección', 'Revisa problemas, propuesta y backlog', 'Exporta el informe']
+
 const PESTANA_DE: Record<VistaDestino, Pestana> = {
   heuristica: 'problemas',
   accesibilidad: 'accesibilidad',
@@ -23,13 +25,19 @@ const PESTANA_DE: Record<VistaDestino, Pestana> = {
 export default function AppUrl() {
   const [estado, dispatch] = useReducer(reducerMatrices, undefined, cargarMatrices)
   const [pestana, setPestana] = useState<Pestana>('problemas')
+  // Con resultados, la caja de entrada se reduce a una barra para que los resultados queden a la vista.
+  const [cambiando, setCambiando] = useState(false)
   const resultados = useRef<HTMLDivElement>(null)
   const hayResultados = estado.heuristica.length > 0 || (estado.pantallas?.length ?? 0) > 0
 
   useEffect(() => guardarMatrices(estado), [estado])
 
+  const mostrarEntrada = !hayResultados || cambiando
+  const paso = !hayResultados ? 1 : pestana === 'exportar' ? 3 : 2
+
   function irAResultados(destino: Pestana = 'problemas') {
     setPestana(destino)
+    setCambiando(false)
     // Los resultados aparecen debajo de la caja: se lleva la vista y el foco hasta ellos.
     requestAnimationFrame(() => {
       resultados.current?.scrollIntoView?.({ block: 'start' })
@@ -62,6 +70,7 @@ export default function AppUrl() {
                   if (window.confirm('¿Empezar de nuevo? Se borrarán los resultados de este navegador.')) {
                     dispatch({ tipo: 'RESTABLECER' })
                     setPestana('problemas')
+                    setCambiando(false)
                   }
                 }}
               >
@@ -74,17 +83,41 @@ export default function AppUrl() {
 
       <div className="pagina">
         <main id="contenido" tabIndex={-1}>
-          <AnalisisRapido estado={estado} dispatch={dispatch} onListo={() => irAResultados('problemas')} />
+          <ol className="pasos-flujo" aria-label="Pasos">
+            {PASOS.map((p, i) => (
+              <li
+                key={p}
+                className={`pasos-flujo__item${paso === i + 1 ? ' pasos-flujo__item--activo' : ''}${paso > i + 1 ? ' pasos-flujo__item--hecho' : ''}`}
+                aria-current={paso === i + 1 ? 'step' : undefined}
+              >
+                <span className="pasos-flujo__numero">{i + 1}</span>
+                {p}
+              </li>
+            ))}
+          </ol>
 
-          <details className="tarjeta analisis-rapido__avanzado">
-            <summary>Más formas de analizar: sitio con inicio de sesión, HTML pegado o el ejemplo de AutoSolución</summary>
-            <AnalizarPagina
-              estado={estado}
-              dispatch={dispatch}
-              sinPlan
-              onIr={(v) => irAResultados(PESTANA_DE[v])}
-            />
-          </details>
+          {!mostrarEntrada ? (
+            <section className="barra-analisis" aria-label="Página analizada">
+              <p className="texto-suave">¿Quieres revisar otra página? Los resultados actuales se reemplazan.</p>
+              <Boton onClick={() => setCambiando(true)}>Analizar otra página</Boton>
+            </section>
+          ) : null}
+
+          {mostrarEntrada ? (
+            <>
+              <AnalisisRapido estado={estado} dispatch={dispatch} onListo={() => irAResultados('problemas')} />
+
+              <details className="tarjeta analisis-rapido__avanzado">
+                <summary>Más formas de analizar: sitio con inicio de sesión, HTML pegado o el ejemplo de AutoSolución</summary>
+                <AnalizarPagina
+                  estado={estado}
+                  dispatch={dispatch}
+                  sinPlan
+                  onIr={(v) => irAResultados(PESTANA_DE[v])}
+                />
+              </details>
+            </>
+          ) : null}
 
           {hayResultados ? (
             <div ref={resultados} tabIndex={-1} style={{ outline: 'none' }}>

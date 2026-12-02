@@ -18,6 +18,16 @@ const PESTANAS: { id: Pestana; etiqueta: string }[] = [
   { id: 'exportar', etiqueta: 'Exportar' },
 ]
 
+/** Una frase en lenguaje simple que dice qué se ve en cada pestaña y qué hacer. */
+const INTRO: Record<Pestana, string> = {
+  problemas: 'Lo que se encontró en la página, del más grave al menos grave. Cada problema trae su mejora.',
+  accesibilidad: 'Comprobaciones de accesibilidad (WCAG 2.2): qué cumple la página y qué no.',
+  propuesta: 'Elige la pantalla, describe cómo es hoy y pide a la IA un prototipo que corrige sus problemas.',
+  backlog: 'Una historia de usuario por problema. Acepta o descarta cada una antes de exportar.',
+  trazabilidad: 'Qué problema dio origen a qué historia y a qué mejora.',
+  exportar: 'Descarga el informe y el backlog para entregarlos o pegarlos en GitHub.',
+}
+
 interface Props {
   estado: EstadoMatrices
   dispatch: (accion: AccionMatrices) => void
@@ -47,7 +57,7 @@ export function Resultados({ estado, dispatch, pestana, onPestana }: Props) {
         </div>
       </div>
 
-      <dl className="dashboard__kpis">
+      <dl className="dashboard__kpis dashboard__kpis--compacto">
         <div className="kpi-tarjeta kpi-tarjeta--exito">
           <dt>Pantallas analizadas</dt>
           <dd>{estado.pantallas?.length ?? 0}</dd>
@@ -66,7 +76,7 @@ export function Resultados({ estado, dispatch, pestana, onPestana }: Props) {
         </div>
       </dl>
 
-      <div className="pestanas" role="group" aria-label="Resultados">
+      <div className="pestanas pestanas--fijas" role="group" aria-label="Resultados">
         {PESTANAS.map((p) => (
           <button
             key={p.id}
@@ -79,6 +89,8 @@ export function Resultados({ estado, dispatch, pestana, onPestana }: Props) {
           </button>
         ))}
       </div>
+
+      <p className="texto-suave resultados__intro">{INTRO[pestana]}</p>
 
       {pestana === 'problemas' && <TablaProblemas estado={estado} />}
       {pestana === 'accesibilidad' && <TablaAccesibilidad estado={estado} />}
