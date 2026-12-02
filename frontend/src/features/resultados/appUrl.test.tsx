@@ -79,6 +79,12 @@ describe('aplicación de una sola URL', () => {
     await user.click(screen.getByRole('button', { name: 'Analizar página' }))
   }
 
+  /** Tras analizar se aterriza en el Resumen: se abre la pestaña Problemas para ver su tabla. */
+  async function verProblemas(user: ReturnType<typeof userEvent.setup>, nombre: string | RegExp = /Problemas encontrados/) {
+    await user.click(await screen.findByRole('button', { name: 'Problemas' }))
+    return screen.findByRole('heading', { name: nombre })
+  }
+
   const todoBien = () =>
     vi
       .spyOn(globalThis, 'fetch')
@@ -100,7 +106,7 @@ describe('aplicación de una sola URL', () => {
     const user = abrir()
     await analizar(user)
 
-    expect(await screen.findByRole('heading', { name: 'Problemas encontrados (2)' })).toBeInTheDocument()
+    expect(await verProblemas(user, 'Problemas encontrados (2)')).toBeInTheDocument()
     expect(fetchSpy.mock.calls.map((c) => String(c[0]).replace(/^.*:3000/, ''))).toEqual([
       '/pagina/analizar',
       '/ai/propuesta-interfaz',
@@ -125,6 +131,7 @@ describe('aplicación de una sola URL', () => {
     todoBien()
     const user = abrir()
     await analizar(user)
+    await verProblemas(user)
     const tabla = (await screen.findByRole('table', { name: /Problemas de usabilidad/ })) as HTMLElement
     const filas = within(tabla).getAllByRole('row').slice(1)
     expect(filas[0]).toHaveTextContent('H-01')
@@ -137,7 +144,7 @@ describe('aplicación de una sola URL', () => {
     todoBien()
     const user = abrir()
     await analizar(user)
-    await screen.findByRole('heading', { name: /Problemas encontrados/ })
+    await verProblemas(user)
     await user.click(screen.getByRole('button', { name: 'Accesibilidad' }))
     const tabla = screen.getByRole('table', { name: /Criterios de accesibilidad/ })
     expect(within(tabla).getAllByRole('row')).toHaveLength(18)
@@ -148,7 +155,7 @@ describe('aplicación de una sola URL', () => {
     todoBien()
     const user = abrir()
     await analizar(user)
-    await screen.findByRole('heading', { name: /Problemas encontrados/ })
+    await verProblemas(user)
     await user.click(screen.getByRole('button', { name: 'Backlog' }))
     expect(screen.getByText(/Como cliente, quiero recuperar mi clave/)).toBeInTheDocument()
     expect(screen.getAllByText('Sugerido por IA', { exact: false }).length).toBeGreaterThan(0)
@@ -165,7 +172,7 @@ describe('aplicación de una sola URL', () => {
     todoBien()
     const user = abrir()
     await analizar(user)
-    await screen.findByRole('heading', { name: /Problemas encontrados/ })
+    await verProblemas(user)
     await user.click(screen.getByRole('button', { name: 'Backlog' }))
     await user.click(screen.getByRole('button', { name: 'Descartar H-02' }))
     await user.click(screen.getByRole('button', { name: 'Exportar' }))
@@ -194,7 +201,7 @@ describe('aplicación de una sola URL', () => {
     vi.mocked(generarPdf).mockRejectedValueOnce(new Error('x'))
     const user = abrir()
     await analizar(user)
-    await screen.findByRole('heading', { name: /Problemas encontrados/ })
+    await verProblemas(user)
     await user.click(screen.getByRole('button', { name: 'Exportar' }))
     await user.click(screen.getByRole('button', { name: 'Descargar informe (PDF)' }))
     expect(await screen.findByText(/No se pudo generar el PDF/)).toBeInTheDocument()
@@ -207,7 +214,7 @@ describe('aplicación de una sola URL', () => {
       .mockResolvedValueOnce(respuesta(BACKLOG))
     const user = abrir()
     await analizar(user)
-    expect(await screen.findByRole('heading', { name: 'Problemas encontrados (2)' })).toBeInTheDocument()
+    expect(await verProblemas(user, 'Problemas encontrados (2)')).toBeInTheDocument()
     expect(guardado().propuestas).toBeUndefined()
     expect(guardado().backlog).toHaveLength(2)
     await user.click(screen.getByRole('button', { name: 'Propuesta de interfaz' }))
@@ -222,7 +229,7 @@ describe('aplicación de una sola URL', () => {
       .mockResolvedValueOnce(respuesta(BACKLOG))
     const user = abrir()
     await analizar(user)
-    await screen.findByRole('heading', { name: /Problemas encontrados/ })
+    await verProblemas(user)
     expect(guardado().backlog).toBeUndefined()
     await user.click(screen.getByRole('button', { name: 'Backlog' }))
     await user.click(screen.getByRole('button', { name: 'Generar historias de usuario' }))
@@ -234,7 +241,7 @@ describe('aplicación de una sola URL', () => {
     todoBien().mockResolvedValueOnce(respuesta(BACKLOG))
     const user = abrir()
     await analizar(user)
-    await screen.findByRole('heading', { name: /Problemas encontrados/ })
+    await verProblemas(user)
     await user.click(screen.getByRole('button', { name: 'Backlog' }))
     await user.click(screen.getByRole('button', { name: 'Aceptar H-01' }))
     await user.click(screen.getByRole('button', { name: 'Regenerar historias' }))
@@ -268,7 +275,7 @@ describe('aplicación de una sola URL', () => {
     await user.click(screen.getByRole('checkbox', { name: /Renderizar con navegador/ }))
     await user.click(screen.getByRole('checkbox', { name: /Permitir dirección local/ }))
     await user.type(screen.getByLabelText('Dirección de la página a evaluar'), 'http://localhost:5173{Enter}')
-    await screen.findByRole('heading', { name: 'Problemas encontrados (0)' })
+    await verProblemas(user, 'Problemas encontrados (0)')
     expect(JSON.parse((fetchSpy.mock.calls[0][1] as RequestInit).body as string)).toEqual({
       url: 'http://localhost:5173',
       permitirLocal: true,
@@ -281,7 +288,7 @@ describe('aplicación de una sola URL', () => {
     todoBien()
     const user = abrir()
     await analizar(user)
-    await screen.findByRole('heading', { name: /Problemas encontrados/ })
+    await verProblemas(user)
 
     const otra = userEvent.setup()
     render(
@@ -301,7 +308,7 @@ describe('aplicación de una sola URL', () => {
     const user = abrir()
     await user.click(screen.getByText(/Más formas de analizar/))
     await user.click(screen.getByRole('button', { name: 'Cargar ejemplo de AutoSolución' }))
-    expect(await screen.findByRole('heading', { name: 'Problemas encontrados (5)' })).toBeInTheDocument()
+    expect(await verProblemas(user, 'Problemas encontrados (5)')).toBeInTheDocument()
     expect(screen.getAllByText(/Ejemplo cargado/).length).toBeGreaterThan(0)
     expect(fetchSpy).not.toHaveBeenCalled()
     // No hay plan de pruebas al que sumar tareas.
@@ -312,7 +319,7 @@ describe('aplicación de una sola URL', () => {
     todoBien()
     const user = abrir()
     await analizar(user)
-    await screen.findByRole('heading', { name: /Problemas encontrados/ })
+    await verProblemas(user)
     await user.click(screen.getByRole('button', { name: 'Trazabilidad' }))
     expect(screen.getByRole('heading', { name: 'Matriz de trazabilidad' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Propuesta de interfaz' }))

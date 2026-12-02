@@ -59,6 +59,7 @@ export function AnalisisRapido({ estado, dispatch, onListo }: Props) {
           <p>{error}</p>
         </div>
       ) : null}
+      <div className="analisis-rapido__fila">
       <Campo
         id="rapido-url"
         etiqueta="Dirección de la página a evaluar"
@@ -81,6 +82,10 @@ export function AnalisisRapido({ estado, dispatch, onListo }: Props) {
           }}
         />
       </Campo>
+      <Boton variante="ia" onClick={() => void empezar()} disabled={ocupado}>
+        Analizar página
+      </Boton>
+      </div>
       <details className="analisis-rapido__opciones">
         <summary>Más opciones</summary>
         <div className="casillas">
@@ -94,11 +99,6 @@ export function AnalisisRapido({ estado, dispatch, onListo }: Props) {
           </label>
         </div>
       </details>
-      <div className="modulo__acciones">
-        <Boton variante="ia" onClick={() => void empezar()} disabled={ocupado}>
-          Analizar página
-        </Boton>
-      </div>
       {ocupado ? (
         <p className="cargando" role="status" aria-live="polite">
           <Spinner /> {progreso}
