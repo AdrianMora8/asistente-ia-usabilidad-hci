@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Icono } from './components/Iconos'
+import { AyudaUrl } from './components/AyudaUrl'
 import { Boton } from './components/ui'
 import { AnalisisRapido } from './features/matrices/AnalisisRapido'
 import { AnalizarPagina } from './features/matrices/AnalizarPagina'
@@ -24,7 +25,8 @@ const PESTANA_DE: Record<VistaDestino, Pestana> = {
  */
 export default function AppUrl() {
   const [estado, dispatch] = useReducer(reducerMatrices, undefined, cargarMatrices)
-  const [pestana, setPestana] = useState<Pestana>('problemas')
+  const [pestana, setPestana] = useState<Pestana>('resumen')
+  const [ayudaAbierta, setAyudaAbierta] = useState(false)
   // Con resultados, la caja de entrada se reduce a una barra para que los resultados queden a la vista.
   const [cambiando, setCambiando] = useState(false)
   const resultados = useRef<HTMLDivElement>(null)
@@ -35,7 +37,7 @@ export default function AppUrl() {
   const mostrarEntrada = !hayResultados || cambiando
   const paso = !hayResultados ? 1 : pestana === 'exportar' ? 3 : 2
 
-  function irAResultados(destino: Pestana = 'problemas') {
+  function irAResultados(destino: Pestana = 'resumen') {
     setPestana(destino)
     setCambiando(false)
     // Los resultados aparecen debajo de la caja: se lleva la vista y el foco hasta ellos.
@@ -63,13 +65,20 @@ export default function AppUrl() {
             </div>
           </div>
           <div className="topbar__acciones">
+            <Boton variante="fantasma" onClick={() => setAyudaAbierta(true)}>
+              <Icono nombre="ayuda" tamano={18} />
+              Ayuda
+            </Boton>
+            <a className="btn btn--fantasma" href="/?modo=manual">
+              Probar con personas
+            </a>
             {hayResultados ? (
               <Boton
                 variante="fantasma"
                 onClick={() => {
                   if (window.confirm('¿Empezar de nuevo? Se borrarán los resultados de este navegador.')) {
                     dispatch({ tipo: 'RESTABLECER' })
-                    setPestana('problemas')
+                    setPestana('resumen')
                     setCambiando(false)
                   }
                 }}
@@ -105,7 +114,7 @@ export default function AppUrl() {
 
           {mostrarEntrada ? (
             <>
-              <AnalisisRapido estado={estado} dispatch={dispatch} onListo={() => irAResultados('problemas')} />
+              <AnalisisRapido estado={estado} dispatch={dispatch} onListo={() => irAResultados('resumen')} />
 
               <details className="tarjeta analisis-rapido__avanzado">
                 <summary>Más formas de analizar: sitio con inicio de sesión, HTML pegado o el ejemplo de AutoSolución</summary>
@@ -126,6 +135,7 @@ export default function AppUrl() {
           ) : null}
         </main>
       </div>
+      {ayudaAbierta ? <AyudaUrl onCerrar={() => setAyudaAbierta(false)} /> : null}
     </div>
   )
 }

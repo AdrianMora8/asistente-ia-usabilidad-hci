@@ -5,11 +5,14 @@ import type { AccionMatrices, EstadoMatrices } from '../matrices/estado'
 import { filasTrazabilidad } from '../matrices/seguimiento'
 import { BacklogHallazgos } from './BacklogHallazgos'
 import { Exportar } from './Exportar'
+import { PasoSiguiente } from './PasoSiguiente'
+import { Resumen } from './Resumen'
 import { TablaAccesibilidad, TablaProblemas } from './TablasResultados'
 
-export type Pestana = 'problemas' | 'accesibilidad' | 'propuesta' | 'backlog' | 'trazabilidad' | 'exportar'
+export type Pestana = 'resumen' | 'problemas' | 'accesibilidad' | 'propuesta' | 'backlog' | 'trazabilidad' | 'exportar'
 
 const PESTANAS: { id: Pestana; etiqueta: string }[] = [
+  { id: 'resumen', etiqueta: 'Resumen' },
   { id: 'problemas', etiqueta: 'Problemas' },
   { id: 'accesibilidad', etiqueta: 'Accesibilidad' },
   { id: 'propuesta', etiqueta: 'Propuesta de interfaz' },
@@ -20,6 +23,7 @@ const PESTANAS: { id: Pestana; etiqueta: string }[] = [
 
 /** Una frase en lenguaje simple que dice qué se ve en cada pestaña y qué hacer. */
 const INTRO: Record<Pestana, string> = {
+  resumen: 'Una vista rápida: qué tan grave es lo encontrado y dónde está. Empieza por «Lo más urgente».',
   problemas: 'Lo que se encontró en la página, del más grave al menos grave. Cada problema trae su mejora.',
   accesibilidad: 'Comprobaciones de accesibilidad (WCAG 2.2): qué cumple la página y qué no.',
   propuesta: 'Elige la pantalla, describe cómo es hoy y pide a la IA un prototipo que corrige sus problemas.',
@@ -92,12 +96,15 @@ export function Resultados({ estado, dispatch, pestana, onPestana }: Props) {
 
       <p className="texto-suave resultados__intro">{INTRO[pestana]}</p>
 
+      {pestana === 'resumen' && <Resumen estado={estado} onPestana={onPestana} />}
       {pestana === 'problemas' && <TablaProblemas estado={estado} />}
       {pestana === 'accesibilidad' && <TablaAccesibilidad estado={estado} />}
       {pestana === 'propuesta' && <PropuestaInterfaz estado={estado} dispatch={dispatch} />}
       {pestana === 'backlog' && <BacklogHallazgos estado={estado} dispatch={dispatch} />}
       {pestana === 'trazabilidad' && <Trazabilidad estado={estado} dispatch={dispatch} />}
       {pestana === 'exportar' && <Exportar estado={estado} />}
+
+      <PasoSiguiente estado={estado} pestana={pestana} onPestana={onPestana} />
     </section>
   )
 }
