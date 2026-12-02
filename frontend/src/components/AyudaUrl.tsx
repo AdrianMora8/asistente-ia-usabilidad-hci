@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { Boton } from './ui'
+import { useDialogo } from './useDialogo'
 
 const PASOS: { titulo: string; texto: string }[] = [
   {
@@ -42,40 +43,7 @@ const GLOSARIO: { termino: string; definicion: string }[] = [
 /** Boletín de ayuda: qué hacer en cada paso, consejos y qué hacer si algo falla. */
 export function AyudaUrl({ onCerrar }: { onCerrar: () => void }) {
   const cajaRef = useRef<HTMLDivElement>(null)
-  const cerrarRef = useRef(onCerrar)
-  useEffect(() => {
-    cerrarRef.current = onCerrar
-  })
-
-  useEffect(() => {
-    const anterior = document.activeElement as HTMLElement | null
-    const caja = cajaRef.current
-    caja?.querySelector<HTMLElement>('button')?.focus()
-
-    function alTeclear(evento: KeyboardEvent) {
-      if (evento.key === 'Escape') {
-        cerrarRef.current()
-        return
-      }
-      if (evento.key !== 'Tab' || !caja) return
-      const enfocables = [...caja.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]')]
-      if (enfocables.length === 0) return
-      const primero = enfocables[0]
-      const ultimo = enfocables[enfocables.length - 1]
-      if (evento.shiftKey && document.activeElement === primero) {
-        evento.preventDefault()
-        ultimo.focus()
-      } else if (!evento.shiftKey && document.activeElement === ultimo) {
-        evento.preventDefault()
-        primero.focus()
-      }
-    }
-    window.addEventListener('keydown', alTeclear)
-    return () => {
-      window.removeEventListener('keydown', alTeclear)
-      anterior?.focus()
-    }
-  }, [])
+  useDialogo(cajaRef, onCerrar)
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="titulo-ayuda-url">

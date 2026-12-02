@@ -844,3 +844,51 @@ a.btn {
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* ---- Vista previa de la exportación en una ventana ---- */
+.vista-previa {
+  width: min(960px, 100%);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vista-previa__cuerpo {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid rgba(124, 119, 220, 0.3);
+  border-radius: 14px;
+  background: #f6f5fd;
+  padding: 12px;
+}
+
+.vista-previa__texto {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: 0.85rem/1.55 Consolas, 'Courier New', monospace;
+  color: var(--text);
+}
+
+.vista-previa__pie {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.export__hoja--oculta {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 800px;
+  pointer-events: none;
+}
+
+.vista-previa .pestanas {
+  overflow: visible;
+  flex-wrap: wrap;
+  flex: none;
+}
