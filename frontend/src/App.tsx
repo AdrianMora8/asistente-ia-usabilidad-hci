@@ -77,6 +77,9 @@ export default function App() {
             </div>
           </div>
           <div className="topbar__acciones">
+            <a className="btn btn--fantasma" href="/">
+              Analizar una página
+            </a>
             <Boton variante="fantasma" onClick={() => setAyudaAbierta(true)}>
               <Icono nombre="ayuda" tamano={18} />
               Ayuda

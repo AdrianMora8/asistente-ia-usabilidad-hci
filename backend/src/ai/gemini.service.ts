@@ -272,9 +272,25 @@ export class GeminiService {
         : dto.tareas.map((t, i) => `${i + 1}. ${t.tarea} | resultado: ${t.resultado} | comentario: ${t.comentario}`)),
     ];
 
+    const capturas = dto.capturas ?? [];
+    if (capturas.length > 0) {
+      lineas.push(
+        '',
+        `Se adjuntan ${capturas.length} ${capturas.length === 1 ? 'captura' : 'capturas'} de cómo es HOY la pantalla a rediseñar: úsalas como referencia visual (distribución, menú, tablas, colores, tipografía y componentes) y conserva su identidad.`,
+      );
+    }
+
     return {
       systemInstruction: { parts: [{ text: SYSTEM_PROMPT_PROPUESTA }] },
-      contents: [{ role: 'user', parts: [{ text: lineas.join('\n') }] }],
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: lineas.join('\n') },
+            ...capturas.map((c) => ({ inlineData: { mimeType: c.mime, data: c.datos } })),
+          ],
+        },
+      ],
       generationConfig: {
         temperature: 0.4,
         responseMimeType: 'application/json',

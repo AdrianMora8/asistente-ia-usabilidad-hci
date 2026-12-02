@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Boton, Campo, Spinner } from '../../components/ui'
+import { Boton, BotonIcono, Campo, Spinner } from '../../components/ui'
 import type { Observacion } from '../../types/contrato'
+import { MAX_CAPTURAS, motivoInvalido, reducirImagen } from '../../lib/capturas'
+import type { Captura } from '../../lib/capturas'
 import { ErrorApi, proponerInterfaz } from '../../services/api'
 import { useSesion } from '../../state/useSesion'
 import { descargarArchivo } from '../export/descargas'
@@ -35,6 +37,10 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
   // Lo que la persona escribió en «Cómo es hoy esa pantalla»; mientras no escriba nada se usa lo que midió el análisis.
   const [descripciones, setDescripciones] = useState<Record<string, string>>({})
   const marco = useRef<HTMLIFrameElement>(null)
+  // Capturas de cómo es hoy cada pantalla: la IA las ve para que el prototipo se parezca a la pantalla real.
+  const [capturas, setCapturas] = useState<Record<string, Captura[]>>({})
+  const [errorCaptura, setErrorCaptura] = useState('')
+  const [leyendo, setLeyendo] = useState(false)
 
   // La propuesta rediseña UNA pantalla: por defecto la que tiene los problemas más graves.
   const pantallas = useMemo(() => pantallasConProblemas(estado), [estado])
@@ -50,10 +56,51 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
   const descripcion = descripcionDe(pantalla)
 
   function peticionDe(nombre: string) {
-    return construirPeticionPropuesta(estado, observaciones, tareas, PREGUNTAS_RECORRIDO, {
+    const base = construirPeticionPropuesta(estado, observaciones, tareas, PREGUNTAS_RECORRIDO, {
       pantalla: nombre || undefined,
       descripcionPantalla: descripcionDe(nombre),
     })
+    const lista = capturas[nombre] ?? []
+    return lista.length > 0 ? { ...base, capturas: lista.map((c) => ({ mime: c.mime, datos: c.datos })) } : base
+  }
+
+  const capturasActuales = capturas[pantalla] ?? []
+
+  async function agregarCapturas(archivos: File[]) {
+    setErrorCaptura('')
+    const disponibles = MAX_CAPTURAS - capturasActuales.length
+    if (disponibles <= 0) {
+      setErrorCaptura(`Ya hay ${MAX_CAPTURAS} capturas. Quita una para agregar otra.`)
+      return
+    }
+    const aceptadas: File[] = []
+    for (const f of archivos.slice(0, disponibles)) {
+      const motivo = motivoInvalido(f)
+      if (motivo) {
+        setErrorCaptura(motivo)
+        continue
+      }
+      aceptadas.push(f)
+    }
+    if (archivos.length > disponibles) setErrorCaptura(`Solo caben ${MAX_CAPTURAS} capturas por pantalla.`)
+    if (aceptadas.length === 0) return
+    setLeyendo(true)
+    try {
+      const nuevas = await Promise.all(aceptadas.map((f) => reducirImagen(f)))
+      setCapturas((c) => ({ ...c, [pantalla]: [...(c[pantalla] ?? []), ...nuevas] }))
+    } catch (e) {
+      setErrorCaptura(e instanceof Error ? e.message : 'No se pudo leer la captura.')
+    } finally {
+      setLeyendo(false)
+    }
+  }
+
+  // Permite pegar una captura (Ctrl + V) sin pasar por el selector de archivos.
+  function alPegar(e: React.ClipboardEvent) {
+    const imagenes = [...e.clipboardData.files].filter((f) => f.type.startsWith('image/'))
+    if (imagenes.length === 0) return
+    e.preventDefault()
+    void agregarCapturas(imagenes)
   }
 
   const peticion = peticionDe(pantalla)
@@ -185,6 +232,56 @@ export function PropuestaInterfaz({ estado, dispatch }: Props) {
                 onChange={(e) => setDescripciones((d) => ({ ...d, [pantalla]: e.target.value }))}
               />
             </Campo>
+          </div>
+        ) : null}
+        {pantallas.length > 0 ? (
+          <div className="capturas" onPaste={alPegar}>
+            <label htmlFor="prop-capturas" className="campo__etiqueta">
+              Capturas de la pantalla actual (opcional, hasta {MAX_CAPTURAS})
+            </label>
+            <input
+              id="prop-capturas"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              multiple
+              disabled={leyendo || capturasActuales.length >= MAX_CAPTURAS}
+              onChange={(e) => {
+                void agregarCapturas([...(e.target.files ?? [])])
+                e.target.value = ''
+              }}
+            />
+            <p className="campo__ayuda">
+              La IA ve las capturas y construye el prototipo parecido a la pantalla real. También puedes pegar una con
+              Ctrl + V. No incluyas contraseñas y revisa el prototipo: la IA puede repetir textos visibles de la captura.
+            </p>
+            {leyendo ? (
+              <p className="cargando" role="status" aria-live="polite">
+                <Spinner /> Preparando la captura…
+              </p>
+            ) : null}
+            {errorCaptura ? (
+              <p className="campo__error" role="alert">
+                {errorCaptura}
+              </p>
+            ) : null}
+            {capturasActuales.length > 0 ? (
+              <ul className="capturas__lista" aria-label="Capturas adjuntas">
+                {capturasActuales.map((c, i) => (
+                  <li key={c.id} className="capturas__item">
+                    <img src={c.vista} alt={`Captura ${i + 1} de ${pantalla}`} />
+                    <BotonIcono
+                      icono="papelera"
+                      ayuda="Quitar"
+                      peligro
+                      etiqueta={`Quitar la captura ${i + 1}`}
+                      onClick={() =>
+                        setCapturas((m) => ({ ...m, [pantalla]: (m[pantalla] ?? []).filter((x) => x.id !== c.id) }))
+                      }
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         ) : null}
         <div className="modulo__acciones">
